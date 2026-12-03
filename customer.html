@@ -52,4 +52,1006 @@
       </div>
 
       <div>
-        <label class="block font-semibold text-sm mb-2" data-
+        <label class="block font-semibold text-sm mb-2" data-i18n="order_mode_label">เลือกรูปแบบการสั่ง (Order Mode)</label>
+        <div class="grid grid-cols-3 gap-2 text-sm">
+          <button type="button" id="btn-mode-dine_in" onclick="selectOrderMode('dine_in')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+            🍽️ <span data-i18n="mode_dine_in">Dine-in</span>
+          </button>
+          <button type="button" id="btn-mode-pickup" onclick="selectOrderMode('pickup')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+            🛍️ <span data-i18n="mode_pickup">Pick-up</span>
+          </button>
+          <button type="button" id="btn-mode-delivery" onclick="selectOrderMode('delivery')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+            🛵 <span data-i18n="mode_delivery">Delivery</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dine-in Table Box -->
+      <div id="dinein-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
+        <label class="font-bold text-amber-900 block mb-1" data-i18n="table_no">หมายเลขโต๊ะ (Table No.)</label>
+        <input id="table-no-input" placeholder="เช่น 1, 2, A1" class="border bg-white rounded-lg p-2 w-full">
+      </div>
+
+      <!-- Delivery Address Box -->
+      <div id="delivery-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="font-bold text-blue-900" data-i18n="delivery_addr">ที่อยู่จัดส่ง (Delivery Address)</span>
+          <button type="button" onclick="openAddressListModal()" class="text-xs bg-blue-600 text-white px-3 py-1 rounded-lg font-semibold" data-i18n="change_addr">
+            เปลี่ยนที่อยู่
+          </button>
+        </div>
+        <div id="selected-address-display" class="bg-white border rounded-lg p-2.5 text-slate-700">
+          ยังไม่ได้เลือกที่อยู่
+        </div>
+      </div>
+
+      <button type="button" onclick="saveSignInAndEnterMenu()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow text-base" data-i18n="start_ordering">
+        เริ่มดูเมนูและสั่งอาหาร →
+      </button>
+    </section>
+
+    <!-- ==================== 2. MENU, CART, ORDER LIST & HISTORY ==================== -->
+    <section id="sec-shop" class="hidden space-y-5">
+
+      <!-- Sub-navigation -->
+      <div class="flex gap-2 overflow-x-auto pb-1 text-sm">
+        <button onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-2 rounded-xl font-bold bg-slate-900 text-white whitespace-nowrap" data-i18n="tab_menu">
+          เมนูอาหาร
+        </button>
+        <button onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap">
+          <span data-i18n="tab_cart">ตะกร้า</span> (<span id="cart-count">0</span>)
+        </button>
+        <button onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap">
+          <span data-i18n="tab_orders">รายการที่สั่ง</span> (<span id="active-order-count">0</span>)
+        </button>
+        <button onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap" data-i18n="tab_history">
+          ประวัติการสั่ง
+        </button>
+      </div>
+
+      <!-- 2A. MENU VIEW -->
+      <div id="view-menu" class="space-y-4">
+        <!-- Sticky Category Criteria Bar + View Mode Toggle -->
+        <div class="sticky top-14 z-20 bg-slate-50/95 backdrop-blur py-2 border-b space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-slate-500" data-i18n="view_style">รูปแบบการแสดงผล:</span>
+            <div class="flex gap-1 bg-white p-1 rounded-lg border">
+              <button onclick="setMenuViewMode('full')" id="vmode-full" class="px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold" data-i18n="full_page_menu">
+                Full Page Menu
+              </button>
+              <button onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2.5 py-1 rounded text-slate-600" data-i18n="thumb_list">
+                Thumbnail List
+              </button>
+            </div>
+          </div>
+
+          <div id="category-bar" class="flex gap-2 overflow-x-auto pb-1">
+            <!-- Category pills render here -->
+          </div>
+        </div>
+
+        <div id="menu-content" class="space-y-6">
+          <!-- Menu items render here -->
+        </div>
+      </div>
+
+      <!-- 2B. CART VIEW -->
+      <div id="view-cart" class="hidden bg-white rounded-2xl shadow p-4 space-y-4">
+        <h3 class="font-bold text-lg border-b pb-2" data-i18n="cart_title">ตะกร้าสินค้า</h3>
+        <div id="cart-items-list" class="divide-y text-sm"></div>
+        <div id="cart-summary" class="border-t pt-3 space-y-1 text-sm"></div>
+        <button onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow disabled:opacity-40" data-i18n="submit_order">
+          ยืนยันส่งออร์เดอร์ (Submit Order)
+        </button>
+      </div>
+
+      <!-- 2C. ACTIVE ORDER LIST VIEW (Shared by table for Dine-in) -->
+      <div id="view-orders" class="hidden bg-white rounded-2xl shadow p-4 space-y-4">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="font-bold text-lg" data-i18n="active_orders_title">รายการออร์เดอร์ที่กำลังดำเนินการ</h3>
+          <button onclick="openPaymentModal()" id="pay-btn" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm shadow" data-i18n="pay_now">
+            ชำระเงิน (Pay)
+          </button>
+        </div>
+        <div id="active-orders-list" class="space-y-3 text-sm"></div>
+        <div id="active-orders-grand-total" class="border-t pt-3 font-bold text-base flex justify-between"></div>
+      </div>
+
+      <!-- 2D. ORDER HISTORY VIEW -->
+      <div id="view-history" class="hidden bg-white rounded-2xl shadow p-4 space-y-3">
+        <h3 class="font-bold text-lg border-b pb-2" data-i18n="history_title">ประวัติการสั่งซื้อ</h3>
+        <div id="history-list" class="divide-y text-sm"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING BELL & CHAT BUTTONS ==================== -->
+  <div class="fixed bottom-5 right-5 flex flex-col gap-3 z-40">
+    <!-- Bell Icon (Dine-in only) -->
+    <button id="bell-fab" onclick="ringTableBell()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl" title="Call Staff">
+      🔔
+    </button>
+    <!-- Chat Icon (All modes) -->
+    <button id="chat-fab" onclick="openCustomerChat()" class="hidden relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl" title="Chat">
+      💬
+      <span id="c-chat-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">0</span>
+    </button>
+  </div>
+
+  <!-- ==================== MODAL: ITEM OPTIONS & QTY ==================== -->
+  <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 id="modal-item-name" class="font-bold text-lg"></h3>
+          <p id="modal-item-desc" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeItemModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="modal-item-options" class="space-y-2 text-sm"></div>
+      <div class="flex items-center justify-between border-t pt-3">
+        <span class="font-semibold text-sm" data-i18n="quantity">จำนวน</span>
+        <div class="flex items-center gap-3">
+          <button onclick="changeModalQty(-1)" class="w-8 h-8 rounded-full bg-slate-200 font-bold">-</button>
+          <span id="modal-qty" class="font-bold text-base">1</span>
+          <button onclick="changeModalQty(1)" class="w-8 h-8 rounded-full bg-slate-200 font-bold">+</button>
+        </div>
+      </div>
+      <button onclick="confirmAddToCart()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="add_to_cart">
+        เพิ่มลงตะกร้า
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADDRESS LIST & ADD NEW ==================== -->
+  <div id="address-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-lg" data-i18n="addr_list_title">รายการที่อยู่จัดส่ง</h3>
+        <button onclick="closeAddressListModal()" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <div id="saved-addresses-list" class="space-y-2 text-sm"></div>
+
+      <div class="border-t pt-3 space-y-2 text-sm">
+        <div class="font-bold" data-i18n="add_new_addr">+ เพิ่มที่อยู่ใหม่</div>
+        <input id="new-addr-nick" placeholder="ชื่อเรียกที่อยู่ (เช่น บ้าน, ที่ทำงาน)" class="border rounded-lg p-2 w-full">
+        <textarea id="new-addr-text" rows="2" placeholder="รายละเอียดที่อยู่..." class="border rounded-lg p-2 w-full"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="useCurrentGPS()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 rounded-lg text-xs" data-i18n="use_gps">
+            📍 ใช้ตำแหน่งปัจจุบัน
+          </button>
+          <button type="button" onclick="saveNewAddress()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-xs" data-i18n="save_addr">
+            บันทึกที่อยู่
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAYMENT ==================== -->
+  <div id="payment-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 text-center">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-lg" data-i18n="choose_payment">เลือกวิธีชำระเงิน</h3>
+        <button onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <div id="payment-choices" class="grid grid-cols-2 gap-3">
+        <button onclick="processPayment('cash')" class="border-2 border-emerald-500 text-emerald-700 font-bold py-4 rounded-xl hover:bg-emerald-50">
+          💵 <span data-i18n="cash">Cash</span>
+        </button>
+        <button onclick="processPayment('qr')" class="border-2 border-blue-500 text-blue-700 font-bold py-4 rounded-xl hover:bg-blue-50">
+          📱 <span data-i18n="qr_code">QR Code</span>
+        </button>
+      </div>
+      <div id="payment-qr-box" class="hidden space-y-2">
+        <img id="payment-qr-img" class="w-48 h-48 mx-auto border rounded-lg object-contain">
+        <a id="payment-qr-download" download="nong-riw-apollo-qr.png" class="inline-block text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg font-semibold">
+          ⬇️ ดาวน์โหลด QR Code
+        </a>
+      </div>
+      <p id="payment-thank-msg" class="hidden text-sm font-semibold text-emerald-700 bg-emerald-50 p-3 rounded-xl"></p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOMER CHAT ==================== -->
+  <div id="c-chat-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl flex flex-col h-[78vh]">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold" data-i18n="chat_with_store">แชทกับร้าน น้องริวอพอลโล่</h3>
+        <button onclick="closeCustomerChat()" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <div id="c-chat-messages" class="flex-1 overflow-y-auto bg-slate-50 p-3 my-2 rounded-xl space-y-2 text-sm"></div>
+      <div class="pt-2 border-t flex items-center gap-1">
+        <label class="cursor-pointer bg-slate-200 px-2.5 py-2 rounded-lg text-sm">
+          📎<input type="file" accept="image/*" class="hidden" onchange="sendCustomerChatImage(this)">
+        </label>
+        <button onmousedown="startCustomerVoice()" onmouseup="stopCustomerVoice()" class="bg-slate-200 px-2.5 py-2 rounded-lg text-sm">🎙️</button>
+        <input id="c-chat-input" class="border rounded-lg p-2 text-sm flex-1">
+        <button onclick="sendCustomerChatText()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold" data-i18n="send">ส่ง</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, where, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // TODO: Replace with your exact Firebase config (same as kitchen.html)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const SUPPORTED_LANGS = ['th', 'en', 'ja', 'zh', 'ko'];
+
+    // UI Translations for th, en, ja, zh, ko
+    const UI_TEXT = {
+      th: {
+        change_mode: 'โหมด/บัญชี', signin_title: 'เข้าสู่ระบบ & เลือกรูปแบบการสั่ง',
+        name_label: 'ชื่อ (Name)*', tel_label: 'เบอร์โทรศัพท์ (Tel)*', order_mode_label: 'เลือกรูปแบบการสั่ง',
+        mode_dine_in: 'Dine-in', mode_pickup: 'Pick-up', mode_delivery: 'Delivery',
+        table_no: 'หมายเลขโต๊ะ', delivery_addr: 'ที่อยู่จัดส่ง', change_addr: 'เปลี่ยนที่อยู่',
+        start_ordering: 'เริ่มดูเมนูและสั่งอาหาร →', tab_menu: 'เมนูอาหาร', tab_cart: 'ตะกร้า',
+        tab_orders: 'รายการที่สั่ง', tab_history: 'ประวัติการสั่ง', view_style: 'รูปแบบการแสดงผล:',
+        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'ตะกร้าสินค้า',
+        submit_order: 'ยืนยันส่งออร์เดอร์', active_orders_title: 'รายการออร์เดอร์ที่กำลังดำเนินการ',
+        pay_now: 'ชำระเงิน', history_title: 'ประวัติการสั่งซื้อ', quantity: 'จำนวน',
+        add_to_cart: 'เพิ่มลงตะกร้า', addr_list_title: 'รายการที่อยู่จัดส่ง', add_new_addr: '+ เพิ่มที่อยู่ใหม่',
+        use_gps: '📍 ใช้ตำแหน่งปัจจุบัน', save_addr: 'บันทึกที่อยู่', choose_payment: 'เลือกวิธีชำระเงิน',
+        cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'แชทกับร้าน น้องริวอพอลโล่', send: 'ส่ง',
+        all_cats: 'ทั้งหมด', single_choice: 'เลือกได้ 1 อย่าง', multi_choice: 'เลือกได้หลายอย่าง',
+        paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
+        only_remain: (n) => `เหลือเพียง ${n} ที่`
+      },
+      en: {
+        change_mode: 'Mode/Account', signin_title: 'Sign In & Select Order Mode',
+        name_label: 'Name*', tel_label: 'Telephone*', order_mode_label: 'Select Order Mode',
+        mode_dine_in: 'Dine-in', mode_pickup: 'Pick-up', mode_delivery: 'Delivery',
+        table_no: 'Table Number', delivery_addr: 'Delivery Address', change_addr: 'Change Address',
+        start_ordering: 'Browse Menu & Order →', tab_menu: 'Menu', tab_cart: 'Cart',
+        tab_orders: 'Order List', tab_history: 'History', view_style: 'Display View:',
+        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'Order Cart',
+        submit_order: 'Submit Order', active_orders_title: 'Active Order List',
+        pay_now: 'Pay', history_title: 'Order History', quantity: 'Quantity',
+        add_to_cart: 'Add to Cart', addr_list_title: 'Saved Delivery Addresses', add_new_addr: '+ Add New Address',
+        use_gps: '📍 Use Current Location', save_addr: 'Save Address', choose_payment: 'Choose Payment Method',
+        cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'Chat with น้องริวอพอลโล่', send: 'Send',
+        all_cats: 'All', single_choice: 'Select 1', multi_choice: 'Select multiple',
+        paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
+        only_remain: (n) => `Only ${n} remain`
+      },
+      ja: {
+        change_mode: 'モード/アカウント', signin_title: 'ログインと注文方法の選択',
+        name_label: 'お名前*', tel_label: '電話番号*', order_mode_label: '注文方法を選択',
+        mode_dine_in: '店内飲食', mode_pickup: 'テイクアウト', mode_delivery: 'デリバリー',
+        table_no: 'テーブル番号', delivery_addr: 'お届け先住所', change_addr: '住所を変更',
+        start_ordering: 'メニューを見て注文へ →', tab_menu: 'メニュー', tab_cart: 'カート',
+        tab_orders: '注文リスト', tab_history: '注文履歴', view_style: '表示スタイル:',
+        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'カート',
+        submit_order: '注文を送信する', active_orders_title: '進行中の注文リスト',
+        pay_now: 'お支払い', history_title: '注文履歴', quantity: '数量',
+        add_to_cart: 'カートに追加', addr_list_title: '登録済みの配送先住所', add_new_addr: '+ 新しい住所を追加',
+        use_gps: '📍 現在地を使用', save_addr: '住所を保存', choose_payment: 'お支払い方法を選択',
+        cash: '現金', qr_code: 'QRコード', chat_with_store: 'น้องริวอพอลโล่とチャット', send: '送信',
+        all_cats: 'すべて', single_choice: '1つ選択', multi_choice: '複数選択可',
+        paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
+        only_remain: (n) => `残りあと ${n} 点`
+      },
+      zh: {
+        change_mode: '模式/账号', signin_title: '登录并选择点餐方式',
+        name_label: '姓名*', tel_label: '电话*', order_mode_label: '选择点餐方式',
+        mode_dine_in: '堂食', mode_pickup: '自取', mode_delivery: '外卖',
+        table_no: '桌号', delivery_addr: '配送地址', change_addr: '更换地址',
+        start_ordering: '查看菜单并点餐 →', tab_menu: '菜单', tab_cart: '购物车',
+        tab_orders: '已点订单', tab_history: '历史订单', view_style: '显示方式:',
+        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: '点餐车',
+        submit_order: '提交订单', active_orders_title: '当前订单列表',
+        pay_now: '结账', history_title: '历史记录', quantity: '数量',
+        add_to_cart: '加入购物车', addr_list_title: '地址列表', add_new_addr: '+ 添加新地址',
+        use_gps: '📍 使用当前位置', save_addr: '保存地址', choose_payment: '选择支付方式',
+        cash: '现金', qr_code: '二维码', chat_with_store: '与 น้องริวอพอลโล่ 聊天', send: '发送',
+        all_cats: '全部', single_choice: '单选', multi_choice: '多选',
+        paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
+        only_remain: (n) => `仅剩 ${n} 份`
+      },
+      ko: {
+        change_mode: '모드/계정', signin_title: '로그인 및 주문 방식 선택',
+        name_label: '이름*', tel_label: '전화번호*', order_mode_label: '주문 방식 선택',
+        mode_dine_in: '매장 식사', mode_pickup: '포장', mode_delivery: '배달',
+        table_no: '테이블 번호', delivery_addr: '배달 주소', change_addr: '주소 변경',
+        start_ordering: '메뉴 보고 주문하기 →', tab_menu: '메뉴', tab_cart: '장바구니',
+        tab_orders: '주문 내역', tab_history: '과거 내역', view_style: '보기 방식:',
+        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: '장바구니',
+        submit_order: '주문하기', active_orders_title: '진행 중인 주문 목록',
+        pay_now: '결제하기', history_title: '주문 기록', quantity: '수량',
+        add_to_cart: '장바구니 담기', addr_list_title: '저장된 배달 주소', add_new_addr: '+ 새 주소 추가',
+        use_gps: '📍 현재 위치 사용', save_addr: '주소 저장', choose_payment: '결제 수단 선택',
+        cash: '현금', qr_code: 'QR 코드', chat_with_store: 'น้องริวอพอลโล่ 채팅', send: '전송',
+        all_cats: '전체', single_choice: '단일 선택', multi_choice: '다중 선택',
+        paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
+        only_remain: (n) => `${n}개 남음`
+      }
+    };
+
+    // Detect device default language (th, en, ja, zh, ko)
+    const deviceLangRaw = (navigator.language || 'th').slice(0, 2).toLowerCase();
+    let currentLang = SUPPORTED_LANGS.includes(deviceLangRaw) ? deviceLangRaw : 'th';
+    document.getElementById('lang-select').value = currentLang;
+    document.documentElement.lang = currentLang;
+
+    let appSettings = { rest_name: 'น้องริวอพอลโล่', vat_enabled: 'no', vat_rate: 7, sc_enabled: 'no', sc_rate: 10, stock_enabled: false };
+    let categories = [];
+    let menuItems = [];
+    let materials = [];
+    let recipes = [];
+    let selectedCategory = 'ALL';
+    let menuViewMode = 'full';
+    let selectedMode = 'dine_in';
+    let cart = [];
+    let activeOrders = [];
+    let historyOrders = [];
+    let knownChatIds = new Set();
+    let chatInitialized = false;
+    let modalItem = null;
+    let modalQty = 1;
+
+    const getTodayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderCategories();
+      renderMenu();
+      renderCart();
+    }
+
+    window.changeLanguage = (lang) => {
+      currentLang = SUPPORTED_LANGS.includes(lang) ? lang : 'th';
+      applyLanguage();
+    };
+
+    // Restore saved user & QR table param
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrTable = urlParams.get('table');
+    const qrMode = urlParams.get('mode');
+    const savedUser = JSON.parse(localStorage.getItem('nra_user') || '{}');
+
+    if (savedUser.name) document.getElementById('cust-name').value = savedUser.name;
+    if (savedUser.tel) document.getElementById('cust-tel').value = savedUser.tel;
+    if (qrTable) {
+      document.getElementById('table-no-input').value = qrTable;
+      selectedMode = 'dine_in';
+    } else if (qrMode && ['dine_in', 'pickup', 'delivery'].includes(qrMode)) {
+      selectedMode = qrMode;
+    }
+
+    function getAddresses() {
+      return JSON.parse(localStorage.getItem('nra_addresses') || '[]');
+    }
+    function getSelectedAddress() {
+      const list = getAddresses();
+      const idx = Number(localStorage.getItem('nra_selected_addr_idx') || 0);
+      return list[idx] || null;
+    }
+    function refreshSelectedAddressBox() {
+      const addr = getSelectedAddress();
+      document.getElementById('selected-address-display').textContent = addr
+        ? `${addr.nickname ? `[${addr.nickname}] ` : ''}${addr.address}`
+        : 'ยังไม่ได้เลือกที่อยู่';
+    }
+
+    window.selectOrderMode = (mode) => {
+      selectedMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('border-amber-500', 'bg-amber-50'));
+      const activeBtn = document.getElementById(`btn-mode-${mode}`);
+      if (activeBtn) activeBtn.classList.add('border-amber-500', 'bg-amber-50');
+      document.getElementById('dinein-box').classList.toggle('hidden', mode !== 'dine_in');
+      document.getElementById('delivery-box').classList.toggle('hidden', mode !== 'delivery');
+      refreshSelectedAddressBox();
+    };
+
+    window.openScreen = (screen) => {
+      document.getElementById('sec-signin').classList.toggle('hidden', screen !== 'signin');
+      document.getElementById('sec-shop').classList.toggle('hidden', screen !== 'shop');
+    };
+
+    window.saveSignInAndEnterMenu = () => {
+      const name = document.getElementById('cust-name').value.trim();
+      const tel = document.getElementById('cust-tel').value.trim();
+      if (!name || !tel) return alert('Please enter Name and Tel');
+      const tableNo = document.getElementById('table-no-input').value.trim();
+      if (selectedMode === 'dine_in' && !tableNo) return alert('Please enter Table Number');
+      const addr = getSelectedAddress();
+      if (selectedMode === 'delivery' && !addr) return alert('Please select or add a Delivery Address');
+
+      const userId = `${name}_${tel}`;
+      localStorage.setItem('nra_user', JSON.stringify({ name, tel, userId, mode: selectedMode, tableNo }));
+
+      document.getElementById('header-mode-info').textContent =
+        `${name} • ${selectedMode === 'dine_in' ? `Table ${tableNo}` : selectedMode.toUpperCase()}`;
+      document.getElementById('bell-fab').classList.toggle('hidden', selectedMode !== 'dine_in');
+      document.getElementById('chat-fab').classList.remove('hidden');
+
+      openScreen('shop');
+      subscribeCustomerStreams(userId, tableNo);
+    };
+
+    // Address Modal functions
+    window.openAddressListModal = () => {
+      renderSavedAddresses();
+      document.getElementById('address-modal').classList.remove('hidden');
+    };
+    window.closeAddressListModal = () => document.getElementById('address-modal').classList.add('hidden');
+
+    function renderSavedAddresses() {
+      const list = getAddresses();
+      const curIdx = Number(localStorage.getItem('nra_selected_addr_idx') || 0);
+      document.getElementById('saved-addresses-list').innerHTML = list.length
+        ? list.map((a, idx) => `
+          <div onclick="pickAddress(${idx})" class="p-2.5 border rounded-xl cursor-pointer ${idx === curIdx ? 'border-blue-600 bg-blue-50' : ''}">
+            <div class="font-bold">${a.nickname || 'Address'}</div>
+            <div class="text-xs text-slate-600">${a.address}</div>
+          </div>
+        `).join('')
+        : `<div class="text-slate-400 text-xs">No saved addresses yet</div>`;
+    }
+
+    window.pickAddress = (idx) => {
+      localStorage.setItem('nra_selected_addr_idx', String(idx));
+      refreshSelectedAddressBox();
+      closeAddressListModal();
+    };
+
+    window.useCurrentGPS = () => {
+      if (!navigator.geolocation) return alert('GPS not supported');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        document.getElementById('new-addr-text').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+      }, () => alert('Unable to get GPS location'));
+    };
+
+    window.saveNewAddress = () => {
+      const nickname = document.getElementById('new-addr-nick').value.trim();
+      const address = document.getElementById('new-addr-text').value.trim();
+      if (!address) return;
+      const list = getAddresses();
+      list.push({ nickname, address });
+      localStorage.setItem('nra_addresses', JSON.stringify(list));
+      localStorage.setItem('nra_selected_addr_idx', String(list.length - 1));
+      document.getElementById('new-addr-nick').value = '';
+      document.getElementById('new-addr-text').value = '';
+      refreshSelectedAddressBox();
+      renderSavedAddresses();
+    };
+
+    // Firestore Settings & Menu Listeners
+    onSnapshot(doc(db, 'settings', 'main'), snap => {
+      if (!snap.exists()) return;
+      appSettings = { ...appSettings, ...snap.data() };
+      document.getElementById('header-rest-name').textContent = appSettings.rest_name || 'น้องริวอพอลโล่';
+      document.getElementById('btn-mode-dine_in').classList.toggle('hidden', appSettings.dine_in === false);
+      document.getElementById('btn-mode-pickup').classList.toggle('hidden', appSettings.pickup === false);
+      document.getElementById('btn-mode-delivery').classList.toggle('hidden', appSettings.delivery === false);
+    });
+
+    onSnapshot(collection(db, 'menu_categories'), snap => {
+      categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCategories();
+    });
+
+    onSnapshot(collection(db, 'menu_items'), snap => {
+      menuItems = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.is_active !== false);
+      renderMenu();
+    });
+
+    onSnapshot(collection(db, 'materials'), snap => {
+      materials = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderMenu();
+    });
+
+    onSnapshot(collection(db, 'recipes'), snap => {
+      recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderMenu();
+    });
+
+    function getCatLabel(c) {
+      return c[`name_${currentLang}`] || c.name_th || c.name_en || '';
+    }
+    function getItemName(m) {
+      return m.names?.[currentLang] || m.names?.th || m.names?.en || '';
+    }
+    function getItemDesc(m) {
+      return m.descriptions?.[currentLang] || m.descriptions?.th || m.descriptions?.en || '';
+    }
+
+    function getRemainingServings(itemId) {
+      if (!appSettings.stock_enabled) return Infinity;
+      const rec = recipes.find(r => r.item_id === itemId);
+      if (!rec || !rec.ingredients?.length) return Infinity;
+      let minServe = Infinity;
+      for (const ing of rec.ingredients) {
+        const mat = materials.find(m => m.id === ing.mat_id);
+        if (!mat || !ing.qty_used) continue;
+        const canMake = Math.floor(Number(mat.current_stock || 0) / Number(ing.qty_used));
+        if (canMake < minServe) minServe = canMake;
+      }
+      return minServe;
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('category-bar');
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+      bar.innerHTML = `
+        <button onclick="selectCategory('ALL')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${selectedCategory === 'ALL' ? 'bg-amber-500 text-slate-950' : 'bg-white border'}">${dict.all_cats}</button>
+        ${categories.map(c => `
+          <button onclick="selectCategory('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ${selectedCategory === c.id ? 'bg-amber-500 text-slate-950' : 'bg-white border'}">
+            ${c.image_url ? `<img src="${c.image_url}" class="w-5 h-5 rounded-full object-cover">` : ''}
+            <span>${getCatLabel(c)}</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    window.selectCategory = (catId) => {
+      selectedCategory = catId;
+      renderCategories();
+      renderMenu();
+    };
+
+    window.setMenuViewMode = (mode) => {
+      menuViewMode = mode;
+      document.getElementById('vmode-full').className = mode === 'full' ? 'px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold' : 'px-2.5 py-1 rounded text-slate-600';
+      document.getElementById('vmode-thumb').className = mode === 'thumb' ? 'px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold' : 'px-2.5 py-1 rounded text-slate-600';
+      renderMenu();
+    };
+
+    function renderMenu() {
+      const box = document.getElementById('menu-content');
+      if (!box) return;
+      const groups = selectedCategory === 'ALL' ? categories : categories.filter(c => c.id === selectedCategory);
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+
+      box.innerHTML = groups.map(cat => {
+        const items = menuItems.filter(m => m.cat_id === cat.id);
+        if (!items.length) return '';
+        const withImg = items.filter(i => !!i.image_url);
+        const withoutImg = items.filter(i => !i.image_url);
+
+        const badgeHTML = (id) => {
+          const rem = getRemainingServings(id);
+          if (rem <= 5 && rem >= 0 && Number.isFinite(rem)) {
+            return `<span class="inline-block bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">${dict.only_remain(rem)}</span>`;
+          }
+          return '';
+        };
+
+        if (menuViewMode === 'thumb') {
+          return `
+            <div class="bg-white rounded-2xl shadow p-4">
+              <h3 class="font-bold text-base mb-3">${getCatLabel(cat)}</h3>
+              <div class="divide-y">
+                ${items.map(it => `
+                  <div onclick="openItemModal('${it.id}')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                      ${it.image_url ? `<img src="${it.image_url}" class="w-12 h-12 rounded-lg object-cover">` : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] text-slate-400">No Img</div>`}
+                      <div>
+                        ${badgeHTML(it.id)}
+                        <div class="font-bold text-sm">${getItemName(it)}</div>
+                        <div class="text-xs text-slate-500">${getItemDesc(it)}</div>
+                      </div>
+                    </div>
+                    <div class="font-bold text-amber-700 text-sm">฿${Number(it.price).toFixed(0)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Full Page Menu: 2-column grid for items with images, followed by list for items without images
+        return `
+          <div class="bg-white rounded-2xl shadow p-4 space-y-4">
+            <div class="flex items-center gap-2 border-b pb-2">
+              ${cat.image_url ? `<img src="${cat.image_url}" class="w-9 h-9 rounded-lg object-cover">` : ''}
+              <h3 class="font-bold text-base">${getCatLabel(cat)}</h3>
+            </div>
+            ${withImg.length ? `
+              <div class="grid grid-cols-2 gap-3">
+                ${withImg.map(it => `
+                  <div onclick="openItemModal('${it.id}')" class="border rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <img src="${it.image_url}" class="w-full h-32 object-cover">
+                      <div class="p-2.5">
+                        ${badgeHTML(it.id)}
+                        <div class="font-bold text-sm">${getItemName(it)}</div>
+                        <div class="text-xs text-slate-500 line-clamp-2">${getItemDesc(it)}</div>
+                      </div>
+                    </div>
+                    <div class="px-2.5 pb-2.5 font-bold text-amber-700 text-sm">฿${Number(it.price).toFixed(0)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${withoutImg.length ? `
+              <div class="divide-y border-t pt-2">
+                ${withoutImg.map(it => `
+                  <div onclick="openItemModal('${it.id}')" class="py-2.5 flex justify-between items-start gap-2 cursor-pointer">
+                    <div>
+                      ${badgeHTML(it.id)}
+                      <div class="font-bold text-sm">${getItemName(it)}</div>
+                      <div class="text-xs text-slate-500">${getItemDesc(it)}</div>
+                    </div>
+                    <div class="font-bold text-amber-700 text-sm">฿${Number(it.price).toFixed(0)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Item Modal (1 to 5 option groups: single radio vs multiple checkbox)
+    window.openItemModal = (itemId) => {
+      const it = menuItems.find(m => m.id === itemId);
+      if (!it) return;
+      modalItem = it;
+      modalQty = 1;
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+
+      document.getElementById('modal-item-name').textContent = getItemName(it);
+      document.getElementById('modal-item-desc').textContent = getItemDesc(it);
+      document.getElementById('modal-qty').textContent = '1';
+
+      const groups = (it.option_groups || []).slice(0, 5);
+      document.getElementById('modal-item-options').innerHTML = groups.map((grp, gIdx) => {
+        const isMulti = grp.mode === 'multiple';
+        const inputType = isMulti ? 'checkbox' : 'radio';
+        return `
+          <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-700">${grp.title}</span>
+              <span class="text-slate-500">${isMulti ? dict.multi_choice : dict.single_choice}</span>
+            </div>
+            ${(grp.choices || []).map((ch, cIdx) => `
+              <label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="${inputType}" name="opt-grp-${gIdx}" data-gidx="${gIdx}" data-cidx="${cIdx}" ${!isMulti && cIdx === 0 ? 'checked' : ''}>
+                  <span>${ch.label}</span>
+                </span>
+                <span class="text-xs font-semibold">+฿${Number(ch.price || 0).toFixed(0)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('item-modal').classList.remove('hidden');
+    };
+
+    window.closeItemModal = () => document.getElementById('item-modal').classList.add('hidden');
+    window.changeModalQty = (d) => {
+      modalQty = Math.max(1, modalQty + d);
+      document.getElementById('modal-qty').textContent = String(modalQty);
+    };
+
+    window.confirmAddToCart = () => {
+      if (!modalItem) return;
+      const checkedInputs = [...document.querySelectorAll('#modal-item-options input:checked')];
+      let extraPrice = 0;
+      const selectedLabels = [];
+
+      checkedInputs.forEach(inp => {
+        const gIdx = Number(inp.getAttribute('data-gidx'));
+        const cIdx = Number(inp.getAttribute('data-cidx'));
+        const ch = modalItem.option_groups?.[gIdx]?.choices?.[cIdx];
+        if (ch) {
+          selectedLabels.push(ch.label);
+          extraPrice += Number(ch.price || 0);
+        }
+      });
+
+      const unitPrice = Number(modalItem.price || 0) + extraPrice;
+      cart.push({
+        item_id: modalItem.id,
+        name: getItemName(modalItem),
+        option: selectedLabels.join(', '),
+        price: unitPrice,
+        qty: modalQty,
+        steps: [false, false, false, false, false],
+        served: false
+      });
+      closeItemModal();
+      renderCart();
+    };
+
+    function calcBreakdown(items) {
+      const subtotal = items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
+      const sc_amount = appSettings.sc_enabled === 'yes' ? subtotal * (Number(appSettings.sc_rate || 0) / 100) : 0;
+      const vat_amount = appSettings.vat_enabled === 'yes' ? (subtotal + sc_amount) * (Number(appSettings.vat_rate || 0) / 100) : 0;
+      return { subtotal, sc_amount, vat_amount, total: subtotal + sc_amount + vat_amount };
+    }
+
+    function renderCart() {
+      document.getElementById('cart-count').textContent = String(cart.reduce((s, i) => s + i.qty, 0));
+      document.getElementById('submit-order-btn').disabled = cart.length === 0;
+      document.getElementById('cart-items-list').innerHTML = cart.length
+        ? cart.map((c, idx) => `
+          <div class="py-2 flex justify-between items-center">
+            <div>
+              <div class="font-bold">${c.name} x${c.qty}</div>
+              ${c.option ? `<div class="text-xs text-slate-500">+ ${c.option}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold">฿${(c.price * c.qty).toFixed(2)}</span>
+              <button onclick="removeCartItem(${idx})" class="text-red-500 text-xs">✕</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="py-6 text-center text-slate-400">Empty</div>`;
+
+      const t = calcBreakdown(cart);
+      document.getElementById('cart-summary').innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>฿${t.subtotal.toFixed(2)}</span></div>
+        ${appSettings.sc_enabled === 'yes' ? `<div class="flex justify-between"><span>Service Charge (${appSettings.sc_rate}%)</span><span>฿${t.sc_amount.toFixed(2)}</span></div>` : ''}
+        ${appSettings.vat_enabled === 'yes' ? `<div class="flex justify-between"><span>VAT (${appSettings.vat_rate}%)</span><span>฿${t.vat_amount.toFixed(2)}</span></div>` : ''}
+        <div class="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span>฿${t.total.toFixed(2)}</span></div>
+      `;
+    }
+
+    window.removeCartItem = (idx) => {
+      cart.splice(idx, 1);
+      renderCart();
+    };
+
+    window.switchShopTab = (tab) => {
+      ['menu', 'cart', 'orders', 'history'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`stab-${t}`);
+        btn.className = t === tab
+          ? 'stab px-4 py-2 rounded-xl font-bold bg-slate-900 text-white whitespace-nowrap'
+          : 'stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap';
+      });
+    };
+
+    window.submitCustomerOrder = async () => {
+      if (!cart.length) return;
+      const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
+      const addr = getSelectedAddress();
+      const totals = calcBreakdown(cart);
+
+      await addDoc(collection(db, 'orders'), {
+        order_date: getTodayStr(),
+        created_at: Date.now(),
+        user_id: user.userId || `${user.name}_${user.tel}`,
+        customer_name: user.name || '',
+        tel: user.tel || '',
+        mode: user.mode || selectedMode,
+        table_no: user.tableNo || '',
+        delivery_address: (user.mode || selectedMode) === 'delivery' ? (addr?.address || '') : '',
+        items: [...cart],
+        ...totals,
+        status: 'pending'
+      });
+
+      cart = [];
+      renderCart();
+      switchShopTab('orders');
+    };
+
+    // Orders & History Subscription
+    function subscribeCustomerStreams(userId, tableNo) {
+      onSnapshot(collection(db, 'orders'), snap => {
+        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        activeOrders = all.filter(o => {
+          if (o.status !== 'pending') return false;
+          if (selectedMode === 'dine_in' && tableNo) return String(o.table_no) === String(tableNo);
+          return o.user_id === userId;
+        }).sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+
+        document.getElementById('active-order-count').textContent = String(activeOrders.length);
+        document.getElementById('pay-btn').classList.toggle('hidden', activeOrders.length === 0);
+
+        document.getElementById('active-orders-list').innerHTML = activeOrders.length
+          ? activeOrders.map(o => `
+            <div class="border rounded-xl p-3 bg-slate-50">
+              <div class="flex justify-between text-xs text-slate-500 mb-1">
+                <span>${o.customer_name || ''} ${o.table_no ? `• Table ${o.table_no}` : ''}</span>
+                <span>${new Date(o.created_at || Date.now()).toLocaleTimeString()}</span>
+              </div>
+              ${(o.items || []).map(it => `
+                <div class="flex justify-between py-0.5">
+                  <span>${it.name} x${it.qty} ${it.option ? `(${it.option})` : ''}</span>
+                  <span>฿${(it.price * it.qty).toFixed(2)}</span>
+                </div>
+              `).join('')}
+              <div class="border-t mt-1 pt-1 flex justify-between font-bold">
+                <span>Total</span>
+                <span>฿${Number(o.total || 0).toFixed(2)}</span>
+              </div>
+            </div>
+          `).join('')
+          : `<div class="text-center text-slate-400 py-6">No active orders</div>`;
+
+        const grandTotal = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+        document.getElementById('active-orders-grand-total').innerHTML = activeOrders.length
+          ? `<span>Grand Total</span><span>฿${grandTotal.toFixed(2)}</span>`
+          : '';
+
+        historyOrders = all
+          .filter(o => o.user_id === userId && (o.status === 'billing' || o.status === 'paid'))
+          .sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+
+        document.getElementById('history-list').innerHTML = historyOrders.length
+          ? historyOrders.map(o => `
+            <div class="py-3 flex justify-between items-center">
+              <div>
+                <div class="font-semibold">${new Date(o.created_at || Date.now()).toLocaleString()}</div>
+                <div class="text-xs text-slate-500">฿${Number(o.total || 0).toFixed(2)}</div>
+              </div>
+              <div>
+                ${o.status === 'billing' ? `<span class="text-red-600 font-bold text-sm">Billing</span>` : ''}
+              </div>
+            </div>
+          `).join('')
+          : `<div class="text-center text-slate-400 py-6">No history yet</div>`;
+      });
+
+      onSnapshot(collection(db, 'messages_bells'), snap => {
+        let unread = 0;
+        const msgs = [];
+        snap.forEach(d => {
+          const m = { id: d.id, ...d.data() };
+          if (m.type !== 'chat') return;
+          const isForMe = m.sender === 'K' && (m.target === 'ALL' || m.target === userId || (tableNo && m.target === `table_${tableNo}`));
+          const isMine = m.sender === 'C' && m.from_user_id === userId;
+          if (isForMe || isMine) {
+            msgs.push(m);
+            if (isForMe && !m.c_read) {
+              unread++;
+              if (chatInitialized && !knownChatIds.has(d.id)) playChatAlarm();
+            }
+          }
+          knownChatIds.add(d.id);
+        });
+        chatInitialized = true;
+        const badge = document.getElementById('c-chat-badge');
+        badge.textContent = String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+
+        msgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        document.getElementById('c-chat-messages').innerHTML = msgs.map(m => `
+          <div class="p-2 rounded-xl max-w-[80%] ${m.sender === 'C' ? 'bg-blue-600 text-white ml-auto' : 'bg-white border'}">
+            ${m.text ? `<div>${m.text}</div>` : ''}
+            ${m.image ? `<img src="${m.image}" class="rounded mt-1 max-h-36">` : ''}
+            ${m.audio ? `<audio controls src="${m.audio}" class="mt-1 w-44 h-8"></audio>` : ''}
+          </div>
+        `).join('');
+      });
+    }
+
+    // Payment Flow
+    window.openPaymentModal = () => {
+      document.getElementById('payment-qr-box').classList.add('hidden');
+      document.getElementById('payment-thank-msg').classList.add('hidden');
+      document.getElementById('payment-modal').classList.remove('hidden');
+    };
+
+    window.processPayment = async (method) => {
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+      for (const o of activeOrders) {
+        await updateDoc(doc(db, 'orders', o.id), { status: 'billing', payment_method: method });
+      }
+      if (method === 'qr' && appSettings.payment_qr) {
+        const img = document.getElementById('payment-qr-img');
+        img.src = appSettings.payment_qr;
+        document.getElementById('payment-qr-download').href = appSettings.payment_qr;
+        document.getElementById('payment-qr-box').classList.remove('hidden');
+      }
+      const msgEl = document.getElementById('payment-thank-msg');
+      msgEl.textContent = dict.paid_msg;
+      msgEl.classList.remove('hidden');
+      switchShopTab('history');
+    };
+
+    // Bell & Chat Actions
+    function playChatAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    window.ringTableBell = async () => {
+      const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
+      if (!user.tableNo) return;
+      await addDoc(collection(db, 'messages_bells'), {
+        type: 'bell', table_no: user.tableNo, from_user_id: user.userId,
+        is_read: false, timestamp: Date.now()
+      });
+      alert(`🔔 Table ${user.tableNo}`);
+    };
+
+    window.openCustomerChat = async () => {
+      document.getElementById('c-chat-modal').classList.remove('hidden');
+      const snap = await getDocs(query(collection(db, 'messages_bells'), where('type', '==', 'chat'), where('sender', '==', 'K')));
+      snap.forEach(d => updateDoc(doc(db, 'messages_bells', d.id), { c_read: true }));
+    };
+    window.closeCustomerChat = () => document.getElementById('c-chat-modal').classList.add('hidden');
+
+    window.sendCustomerChatText = async () => {
+      const input = document.getElementById('c-chat-input');
+      const txt = input.value.trim();
+      if (!txt) return;
+      const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
+      await addDoc(collection(db, 'messages_bells'), {
+        type: 'chat', sender: 'C', target: 'K',
+        from_user_id: user.userId, from_label: user.tableNo ? `Table ${user.tableNo} (${user.name})` : user.name,
+        text: txt, is_read: false, c_read: true, timestamp: Date.now()
+      });
+      input.value = '';
+    };
+
+    window.sendCustomerChatImage = async (el) => {
+      if (!el.files[0]) return;
+      const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await addDoc(collection(db, 'messages_bells'), {
+          type: 'chat', sender: 'C', target: 'K',
+          from_user_id: user.userId, from_label: user.tableNo ? `Table ${user.tableNo} (${user.name})` : user.name,
+          image: reader.result, is_read: false, c_read: true, timestamp: Date.now()
+        });
+      };
+      reader.readAsDataURL(el.files[0]);
+    };
+
+    let cRecorder, cChunks = [];
+    window.startCustomerVoice = async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      cRecorder = new MediaRecorder(stream);
+      cChunks = [];
+      cRecorder.ondataavailable = e => cChunks.push(e.data);
+      cRecorder.onstop = async () => {
+        const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
+        const blob = new Blob(cChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          await addDoc(collection(db, 'messages_bells'), {
+            type: 'chat', sender: 'C', target: 'K',
+            from_user_id: user.userId, from_label: user.tableNo ? `Table ${user.tableNo} (${user.name})` : user.name,
+            audio: reader.result, is_read: false, c_read: true, timestamp: Date.now()
+          });
+        };
+        reader.readAsDataURL(blob);
+      };
+      cRecorder.start();
+    };
+    window.stopCustomerVoice = () => { if (cRecorder && cRecorder.state !== 'inactive') cRecorder.stop(); };
+
+    // Init
+    selectOrderMode(selectedMode);
+    applyLanguage();
+    renderCart();
+  </script>
+</body>
+</html>
