@@ -50,24 +50,24 @@
         <h2 class="text-xl font-bold">รายการออร์เดอร์วันนี้ (<span id="today-label"></span>)</h2>
         <span class="text-sm text-gray-500">แสดงเฉพาะออร์เดอร์ที่ยังไม่ชำระเงิน</span>
       </div>
-      <div id="orders-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Live orders render here -->
-      </div>
+      <div id="orders-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== 2. MENU & CATEGORY MANAGER TAB ==================== -->
+    <!-- ==================== 2. MENU & CATEGORY MANAGER TAB (5 LANGS + 1-5 OPTION GROUPS) ==================== -->
     <section id="sec-menu" class="tab-sec hidden space-y-6">
       <!-- Category Manager -->
       <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-3">1. จัดการหมวดหมู่อาหาร (Food Groups)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-          <input id="cat-th" placeholder="ชื่อหมวดหมู่ (ไทย)*" class="border p-2 rounded text-sm">
-          <input id="cat-en" placeholder="Category Name (EN)" class="border p-2 rounded text-sm">
-          <input id="cat-zh" placeholder="分类名称 (ZH)" class="border p-2 rounded text-sm">
+        <h3 class="text-lg font-bold mb-3">1. จัดการหมวดหมู่อาหาร (5 ภาษา: TH, EN, JA, ZH, KO)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
+          <input id="cat-th" placeholder="หมวดหมู่ (ไทย)*" class="border p-2 rounded text-sm">
+          <input id="cat-en" placeholder="Category (EN)" class="border p-2 rounded text-sm">
+          <input id="cat-ja" placeholder="カテゴリー (JA)" class="border p-2 rounded text-sm">
+          <input id="cat-zh" placeholder="分类 (ZH)" class="border p-2 rounded text-sm">
+          <input id="cat-ko" placeholder="카테고리 (KO)" class="border p-2 rounded text-sm">
           <input type="file" id="cat-img-file" accept="image/*" class="border p-1.5 rounded text-xs">
-          <button onclick="saveCategory()" class="bg-emerald-600 text-white font-semibold rounded px-4 py-2 text-sm hover:bg-emerald-700">+ เพิ่มหมวดหมู่</button>
         </div>
-        <div id="category-list" class="flex flex-wrap gap-2"></div>
+        <button onclick="saveCategory()" class="bg-emerald-600 text-white font-semibold rounded px-4 py-2 text-sm hover:bg-emerald-700">+ เพิ่มหมวดหมู่</button>
+        <div id="category-list" class="flex flex-wrap gap-2 mt-3"></div>
       </div>
 
       <!-- Menu Item Form -->
@@ -84,29 +84,52 @@
         </div>
         <input type="hidden" id="item-img-data">
 
-        <!-- Multi-language names & descriptions -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3 bg-gray-50 p-3 rounded">
+        <!-- 5 Languages: th, en, ja, zh, ko -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-4 bg-gray-50 p-3 rounded">
           <div>
-            <label class="text-xs font-bold text-gray-600">ภาษาไทย (ค่าเริ่มต้น)*</label>
-            <input id="item-name-th" placeholder="ชื่อเมนู (ไทย)" class="border p-2 rounded text-sm w-full mb-1">
-            <input id="item-desc-th" placeholder="รายละเอียด (ไทย)" class="border p-2 rounded text-xs w-full">
+            <label class="text-xs font-bold text-gray-700">ไทย (TH)*</label>
+            <input id="item-name-th" placeholder="ชื่อเมนู" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
+            <input id="item-desc-th" placeholder="รายละเอียด" class="border p-1.5 rounded text-xs w-full bg-white">
           </div>
           <div>
-            <label class="text-xs font-bold text-gray-600">English</label>
-            <input id="item-name-en" placeholder="Menu Name (EN)" class="border p-2 rounded text-sm w-full mb-1">
-            <input id="item-desc-en" placeholder="Description (EN)" class="border p-2 rounded text-xs w-full">
+            <label class="text-xs font-bold text-gray-700">English (EN)</label>
+            <input id="item-name-en" placeholder="Name" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
+            <input id="item-desc-en" placeholder="Description" class="border p-1.5 rounded text-xs w-full bg-white">
           </div>
           <div>
-            <label class="text-xs font-bold text-gray-600">中文 / อื่นๆ</label>
-            <input id="item-name-zh" placeholder="菜名 (ZH)" class="border p-2 rounded text-sm w-full mb-1">
-            <input id="item-desc-zh" placeholder="描述 (ZH)" class="border p-2 rounded text-xs w-full">
+            <label class="text-xs font-bold text-gray-700">日本語 (JA)</label>
+            <input id="item-name-ja" placeholder="メニュー名" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
+            <input id="item-desc-ja" placeholder="説明" class="border p-1.5 rounded text-xs w-full bg-white">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-700">中文 (ZH)</label>
+            <input id="item-name-zh" placeholder="菜名" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
+            <input id="item-desc-zh" placeholder="描述" class="border p-1.5 rounded text-xs w-full bg-white">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-700">한국어 (KO)</label>
+            <input id="item-name-ko" placeholder="메뉴명" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
+            <input id="item-desc-ko" placeholder="설명" class="border p-1.5 rounded text-xs w-full bg-white">
           </div>
         </div>
 
-        <!-- Options -->
-        <div class="mb-3">
-          <label class="text-xs font-bold text-gray-600">ตัวเลือกเพิ่มเติม (คั่นด้วยเครื่องหมายจุลภาค เช่น ธรรมดา:0, พิเศษ:10, ไข่ดาว:10)</label>
-          <input id="item-options" placeholder="ธรรมดา:0, พิเศษ:10, ไข่ดาว:10" class="border p-2 rounded text-sm w-full">
+        <!-- 1 to 5 Option Groups (Single vs Multiple Selection) -->
+        <div class="mb-4 border rounded-xl p-3 bg-slate-50 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <label class="text-sm font-bold text-slate-800">กลุ่มตัวเลือก (สูงสุด 5 กลุ่ม — เลือกแบบเดี่ยวหรือหลายตัวเลือก)</label>
+            <div class="flex items-center gap-2 text-xs">
+              <span>จำนวนกลุ่ม:</span>
+              <select id="opt-group-count" onchange="renderOptionGroupInputs()" class="border rounded p-1 bg-white font-semibold">
+                <option value="0">0 กลุ่ม</option>
+                <option value="1" selected>1 กลุ่ม</option>
+                <option value="2">2 กลุ่ม</option>
+                <option value="3">3 กลุ่ม</option>
+                <option value="4">4 กลุ่ม</option>
+                <option value="5">5 กลุ่ม</option>
+              </select>
+            </div>
+          </div>
+          <div id="option-groups-builder" class="space-y-2"></div>
         </div>
 
         <div class="flex gap-2">
@@ -124,7 +147,6 @@
 
     <!-- ==================== 3. STOCK CONTROL TAB ==================== -->
     <section id="sec-stock" class="tab-sec hidden space-y-6">
-      <!-- Add / Receive Material -->
       <div class="bg-white p-4 rounded-xl shadow">
         <h3 class="text-lg font-bold mb-3">จัดการวัตถุดิบ & รับของเข้าสต็อก</h3>
         <div class="grid grid-cols-2 md:grid-cols-6 gap-2 mb-3">
@@ -138,7 +160,6 @@
         <button onclick="saveMaterial()" class="bg-emerald-600 text-white font-semibold px-4 py-2 rounded text-sm">+ บันทึก / รับเข้าสต็อก</button>
       </div>
 
-      <!-- Current Stock Table -->
       <div class="bg-white p-4 rounded-xl shadow overflow-x-auto">
         <h3 class="text-lg font-bold mb-3">รายการสต็อกคงเหลือปัจจุบัน</h3>
         <table class="w-full text-sm text-left border-collapse">
@@ -155,7 +176,6 @@
         </table>
       </div>
 
-      <!-- Recipe Formula Builder -->
       <div class="bg-white p-4 rounded-xl shadow">
         <h3 class="text-lg font-bold mb-2">ตั้งค่าสูตรอาหาร (คำนวณตัดสต็อกและแจ้งเตือนเหลือ ≤ 5 จานอัตโนมัติ)</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
@@ -167,7 +187,6 @@
         <div id="formula-list" class="text-sm space-y-1"></div>
       </div>
 
-      <!-- Stock Movement Logs -->
       <div class="bg-white p-4 rounded-xl shadow">
         <h3 class="text-lg font-bold mb-2">ประวัติความเคลื่อนไหวสต็อกล่าสุด</h3>
         <div id="stock-logs-list" class="text-xs space-y-1 max-h-60 overflow-y-auto"></div>
@@ -257,6 +276,18 @@
           </div>
         </div>
 
+        <!-- Step Count Setting (1 to 5) -->
+        <div class="border-t pt-3 text-sm bg-amber-50 p-3 rounded-lg">
+          <label class="font-bold text-amber-950 block mb-1">จำนวนขั้นตอน (Checkbox Steps) ต่อรายการอาหารในหน้าออร์เดอร์ (1 - 5 ขั้นตอน)</label>
+          <select id="set-step-count" class="border p-2 rounded bg-white w-full sm:w-48 font-semibold">
+            <option value="1">1 ขั้นตอน</option>
+            <option value="2">2 ขั้นตอน</option>
+            <option value="3">3 ขั้นตอน</option>
+            <option value="4">4 ขั้นตอน</option>
+            <option value="5" selected>5 ขั้นตอน</option>
+          </select>
+        </div>
+
         <div class="border-t pt-3 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div class="bg-gray-50 p-3 rounded">
             <label class="font-bold block mb-1">ภาษีมูลค่าเพิ่ม (VAT)</label>
@@ -299,15 +330,74 @@
 
   <!-- ==================== FLOATING BUTTONS: MANUAL ORDER & CHAT ==================== -->
   <div class="fixed bottom-5 right-5 flex flex-col gap-3 z-40">
-    <!-- Manual Voice Order Button -->
     <button onclick="openManualOrderModal()" title="จดออร์เดอร์ด้วยเสียง" class="bg-amber-500 hover:bg-amber-600 text-slate-900 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl font-bold">
       ✍️
     </button>
-    <!-- Chat Button -->
     <button onclick="openChatModal()" title="แชทกับลูกค้า" class="relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">
       💬
       <span id="chat-unread-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">0</span>
     </button>
+  </div>
+
+  <!-- ==================== MODAL: EDIT ORDER HEADER ==================== -->
+  <div id="edit-order-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3 text-sm">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-base">แก้ไขข้อมูลหัวออร์เดอร์</h3>
+        <button onclick="closeEditOrderModal()" class="text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="edit-ord-id">
+      <div>
+        <label class="font-semibold block mb-1">ชื่อลูกค้า</label>
+        <input id="edit-ord-name" class="border p-2 rounded w-full">
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">เบอร์โทรศัพท์</label>
+        <input id="edit-ord-tel" class="border p-2 rounded w-full">
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">โหมดการสั่ง</label>
+        <select id="edit-ord-mode" class="border p-2 rounded w-full">
+          <option value="dine_in">Dine-in</option>
+          <option value="pickup">Pick-up</option>
+          <option value="delivery">Delivery</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">หมายเลขโต๊ะ (ถ้า Dine-in)</label>
+        <input id="edit-ord-table" class="border p-2 rounded w-full">
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">ที่อยู่จัดส่ง (ถ้า Delivery)</label>
+        <input id="edit-ord-addr" class="border p-2 rounded w-full">
+      </div>
+      <button onclick="saveOrderHeaderEdit()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg">บันทึกการแก้ไข</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT ORDER ITEM ==================== -->
+  <div id="edit-item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-3 text-sm">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-base">แก้ไขรายการอาหารในออร์เดอร์</h3>
+        <button onclick="closeEditItemModal()" class="text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="edit-ord-item-order-id">
+      <input type="hidden" id="edit-ord-item-idx">
+      <div>
+        <label class="font-semibold block mb-1">ตัวเลือกเพิ่มเติม</label>
+        <input id="edit-ord-item-opt" class="border p-2 rounded w-full">
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">จำนวน</label>
+        <input id="edit-ord-item-qty" type="number" min="1" class="border p-2 rounded w-full">
+      </div>
+      <div>
+        <label class="font-semibold block mb-1">ราคาต่อหน่วย (บาท)</label>
+        <input id="edit-ord-item-price" type="number" step="0.01" class="border p-2 rounded w-full">
+      </div>
+      <button onclick="saveOrderItemEdit()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg">บันทึกรายการ</button>
+    </div>
   </div>
 
   <!-- ==================== MODAL: MANUAL VOICE ORDER ==================== -->
@@ -399,10 +489,9 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, where, orderBy, getDocs
+      onSnapshot, query, where, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // TODO: Replace with your Firebase Project Config
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
       authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -415,10 +504,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Global State
     let appSettings = {
       rest_name: 'น้องริวอพอลโล่', vat_enabled: 'no', vat_rate: 7,
-      sc_enabled: 'no', sc_rate: 10, stock_enabled: false, tax_id: ''
+      sc_enabled: 'no', sc_rate: 10, stock_enabled: false, tax_id: '', step_count: 5
     };
     let categories = [];
     let menuItems = [];
@@ -433,7 +521,6 @@
     const getTodayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
     document.getElementById('today-label').textContent = getTodayStr();
 
-    // 1. Audio & Thai TTS Engine
     window.unlockAudio = () => {
       const u = new SpeechSynthesisUtterance('');
       window.speechSynthesis.speak(u);
@@ -462,7 +549,6 @@
       setTimeout(speak, 300);
     }
 
-    // 2. Navigation
     window.switchTab = (tab) => {
       document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
       document.getElementById(`sec-${tab}`).classList.remove('hidden');
@@ -471,7 +557,7 @@
       if (tab === 'analytics') loadAnalytics();
     };
 
-    // 3. Settings Listener & Save
+    // Settings Listener & Save
     onSnapshot(doc(db, 'settings', 'main'), (snap) => {
       if (snap.exists()) {
         appSettings = { ...appSettings, ...snap.data() };
@@ -484,6 +570,7 @@
         document.getElementById('set-line').value = appSettings.line || '';
         document.getElementById('set-web').value = appSettings.web || '';
         document.getElementById('set-email').value = appSettings.email || '';
+        document.getElementById('set-step-count').value = String(appSettings.step_count || 5);
         document.getElementById('set-vat-enabled').value = appSettings.vat_enabled || 'no';
         document.getElementById('set-vat-rate').value = appSettings.vat_rate ?? 7;
         document.getElementById('set-sc-enabled').value = appSettings.sc_enabled || 'no';
@@ -498,6 +585,7 @@
           prev.classList.remove('hidden');
         }
         document.getElementById('tab-stock').classList.toggle('hidden', !appSettings.stock_enabled);
+        renderOrders();
       }
     });
 
@@ -505,6 +593,8 @@
       let qrData = appSettings.payment_qr || '';
       const qrFile = document.getElementById('set-qr-file').files[0];
       if (qrFile) qrData = await compressImage(qrFile, 400);
+
+      const stepVal = Math.min(5, Math.max(1, Number(document.getElementById('set-step-count').value || 5)));
 
       const data = {
         rest_name: document.getElementById('set-name').value,
@@ -516,6 +606,7 @@
         line: document.getElementById('set-line').value,
         web: document.getElementById('set-web').value,
         email: document.getElementById('set-email').value,
+        step_count: stepVal,
         vat_enabled: document.getElementById('set-vat-enabled').value,
         vat_rate: Number(document.getElementById('set-vat-rate').value || 0),
         sc_enabled: document.getElementById('set-sc-enabled').value,
@@ -530,7 +621,7 @@
       alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
     };
 
-    // 4. Live Orders Listener (Today + Pending/Billing only)
+    // Live Orders Listener
     const ordersQ = query(collection(db, 'orders'), where('order_date', '==', getTodayStr()));
     onSnapshot(ordersQ, (snap) => {
       liveOrders = [];
@@ -552,50 +643,68 @@
 
     function renderOrders() {
       const box = document.getElementById('orders-container');
+      if (!box) return;
       if (!liveOrders.length) {
         box.innerHTML = `<div class="col-span-full text-center text-gray-400 py-10">ยังไม่มีออร์เดอร์ค้างในขณะนี้</div>`;
         return;
       }
+
+      const stepCount = Math.min(5, Math.max(1, Number(appSettings.step_count || 5)));
+
       box.innerHTML = liveOrders.map(o => {
-        const allServed = o.items.every(it => it.served);
-        const modeBadge = o.mode === 'dine_in' ? `โต๊ะ ${o.table_no}` : (o.mode === 'delivery' ? 'Delivery' : 'Pick-up');
+        const allServed = (o.items || []).length > 0 && o.items.every(it => !!it.served);
+        const modeBadge = o.mode === 'dine_in' ? `โต๊ะ ${o.table_no || '-'}` : (o.mode === 'delivery' ? 'Delivery' : 'Pick-up');
+
         return `
           <div class="bg-white rounded-xl shadow p-4 border-t-4 ${allServed ? 'border-emerald-500' : 'border-amber-500'} flex flex-col justify-between">
             <div>
-              <div class="flex justify-between items-start border-b pb-2 mb-2">
+              <div class="flex justify-between items-start border-b pb-2 mb-2 gap-1">
                 <div>
                   <span class="font-bold text-base">${modeBadge}</span>
                   <div class="text-xs text-gray-500">${o.customer_name || ''} (${o.tel || '-'})</div>
                   ${o.delivery_address ? `<div class="text-xs text-blue-600">📍 ${o.delivery_address}</div>` : ''}
                 </div>
-                <div class="flex gap-1">
+                <div class="flex flex-wrap gap-1 justify-end">
+                  <button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-semibold">Edit</button>
                   <button onclick="markOrderPaid('${o.id}')" class="bg-emerald-600 text-white text-xs px-2.5 py-1 rounded font-semibold">Paid</button>
-                  <button onclick="cancelOrder('${o.id}')" class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded">Cancel</button>
+                  <button ${allServed ? 'disabled' : ''} onclick="cancelOrder('${o.id}')"
+                    class="text-xs px-2 py-1 rounded ${allServed ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-red-100 text-red-700 hover:bg-red-200'}">
+                    Cancel
+                  </button>
                 </div>
               </div>
 
-              <!-- Order Items with 5 Step Checkboxes & Served Lock -->
+              <!-- Order Items -->
               <div class="space-y-2 my-2">
-                ${o.items.map((it, idx) => {
+                ${(o.items || []).map((it, idx) => {
                   const steps = it.steps || [false, false, false, false, false];
                   const locked = !!it.served;
                   return `
-                    <div class="p-2 rounded ${locked ? 'bg-emerald-50 text-gray-500' : 'bg-gray-50'} text-sm">
+                    <div class="p-2 rounded ${locked ? 'bg-emerald-50 text-gray-600' : 'bg-gray-50'} text-sm">
                       <div class="flex justify-between items-center">
                         <span class="font-semibold">${it.name} x${it.qty}</span>
-                        <div class="flex items-center gap-1">
-                          <span>฿${(it.price * it.qty).toFixed(2)}</span>
-                          ${!locked ? `<button onclick="removeOrderItem('${o.id}', ${idx})" class="text-red-500 text-xs ml-1">✕</button>` : ''}
+                        <div class="flex items-center gap-1.5">
+                          <span>฿${(Number(it.price) * Number(it.qty)).toFixed(2)}</span>
+                          <button ${locked ? 'disabled' : ''} onclick="openEditOrderItemModal('${o.id}', ${idx})"
+                            title="แก้ไขรายการ"
+                            class="text-xs px-1.5 py-0.5 rounded ${locked ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-100'}">
+                            ✏️
+                          </button>
+                          <button ${locked ? 'disabled' : ''} onclick="removeOrderItem('${o.id}', ${idx})"
+                            title="ยกเลิกรายการ"
+                            class="text-xs px-1.5 py-0.5 rounded ${locked ? 'text-gray-300 cursor-not-allowed' : 'text-red-500 hover:bg-red-100'}">
+                            ✕
+                          </button>
                         </div>
                       </div>
                       ${it.option ? `<div class="text-xs text-gray-500">+ ${it.option}</div>` : ''}
                       <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-gray-200 text-xs">
-                        <div class="flex gap-1">
-                          ${[0,1,2,3,4].map(s => `
-                            <label class="flex items-center gap-0.5">
+                        <div class="flex gap-1.5 flex-wrap">
+                          ${Array.from({ length: stepCount }, (_, s) => `
+                            <label class="flex items-center gap-0.5 ${locked ? 'opacity-60' : ''}">
                               <input type="checkbox" ${steps[s] ? 'checked' : ''} ${locked ? 'disabled' : ''}
                                 onchange="toggleItemStep('${o.id}', ${idx}, ${s}, this.checked)">
-                              <span>${s+1}</span>
+                              <span>${s + 1}</span>
                             </label>
                           `).join('')}
                         </div>
@@ -623,13 +732,71 @@
       }).join('');
     }
 
+    // Order Header Edit
+    window.openEditOrderModal = (orderId) => {
+      const o = liveOrders.find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('edit-ord-id').value = orderId;
+      document.getElementById('edit-ord-name').value = o.customer_name || '';
+      document.getElementById('edit-ord-tel').value = o.tel || '';
+      document.getElementById('edit-ord-mode').value = o.mode || 'dine_in';
+      document.getElementById('edit-ord-table').value = o.table_no || '';
+      document.getElementById('edit-ord-addr').value = o.delivery_address || '';
+      document.getElementById('edit-order-modal').classList.remove('hidden');
+    };
+    window.closeEditOrderModal = () => document.getElementById('edit-order-modal').classList.add('hidden');
+
+    window.saveOrderHeaderEdit = async () => {
+      const id = document.getElementById('edit-ord-id').value;
+      await updateDoc(doc(db, 'orders', id), {
+        customer_name: document.getElementById('edit-ord-name').value.trim(),
+        tel: document.getElementById('edit-ord-tel').value.trim(),
+        mode: document.getElementById('edit-ord-mode').value,
+        table_no: document.getElementById('edit-ord-table').value.trim(),
+        delivery_address: document.getElementById('edit-ord-addr').value.trim()
+      });
+      closeEditOrderModal();
+    };
+
+    // Order Item Edit
+    window.openEditOrderItemModal = (orderId, itemIdx) => {
+      const o = liveOrders.find(x => x.id === orderId);
+      if (!o || o.items[itemIdx]?.served) return;
+      const it = o.items[itemIdx];
+      document.getElementById('edit-ord-item-order-id').value = orderId;
+      document.getElementById('edit-ord-item-idx').value = String(itemIdx);
+      document.getElementById('edit-ord-item-opt').value = it.option || '';
+      document.getElementById('edit-ord-item-qty').value = String(it.qty || 1);
+      document.getElementById('edit-ord-item-price').value = String(it.price || 0);
+      document.getElementById('edit-item-modal').classList.remove('hidden');
+    };
+    window.closeEditItemModal = () => document.getElementById('edit-item-modal').classList.add('hidden');
+
+    window.saveOrderItemEdit = async () => {
+      const orderId = document.getElementById('edit-ord-item-order-id').value;
+      const itemIdx = Number(document.getElementById('edit-ord-item-idx').value);
+      const order = liveOrders.find(x => x.id === orderId);
+      if (!order || order.items[itemIdx]?.served) return;
+
+      const items = [...order.items];
+      items[itemIdx] = {
+        ...items[itemIdx],
+        option: document.getElementById('edit-ord-item-opt').value.trim(),
+        qty: Math.max(1, Number(document.getElementById('edit-ord-item-qty').value || 1)),
+        price: Math.max(0, Number(document.getElementById('edit-ord-item-price').value || 0))
+      };
+      const totals = calculateTotals(items);
+      await updateDoc(doc(db, 'orders', orderId), { items, ...totals });
+      closeEditItemModal();
+    };
+
     window.toggleItemStep = async (orderId, itemIdx, stepIdx, checked) => {
       const order = liveOrders.find(o => o.id === orderId);
-      if (!order || order.items[itemIdx].served) return;
+      if (!order || order.items[itemIdx]?.served) return;
       const items = [...order.items];
-      const steps = items[itemIdx].steps || [false, false, false, false, false];
+      const steps = [...(items[itemIdx].steps || [false, false, false, false, false])];
       steps[stepIdx] = checked;
-      items[itemIdx].steps = steps;
+      items[itemIdx] = { ...items[itemIdx], steps };
       await updateDoc(doc(db, 'orders', orderId), { items });
     };
 
@@ -637,13 +804,13 @@
       const order = liveOrders.find(o => o.id === orderId);
       if (!order) return;
       const items = [...order.items];
-      items[itemIdx].served = checked;
+      items[itemIdx] = { ...items[itemIdx], served: checked };
       await updateDoc(doc(db, 'orders', orderId), { items });
     };
 
     window.removeOrderItem = async (orderId, itemIdx) => {
       const order = liveOrders.find(o => o.id === orderId);
-      if (!order || order.items[itemIdx].served) return;
+      if (!order || order.items[itemIdx]?.served) return;
       const items = order.items.filter((_, i) => i !== itemIdx);
       if (!items.length) return cancelOrder(orderId);
       const totals = calculateTotals(items);
@@ -651,6 +818,8 @@
     };
 
     window.cancelOrder = async (orderId) => {
+      const order = liveOrders.find(o => o.id === orderId);
+      if (!order || (order.items || []).every(it => !!it.served)) return;
       if (!confirm('ยืนยันการยกเลิกออร์เดอร์นี้?')) return;
       await updateDoc(doc(db, 'orders', orderId), { status: 'cancelled' });
     };
@@ -664,7 +833,7 @@
       renderReceipt('simple');
     };
 
-    // 5. Receipt Generator (Shows Tax ID on both receipts if VAT = Yes)
+    // Receipt Generator (Shows Tax ID on both receipts if VAT = Yes)
     window.renderReceipt = (type) => {
       if (!currentReceiptOrder) return;
       document.getElementById('full-receipt-inputs').classList.toggle('hidden', type !== 'full');
@@ -691,7 +860,7 @@
         ` : ''}
         <div class="mb-2">วันที่: ${new Date().toLocaleString('th-TH')}</div>
         <div class="border-b pb-2 mb-2 space-y-1">
-          ${o.items.map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+          ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>${(Number(i.price) * Number(i.qty)).toFixed(2)}</span></div>`).join('')}
         </div>
         <div class="space-y-1">
           <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>${Number(o.subtotal || 0).toFixed(2)}</span></div>
@@ -703,7 +872,7 @@
       `;
     };
 
-    // 6. Bell & Chat Listener
+    // Bell & Chat Listener
     onSnapshot(collection(db, 'messages_bells'), (snap) => {
       let unreadCount = 0;
       const msgs = [];
@@ -797,7 +966,7 @@
     };
     window.stopVoiceMsg = () => { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); };
 
-    // 7. Manual Voice Order ('ถัดไป' creates new row)
+    // Manual Voice Order
     window.openManualOrderModal = () => {
       document.getElementById('man-datetime').textContent = new Date().toLocaleString('th-TH');
       document.getElementById('manual-modal').classList.remove('hidden');
@@ -854,12 +1023,41 @@
       closeManualOrderModal();
     };
 
-    // 8. Menu & Category Management
+    // Menu & Category Management (5 languages + 1 to 5 option groups)
+    window.renderOptionGroupInputs = (existingGroups = []) => {
+      const count = Math.min(5, Math.max(0, Number(document.getElementById('opt-group-count').value || 0)));
+      const box = document.getElementById('option-groups-builder');
+      box.innerHTML = Array.from({ length: count }, (_, i) => {
+        const g = existingGroups[i] || { title: '', mode: 'single', choices: [] };
+        const choicesStr = (g.choices || []).map(c => `${c.label}:${c.price}`).join(', ');
+        return `
+          <div class="border bg-white rounded-lg p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-center text-xs">
+            <div class="md:col-span-3">
+              <span class="font-bold text-slate-600 block mb-0.5">กลุ่มที่ ${i + 1} ชื่อกลุ่ม</span>
+              <input id="opt-grp-title-${i}" value="${g.title || ''}" placeholder="เช่น ระดับความเผ็ด / ท็อปปิ้ง" class="border p-1.5 rounded w-full">
+            </div>
+            <div class="md:col-span-3">
+              <span class="font-bold text-slate-600 block mb-0.5">การเลือก</span>
+              <select id="opt-grp-mode-${i}" class="border p-1.5 rounded w-full bg-white">
+                <option value="single" ${g.mode === 'single' ? 'selected' : ''}>Single Selection (เลือกได้ 1)</option>
+                <option value="multiple" ${g.mode === 'multiple' ? 'selected' : ''}>Multiple Selection (เลือกได้หลาย)</option>
+              </select>
+            </div>
+            <div class="md:col-span-6">
+              <span class="font-bold text-slate-600 block mb-0.5">ตัวเลือกและราคา (คั่นด้วยจุลภาค เช่น เผ็ดน้อย:0, ไข่ดาว:10)</span>
+              <input id="opt-grp-choices-${i}" value="${choicesStr}" placeholder="ตัวเลือก1:0, ตัวเลือก2:10" class="border p-1.5 rounded w-full">
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+    renderOptionGroupInputs([]);
+
     onSnapshot(collection(db, 'menu_categories'), (snap) => {
       categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById('category-list').innerHTML = categories.map(c => `
         <span class="bg-gray-100 border px-3 py-1 rounded-full text-xs flex items-center gap-2">
-          ${c.name_th}
+          ${c.name_th} ${c.name_en ? `/ ${c.name_en}` : ''}
           <button onclick="deleteCategory('${c.id}')" class="text-red-500 font-bold">✕</button>
         </span>
       `).join('');
@@ -873,10 +1071,14 @@
       const f = document.getElementById('cat-img-file').files[0];
       if (f) img = await compressImage(f, 300);
       await addDoc(collection(db, 'menu_categories'), {
-        name_th: th, name_en: document.getElementById('cat-en').value.trim(),
-        name_zh: document.getElementById('cat-zh').value.trim(), image_url: img
+        name_th: th,
+        name_en: document.getElementById('cat-en').value.trim(),
+        name_ja: document.getElementById('cat-ja').value.trim(),
+        name_zh: document.getElementById('cat-zh').value.trim(),
+        name_ko: document.getElementById('cat-ko').value.trim(),
+        image_url: img
       });
-      document.getElementById('cat-th').value = '';
+      ['cat-th','cat-en','cat-ja','cat-zh','cat-ko'].forEach(id => document.getElementById(id).value = '');
     };
     window.deleteCategory = async (id) => { if (confirm('ลบหมวดหมู่นี้?')) await deleteDoc(doc(db, 'menu_categories', id)); };
 
@@ -887,8 +1089,8 @@
           <div class="flex items-center gap-3">
             ${m.image_url ? `<img src="${m.image_url}" class="w-12 h-12 object-cover rounded">` : `<div class="w-12 h-12 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-400">ไม่มีรูป</div>`}
             <div>
-              <div class="font-bold">${m.names?.th || ''} <span class="text-xs text-gray-400">(${m.names?.en || ''})</span></div>
-              <div class="text-emerald-600 font-semibold">฿${m.price}</div>
+              <div class="font-bold">${m.names?.th || ''} <span class="text-xs text-gray-400">${m.names?.en ? `(${m.names.en})` : ''}</span></div>
+              <div class="text-emerald-600 font-semibold">฿${m.price} • ${(m.option_groups || []).length} กลุ่มตัวเลือก</div>
             </div>
           </div>
           <div class="flex gap-2">
@@ -906,11 +1108,18 @@
       const f = document.getElementById('item-img-file').files[0];
       if (f) img = await compressImage(f, 400);
 
-      const rawOpts = document.getElementById('item-options').value.split(',').map(s => s.trim()).filter(Boolean);
-      const options = rawOpts.map(o => {
-        const [label, extra] = o.split(':');
-        return { label: label.trim(), price: Number(extra || 0) };
-      });
+      const count = Math.min(5, Math.max(0, Number(document.getElementById('opt-group-count').value || 0)));
+      const option_groups = [];
+      for (let i = 0; i < count; i++) {
+        const title = document.getElementById(`opt-grp-title-${i}`)?.value.trim() || `ตัวเลือก ${i + 1}`;
+        const mode = document.getElementById(`opt-grp-mode-${i}`)?.value || 'single';
+        const rawChoices = (document.getElementById(`opt-grp-choices-${i}`)?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+        const choices = rawChoices.map(c => {
+          const [label, extra] = c.split(':');
+          return { label: label.trim(), price: Number(extra || 0) };
+        });
+        if (choices.length) option_groups.push({ title, mode, choices });
+      }
 
       const payload = {
         cat_id: document.getElementById('item-cat').value,
@@ -919,14 +1128,19 @@
         names: {
           th: document.getElementById('item-name-th').value.trim(),
           en: document.getElementById('item-name-en').value.trim(),
-          zh: document.getElementById('item-name-zh').value.trim()
+          ja: document.getElementById('item-name-ja').value.trim(),
+          zh: document.getElementById('item-name-zh').value.trim(),
+          ko: document.getElementById('item-name-ko').value.trim()
         },
         descriptions: {
           th: document.getElementById('item-desc-th').value.trim(),
           en: document.getElementById('item-desc-en').value.trim(),
-          zh: document.getElementById('item-desc-zh').value.trim()
+          ja: document.getElementById('item-desc-ja').value.trim(),
+          zh: document.getElementById('item-desc-zh').value.trim(),
+          ko: document.getElementById('item-desc-ko').value.trim()
         },
-        options, is_active: true
+        option_groups,
+        is_active: true
       };
 
       if (id) await updateDoc(doc(db, 'menu_items', id), payload);
@@ -941,22 +1155,27 @@
       document.getElementById('item-cat').value = m.cat_id;
       document.getElementById('item-price').value = m.price;
       document.getElementById('item-img-data').value = m.image_url || '';
-      document.getElementById('item-name-th').value = m.names?.th || '';
-      document.getElementById('item-name-en').value = m.names?.en || '';
-      document.getElementById('item-name-zh').value = m.names?.zh || '';
-      document.getElementById('item-desc-th').value = m.descriptions?.th || '';
-      document.getElementById('item-desc-en').value = m.descriptions?.en || '';
-      document.getElementById('item-desc-zh').value = m.descriptions?.zh || '';
-      document.getElementById('item-options').value = (m.options || []).map(o => `${o.label}:${o.price}`).join(', ');
+      ['th','en','ja','zh','ko'].forEach(lang => {
+        document.getElementById(`item-name-${lang}`).value = m.names?.[lang] || '';
+        document.getElementById(`item-desc-${lang}`).value = m.descriptions?.[lang] || '';
+      });
+      const grps = m.option_groups || [];
+      document.getElementById('opt-group-count').value = String(Math.min(5, grps.length));
+      renderOptionGroupInputs(grps);
     };
     window.clearItemImage = () => { document.getElementById('item-img-data').value = ''; document.getElementById('item-img-file').value = ''; };
     window.resetMenuForm = () => {
       document.getElementById('edit-item-id').value = '';
-      ['item-price','item-img-data','item-name-th','item-name-en','item-name-zh','item-desc-th','item-desc-en','item-desc-zh','item-options'].forEach(i => document.getElementById(i).value = '');
+      ['item-price','item-img-data',
+       'item-name-th','item-name-en','item-name-ja','item-name-zh','item-name-ko',
+       'item-desc-th','item-desc-en','item-desc-ja','item-desc-zh','item-desc-ko'
+      ].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('opt-group-count').value = '1';
+      renderOptionGroupInputs([]);
     };
     window.deleteMenuItem = async (id) => { if (confirm('ลบเมนูนี้?')) await deleteDoc(doc(db, 'menu_items', id)); };
 
-    // 9. Stock Control & Formulas
+    // Stock Control & Formulas
     onSnapshot(collection(db, 'materials'), (snap) => {
       materials = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById('stock-table-body').innerHTML = materials.map(m => {
@@ -978,7 +1197,7 @@
       const name = document.getElementById('mat-name').value.trim();
       const qty = Number(document.getElementById('mat-qty').value || 0);
       if (!name) return;
-      const ref = await addDoc(collection(db, 'materials'), {
+      await addDoc(collection(db, 'materials'), {
         name, unit: document.getElementById('mat-unit').value.trim(),
         current_stock: qty,
         min_level: Number(document.getElementById('mat-min').value || 0),
@@ -1018,7 +1237,7 @@
       }
     };
 
-    // 10. Sales Analytics
+    // Analytics
     async function loadAnalytics() {
       const snap = await getDocs(query(collection(db, 'orders'), where('status', '==', 'paid')));
       const today = getTodayStr();
@@ -1062,7 +1281,6 @@
         .map(([n, s], i) => `<div class="py-1 flex justify-between"><span>${i+1}. ${n}</span><b>฿${s.amt.toFixed(2)}</b></div>`).join('');
     }
 
-    // Helpers
     function calculateTotals(items) {
       const subtotal = items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
       const sc_amount = appSettings.sc_enabled === 'yes' ? subtotal * (Number(appSettings.sc_rate) / 100) : 0;
