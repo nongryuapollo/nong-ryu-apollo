@@ -1,203 +1,60 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K-App | น้องริวอพอลโล่ - ระบบจัดการร้านและครัว</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f3f4f6; }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area { position: absolute; left: 0; top: 0; width: 80mm; padding: 8px; background: #fff; color: #000; }
+window.openItemModal = (itemId) => {
+  const it = menuItems.find(m => m.id === itemId);
+  if (!it) return;
+  modalItem = it;
+  modalQty = 1;
+  document.getElementById('modal-item-name').textContent = getItemName(it);
+  document.getElementById('modal-item-desc').textContent = getItemDesc(it);
+  document.getElementById('modal-qty').textContent = '1';
+
+  const groups = it.option_groups || [];
+  document.getElementById('modal-item-options').innerHTML = groups.map((grp, gIdx) => {
+    const inputType = grp.mode === 'multiple' ? 'checkbox' : 'radio';
+    return `
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <div class="font-bold text-xs text-slate-700">${grp.title} (${grp.mode === 'multiple' ? 'Multi' : 'Single'})</div>
+        ${(grp.choices || []).map((ch, cIdx) => `
+          <label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input type="${inputType}" name="opt-grp-${gIdx}" data-gidx="${gIdx}" data-cidx="${cIdx}" ${inputType === 'radio' && cIdx === 0 ? 'checked' : ''}>
+              <span>${ch.label}</span>
+            </span>
+            <span class="text-xs font-semibold">+฿${Number(ch.price || 0).toFixed(0)}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('item-modal').classList.remove('hidden');
+};
+
+window.confirmAddToCart = () => {
+  if (!modalItem) return;
+  const checkedInputs = [...document.querySelectorAll('#modal-item-options input:checked')];
+  let extraPrice = 0;
+  const selectedLabels = [];
+
+  checkedInputs.forEach(inp => {
+    const gIdx = Number(inp.getAttribute('data-gidx'));
+    const cIdx = Number(inp.getAttribute('data-cidx'));
+    const ch = modalItem.option_groups?.[gIdx]?.choices?.[cIdx];
+    if (ch) {
+      selectedLabels.push(ch.label);
+      extraPrice += Number(ch.price || 0);
     }
-  </style>
-</head>
-<body class="text-gray-800 pb-24">
+  });
 
-  <!-- Audio Unlock Banner -->
-  <div id="audio-banner" class="bg-amber-600 text-white px-4 py-2 flex justify-between items-center text-sm shadow">
-    <span>🔊 กรุณากดปุ่มเพื่อเปิดระบบเสียงแจ้งเตือนออร์เดอร์, กระดิ่งโต๊ะ และแชท</span>
-    <button onclick="unlockAudio()" class="bg-white text-amber-700 font-bold px-3 py-1 rounded shadow hover:bg-amber-50">
-      เปิดระบบเสียง
-    </button>
-  </div>
-
-  <!-- Top Navigation -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
-      <div class="flex items-center gap-2">
-        <span class="text-xl font-bold text-amber-400">🍜 น้องริวอพอลโล่</span>
-        <span class="text-xs bg-slate-700 px-2 py-0.5 rounded">K-APP (TH)</span>
-      </div>
-      <nav class="flex flex-wrap gap-1 text-sm">
-        <button onclick="switchTab('orders')" id="tab-orders" class="nav-btn bg-amber-500 text-slate-900 font-semibold px-3 py-1.5 rounded">ออร์เดอร์วันนี้</button>
-        <button onclick="switchTab('menu')" id="tab-menu" class="nav-btn hover:bg-slate-800 px-3 py-1.5 rounded">จัดการเมนู</button>
-        <button onclick="switchTab('stock')" id="tab-stock" class="nav-btn hover:bg-slate-800 px-3 py-1.5 rounded hidden">สต็อกวัตถุดิบ</button>
-        <button onclick="switchTab('analytics')" id="tab-analytics" class="nav-btn hover:bg-slate-800 px-3 py-1.5 rounded">วิเคราะห์ยอดขาย</button>
-        <button onclick="switchTab('settings')" id="tab-settings" class="nav-btn hover:bg-slate-800 px-3 py-1.5 rounded">ตั้งค่าร้าน</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto p-4">
-
-    <!-- ==================== 1. LIVE ORDERS TAB ==================== -->
-    <section id="sec-orders" class="tab-sec">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold">รายการออร์เดอร์วันนี้ (<span id="today-label"></span>)</h2>
-        <span class="text-sm text-gray-500">แสดงเฉพาะออร์เดอร์ที่ยังไม่ชำระเงิน</span>
-      </div>
-      <div id="orders-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ==================== 2. MENU & CATEGORY MANAGER TAB (5 LANGS + 1-5 OPTION GROUPS) ==================== -->
-    <section id="sec-menu" class="tab-sec hidden space-y-6">
-      <!-- Category Manager -->
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-3">1. จัดการหมวดหมู่อาหาร (5 ภาษา: TH, EN, JA, ZH, KO)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-          <input id="cat-th" placeholder="หมวดหมู่ (ไทย)*" class="border p-2 rounded text-sm">
-          <input id="cat-en" placeholder="Category (EN)" class="border p-2 rounded text-sm">
-          <input id="cat-ja" placeholder="カテゴリー (JA)" class="border p-2 rounded text-sm">
-          <input id="cat-zh" placeholder="分类 (ZH)" class="border p-2 rounded text-sm">
-          <input id="cat-ko" placeholder="카테고리 (KO)" class="border p-2 rounded text-sm">
-          <input type="file" id="cat-img-file" accept="image/*" class="border p-1.5 rounded text-xs">
-        </div>
-        <button onclick="saveCategory()" class="bg-emerald-600 text-white font-semibold rounded px-4 py-2 text-sm hover:bg-emerald-700">+ เพิ่มหมวดหมู่</button>
-        <div id="category-list" class="flex flex-wrap gap-2 mt-3"></div>
-      </div>
-
-      <!-- Menu Item Form -->
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-3" id="menu-form-title">2. เพิ่ม / แก้ไขรายการอาหาร</h3>
-        <input type="hidden" id="edit-item-id">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-          <select id="item-cat" class="border p-2 rounded text-sm"></select>
-          <input id="item-price" type="number" step="0.01" placeholder="ราคา (บาท)*" class="border p-2 rounded text-sm">
-          <div class="flex items-center gap-2">
-            <input type="file" id="item-img-file" accept="image/*" class="border p-1.5 rounded text-xs w-full">
-            <button type="button" onclick="clearItemImage()" class="text-xs text-red-600 underline whitespace-nowrap">ลบรูป</button>
-          </div>
-        </div>
-        <input type="hidden" id="item-img-data">
-
-        <!-- 5 Languages: th, en, ja, zh, ko -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-4 bg-gray-50 p-3 rounded">
-          <div>
-            <label class="text-xs font-bold text-gray-700">ไทย (TH)*</label>
-            <input id="item-name-th" placeholder="ชื่อเมนู" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
-            <input id="item-desc-th" placeholder="รายละเอียด" class="border p-1.5 rounded text-xs w-full bg-white">
-          </div>
-          <div>
-            <label class="text-xs font-bold text-gray-700">English (EN)</label>
-            <input id="item-name-en" placeholder="Name" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
-            <input id="item-desc-en" placeholder="Description" class="border p-1.5 rounded text-xs w-full bg-white">
-          </div>
-          <div>
-            <label class="text-xs font-bold text-gray-700">日本語 (JA)</label>
-            <input id="item-name-ja" placeholder="メニュー名" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
-            <input id="item-desc-ja" placeholder="説明" class="border p-1.5 rounded text-xs w-full bg-white">
-          </div>
-          <div>
-            <label class="text-xs font-bold text-gray-700">中文 (ZH)</label>
-            <input id="item-name-zh" placeholder="菜名" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
-            <input id="item-desc-zh" placeholder="描述" class="border p-1.5 rounded text-xs w-full bg-white">
-          </div>
-          <div>
-            <label class="text-xs font-bold text-gray-700">한국어 (KO)</label>
-            <input id="item-name-ko" placeholder="메뉴명" class="border p-1.5 rounded text-sm w-full mb-1 bg-white">
-            <input id="item-desc-ko" placeholder="설명" class="border p-1.5 rounded text-xs w-full bg-white">
-          </div>
-        </div>
-
-        <!-- 1 to 5 Option Groups (Single vs Multiple Selection) -->
-        <div class="mb-4 border rounded-xl p-3 bg-slate-50 space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <label class="text-sm font-bold text-slate-800">กลุ่มตัวเลือก (สูงสุด 5 กลุ่ม — เลือกแบบเดี่ยวหรือหลายตัวเลือก)</label>
-            <div class="flex items-center gap-2 text-xs">
-              <span>จำนวนกลุ่ม:</span>
-              <select id="opt-group-count" onchange="renderOptionGroupInputs()" class="border rounded p-1 bg-white font-semibold">
-                <option value="0">0 กลุ่ม</option>
-                <option value="1" selected>1 กลุ่ม</option>
-                <option value="2">2 กลุ่ม</option>
-                <option value="3">3 กลุ่ม</option>
-                <option value="4">4 กลุ่ม</option>
-                <option value="5">5 กลุ่ม</option>
-              </select>
-            </div>
-          </div>
-          <div id="option-groups-builder" class="space-y-2"></div>
-        </div>
-
-        <div class="flex gap-2">
-          <button onclick="saveMenuItem()" class="bg-blue-600 text-white font-semibold px-5 py-2 rounded text-sm hover:bg-blue-700">บันทึกเมนู</button>
-          <button onclick="resetMenuForm()" class="bg-gray-200 px-4 py-2 rounded text-sm">ล้างฟอร์ม</button>
-        </div>
-      </div>
-
-      <!-- Menu List -->
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-3">รายการเมนูทั้งหมด</h3>
-        <div id="menu-list-admin" class="divide-y"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. STOCK CONTROL TAB ==================== -->
-    <section id="sec-stock" class="tab-sec hidden space-y-6">
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-3">จัดการวัตถุดิบ & รับของเข้าสต็อก</h3>
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 mb-3">
-          <input id="mat-name" placeholder="ชื่อวัตถุดิบ*" class="border p-2 rounded text-sm">
-          <input id="mat-unit" placeholder="หน่วย (กรัม/ชิ้น)*" class="border p-2 rounded text-sm">
-          <input id="mat-qty" type="number" placeholder="จำนวนรับเข้า*" class="border p-2 rounded text-sm">
-          <input id="mat-min" type="number" placeholder="Min (แจ้งสีแดง)" class="border p-2 rounded text-sm">
-          <input id="mat-alarm" type="number" placeholder="Alarm" class="border p-2 rounded text-sm">
-          <input id="mat-max" type="number" placeholder="Max" class="border p-2 rounded text-sm">
-        </div>
-        <button onclick="saveMaterial()" class="bg-emerald-600 text-white font-semibold px-4 py-2 rounded text-sm">+ บันทึก / รับเข้าสต็อก</button>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow overflow-x-auto">
-        <h3 class="text-lg font-bold mb-3">รายการสต็อกคงเหลือปัจจุบัน</h3>
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-gray-100 border-b">
-              <th class="p-2">วัตถุดิบ</th>
-              <th class="p-2">คงเหลือ</th>
-              <th class="p-2">Min / Alarm / Max</th>
-              <th class="p-2">สถานะ</th>
-              <th class="p-2">รับเข้าเพิ่ม</th>
-            </tr>
-          </thead>
-          <tbody id="stock-table-body"></tbody>
-        </table>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-2">ตั้งค่าสูตรอาหาร (คำนวณตัดสต็อกและแจ้งเตือนเหลือ ≤ 5 จานอัตโนมัติ)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-          <select id="formula-item" class="border p-2 rounded text-sm"></select>
-          <select id="formula-mat" class="border p-2 rounded text-sm"></select>
-          <input id="formula-qty" type="number" step="0.01" placeholder="ปริมาณที่ใช้ต่อ 1 จาน" class="border p-2 rounded text-sm">
-          <button onclick="addFormulaIngredient()" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded text-sm">+ ผูกสูตรวัตถุดิบ</button>
-        </div>
-        <div id="formula-list" class="text-sm space-y-1"></div>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="text-lg font-bold mb-2">ประวัติความเคลื่อนไหวสต็อกล่าสุด</h3>
-        <div id="stock-logs-list" class="text-xs space-y-1 max-h-60 overflow-y-auto"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. ANALYTICS TAB ==================== -->
-    <section id="sec-analytics" class="tab-sec hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-4 rounded-xl shadow">
-          <div class="text-sm text-gray-500">ยอดขายวันนี้</div>
-          <div class="text-2xl font-bold text-emerald-600" id="stat-daily">฿0.00</div>
-        </div>
-        <div class
+  const unitPrice = Number(modalItem.price || 0) + extraPrice;
+  cart.push({
+    item_id: modalItem.id,
+    name: getItemName(modalItem),
+    option: selectedLabels.join(', '),
+    price: unitPrice,
+    qty: modalQty,
+    steps: [false, false, false, false, false],
+    served: false
+  });
+  closeItemModal();
+  renderCart();
+};
