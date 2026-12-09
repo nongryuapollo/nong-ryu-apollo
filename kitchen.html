@@ -1461,10 +1461,29 @@
       }).filter(Boolean);
     }
 
+
+
+  // ย่อขนาดรูปภาพอัตโนมัติไม่ให้เกินลิมิต 1MB ของ Firestore
     window.uploadMenuImageFile = (input) => {
-      if (!input.files[0]) return;
+      if (!input.files || !input.files[0]) return;
       const reader = new FileReader();
-      reader.onload = () => { document.getElementById('item-img').value = reader.result; };
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 800;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          document.getElementById('item-img').value = canvas.toDataURL('image/jpeg', 0.78);
+        };
+        img.src = e.target.result;
+      };
       reader.readAsDataURL(input.files[0]);
     };
 
@@ -1497,14 +1516,27 @@
         is_active: true
       };
 
-      const editId = document.getElementById('edit-item-id').value;
-      if (editId) {
-        await updateDoc(doc(db, 'menu_items', editId), payload);
-      } else {
-        await addDoc(collection(db, 'menu_items'), payload);
+      try {
+        const editId = document.getElementById('edit-item-id').value;
+        if (editId) {
+          await updateDoc(doc(db, 'menu_items', editId), payload);
+        } else {
+          await addDoc(collection(db, 'menu_items'), payload);
+        }
+        resetMenuItemForm();
+        alert('บันทึกเมนูเรียบร้อย');
+      } catch (err) {
+        console.error('Save menu error:', err);
+        alert('บันทึกเมนูไม่สำเร็จ: ' + (err.message || err));
       }
-      resetMenuItemForm();
-    };
+    };  
+
+
+
+
+
+
+
 
     window.resetMenuItemForm = () => {
       ['edit-item-id', 'item-price', 'item-img', 'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
