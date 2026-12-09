@@ -180,10 +180,11 @@
         <div>
           <h3 id="modal-item-name" class="font-bold text-lg"></h3>
           <p id="modal-item-desc" class="text-xs text-slate-500"></p>
+          <p id="modal-base-price" class="text-xs font-semibold text-amber-700 mt-0.5"></p>
         </div>
         <button type="button" onclick="closeItemModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
       </div>
-      <div id="modal-item-options" class="space-y-2 text-sm"></div>
+      <div id="modal-item-options" class="space-y-3 text-sm"></div>
       <div class="flex items-center justify-between border-t pt-3">
         <span class="font-semibold text-sm" data-i18n="quantity">จำนวน</span>
         <div class="flex items-center gap-3">
@@ -192,8 +193,9 @@
           <button type="button" onclick="changeModalQty(1)" class="w-8 h-8 rounded-full bg-slate-200 font-bold">+</button>
         </div>
       </div>
-      <button type="button" onclick="confirmAddToCart()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="add_to_cart">
-        เพิ่มลงตะกร้า
+      <button type="button" onclick="confirmAddToCart()" id="modal-add-btn" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl flex justify-between items-center px-4">
+        <span data-i18n="add_to_cart">เพิ่มลงตะกร้า</span>
+        <span id="modal-live-total" class="text-amber-400">฿0</span>
       </button>
     </div>
   </div>
@@ -312,6 +314,7 @@
         use_gps: '📍 ใช้ตำแหน่งปัจจุบัน', save_addr: 'บันทึกที่อยู่', choose_payment: 'เลือกวิธีชำระเงิน',
         cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'แชทกับร้าน น้องริวอพอลโล่', send: 'ส่ง',
         all_cats: 'ทั้งหมด', single_choice: 'เลือกได้ 1 อย่าง', multi_choice: 'เลือกได้หลายอย่าง',
+        base_price_lbl: 'ราคาเริ่มต้น',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => 'เหลือเพียง ' + n + ' ที่',
         receipt_title: 'ใบเสร็จรับเงิน', simple_receipt: 'ใบเสร็จอย่างย่อ', full_receipt: 'ใบเสร็จเต็มรูปแบบ',
@@ -333,6 +336,7 @@
         use_gps: '📍 Use Current Location', save_addr: 'Save Address', choose_payment: 'Choose Payment Method',
         cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'Chat with น้องริวอพอลโล่', send: 'Send',
         all_cats: 'All', single_choice: 'Select 1', multi_choice: 'Select multiple',
+        base_price_lbl: 'Base Price',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => 'Only ' + n + ' remain',
         receipt_title: 'Receipt', simple_receipt: 'Simple Receipt', full_receipt: 'Full Receipt',
@@ -354,6 +358,7 @@
         use_gps: '📍 現在地を使用', save_addr: '住所を保存', choose_payment: 'お支払い方法を選択',
         cash: '現金', qr_code: 'QRコード', chat_with_store: 'น้องริวอพอลโล่とチャット', send: '送信',
         all_cats: 'すべて', single_choice: '1つ選択', multi_choice: '複数選択可',
+        base_price_lbl: '基本価格',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => '残りあと ' + n + ' 点',
         receipt_title: '領収書', simple_receipt: '簡易領収書', full_receipt: '正式領収書',
@@ -375,6 +380,7 @@
         use_gps: '📍 使用当前位置', save_addr: '保存地址', choose_payment: '选择支付方式',
         cash: '现金', qr_code: '二维码', chat_with_store: '与 น้องริวอพอลโล่ 聊天', send: '发送',
         all_cats: '全部', single_choice: '单选', multi_choice: '多选',
+        base_price_lbl: '基础价格',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => '仅剩 ' + n + ' 份',
         receipt_title: '收据', simple_receipt: '简版收据', full_receipt: '完整收据',
@@ -396,6 +402,7 @@
         use_gps: '📍 현재 위치 사용', save_addr: '주소 저장', choose_payment: '결제 수단 선택',
         cash: '현금', qr_code: 'QR 코드', chat_with_store: 'น้องริวอพอลโล่ 채팅', send: '전송',
         all_cats: '전체', single_choice: '단일 선택', multi_choice: '다중 선택',
+        base_price_lbl: '기본 가격',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => n + '개 남음',
         receipt_title: '영수증', simple_receipt: '간이 영수증', full_receipt: '정식 영수증',
@@ -422,6 +429,7 @@
     let selectedReceiptOrder = null;
     let modalItem = null;
     let modalQty = 1;
+    let modalChoiceQtys = {}; // key: "gIdx_cIdx" -> quantity (>= 1)
     let onCustomerEnterShop = null;
 
     function getAddresses() {
@@ -460,6 +468,15 @@
     function getItemDesc(m) { return (m.descriptions && (m.descriptions[currentLang] || m.descriptions.th || m.descriptions.en)) || ''; }
     function getOptionGroupTitle(grp) { return (grp.titles && (grp.titles[currentLang] || grp.titles.th || grp.titles.en)) || grp.title || ''; }
     function getOptionChoiceLabel(ch) { return (ch.labels && (ch.labels[currentLang] || ch.labels.th || ch.labels.en)) || ch.label || ''; }
+
+    function getGroupConfig(grp) {
+      return {
+        isMultiple: grp.multiple === true || grp.mode === 'multiple',
+        isTopUp: grp.top_up !== false,
+        hasQty: grp.has_qty === true,
+        hasPrice: grp.has_price !== false
+      };
+    }
 
     function getRemainingServings(itemId) {
       if (!appSettings.stock_enabled) return Infinity;
@@ -704,31 +721,141 @@
       renderMenu();
     }
 
+    // ==================== UNLIMITED OPTION GROUPS + 4 PARAMETERS ====================
+    function calculateModalSelection() {
+      if (!modalItem) return { unitPrice: 0, selectedLabels: [] };
+      const groups = modalItem.option_groups || [];
+      const checkedInputs = [...document.querySelectorAll('#modal-item-options input:checked')];
+
+      let basePrice = Number(modalItem.price || 0);
+      let hasNonTopUpPricedSelection = false;
+      let nonTopUpTotal = 0;
+      let topUpTotal = 0;
+      const selectedLabels = [];
+
+      checkedInputs.forEach(inp => {
+        const gIdx = Number(inp.getAttribute('data-gidx'));
+        const cIdx = Number(inp.getAttribute('data-cidx'));
+        const grp = groups[gIdx];
+        const ch = grp && grp.choices && grp.choices[cIdx];
+        if (!grp || !ch) return;
+
+        const cfg = getGroupConfig(grp);
+        const key = gIdx + '_' + cIdx;
+        const optQty = cfg.hasQty ? Math.max(1, Number(modalChoiceQtys[key] || 1)) : 1;
+        const choicePrice = cfg.hasPrice ? Number(ch.price || 0) : 0;
+
+        const labelText = getOptionChoiceLabel(ch) + (cfg.hasQty && optQty > 1 ? ' x' + optQty : '');
+        selectedLabels.push(labelText);
+
+        if (cfg.hasPrice) {
+          if (cfg.isTopUp) {
+            topUpTotal += choicePrice * optQty;
+          } else {
+            hasNonTopUpPricedSelection = true;
+            nonTopUpTotal += choicePrice * optQty;
+          }
+        }
+      });
+
+      const effectiveBase = hasNonTopUpPricedSelection ? nonTopUpTotal : basePrice;
+      return {
+        unitPrice: effectiveBase + topUpTotal,
+        selectedLabels
+      };
+    }
+
+    function updateModalOptionUI() {
+      if (!modalItem) return;
+      const groups = modalItem.option_groups || [];
+      groups.forEach((grp, gIdx) => {
+        const cfg = getGroupConfig(grp);
+        if (!cfg.hasQty) return;
+        (grp.choices || []).forEach((_, cIdx) => {
+          const key = gIdx + '_' + cIdx;
+          const inp = document.querySelector('#modal-item-options input[data-gidx="' + gIdx + '"][data-cidx="' + cIdx + '"]');
+          const qtyBox = document.getElementById('opt-qty-box-' + key);
+          const qtyVal = document.getElementById('opt-qty-val-' + key);
+          if (qtyBox) qtyBox.classList.toggle('hidden', !(inp && inp.checked));
+          if (qtyVal) qtyVal.textContent = String(modalChoiceQtys[key] || 1);
+        });
+      });
+
+      const { unitPrice } = calculateModalSelection();
+      const liveTotalEl = document.getElementById('modal-live-total');
+      if (liveTotalEl) liveTotalEl.textContent = '฿' + (unitPrice * modalQty).toFixed(0);
+    }
+
+    function onOptionInputChange() {
+      updateModalOptionUI();
+    }
+
+    function changeOptionChoiceQty(gIdx, cIdx, delta, event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const key = gIdx + '_' + cIdx;
+      modalChoiceQtys[key] = Math.max(1, (modalChoiceQtys[key] || 1) + delta);
+      updateModalOptionUI();
+    }
+
     function openItemModal(itemId) {
       const it = menuItems.find(m => m.id === itemId);
       if (!it) return;
       modalItem = it;
       modalQty = 1;
+      modalChoiceQtys = {};
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
 
       document.getElementById('modal-item-name').textContent = getItemName(it);
       document.getElementById('modal-item-desc').textContent = getItemDesc(it);
+      document.getElementById('modal-base-price').textContent = dict.base_price_lbl + ': ฿' + Number(it.price || 0).toFixed(0);
       document.getElementById('modal-qty').textContent = '1';
 
-      const groups = (it.option_groups || []).slice(0, 5);
+      // Unlimited option groups (no .slice(0, 5))
+      const groups = it.option_groups || [];
       document.getElementById('modal-item-options').innerHTML = groups.map((grp, gIdx) => {
-        const isMulti = grp.mode === 'multiple';
-        const inputType = isMulti ? 'checkbox' : 'radio';
-        return '<div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5"><div class="flex justify-between items-center text-xs">' +
-          '<span class="font-bold text-slate-700">' + getOptionGroupTitle(grp) + '</span>' +
-          '<span class="text-slate-500">' + (isMulti ? dict.multi_choice : dict.single_choice) + '</span></div>' +
-          (grp.choices || []).map((ch, cIdx) =>
-            '<label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer"><span class="flex items-center gap-2">' +
-            '<input type="' + inputType + '" name="opt-grp-' + gIdx + '" data-gidx="' + gIdx + '" data-cidx="' + cIdx + '" ' + (!isMulti && cIdx === 0 ? 'checked' : '') + '>' +
-            '<span>' + getOptionChoiceLabel(ch) + '</span></span><span class="text-xs font-semibold">+฿' + Number(ch.price || 0).toFixed(0) + '</span></label>'
-          ).join('') + '</div>';
+        const cfg = getGroupConfig(grp);
+        const inputType = cfg.isMultiple ? 'checkbox' : 'radio';
+
+        return '<div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">' +
+          '<div class="flex justify-between items-center text-xs">' +
+            '<span class="font-bold text-slate-700">' + getOptionGroupTitle(grp) + '</span>' +
+            '<span class="text-slate-500">' + (cfg.isMultiple ? dict.multi_choice : dict.single_choice) + '</span>' +
+          '</div>' +
+          (grp.choices || []).map((ch, cIdx) => {
+            const key = gIdx + '_' + cIdx;
+            modalChoiceQtys[key] = 1;
+            // Default check first choice ONLY when single-select AND top_up is true (so non-top-up base variants stay optional unless selected)
+            const defaultChecked = (!cfg.isMultiple && cfg.isTopUp && cIdx === 0) ? 'checked' : '';
+            const priceLabel = cfg.hasPrice
+              ? (cfg.isTopUp ? '+฿' + Number(ch.price || 0).toFixed(0) : '฿' + Number(ch.price || 0).toFixed(0))
+              : '';
+
+            const qtyStepperHTML = cfg.hasQty
+              ? '<div id="opt-qty-box-' + key + '" class="hidden flex items-center gap-1.5 bg-slate-100 rounded-lg px-1.5 py-0.5">' +
+                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',-1,event)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">-</button>' +
+                  '<span id="opt-qty-val-' + key + '" class="text-xs font-bold min-w-[14px] text-center">1</span>' +
+                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',1,event)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">+</button>' +
+                '</div>'
+              : '';
+
+            return '<label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer gap-2">' +
+              '<span class="flex items-center gap-2">' +
+                '<input type="' + inputType + '" name="opt-grp-' + gIdx + '" data-gidx="' + gIdx + '" data-cidx="' + cIdx + '" onchange="onOptionInputChange()" ' + defaultChecked + '>' +
+                '<span>' + getOptionChoiceLabel(ch) + '</span>' +
+              '</span>' +
+              '<span class="flex items-center gap-2">' +
+                qtyStepperHTML +
+                (priceLabel ? '<span class="text-xs font-semibold text-amber-700">' + priceLabel + '</span>' : '') +
+              '</span>' +
+            '</label>';
+          }).join('') +
+        '</div>';
       }).join('');
 
+      updateModalOptionUI();
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
@@ -736,29 +863,18 @@
     function changeModalQty(d) {
       modalQty = Math.max(1, modalQty + d);
       document.getElementById('modal-qty').textContent = String(modalQty);
+      updateModalOptionUI();
     }
 
     function confirmAddToCart() {
       if (!modalItem) return;
-      const checkedInputs = [...document.querySelectorAll('#modal-item-options input:checked')];
-      let extraPrice = 0;
-      const selectedLabels = [];
-
-      checkedInputs.forEach(inp => {
-        const gIdx = Number(inp.getAttribute('data-gidx'));
-        const cIdx = Number(inp.getAttribute('data-cidx'));
-        const ch = modalItem.option_groups && modalItem.option_groups[gIdx] && modalItem.option_groups[gIdx].choices && modalItem.option_groups[gIdx].choices[cIdx];
-        if (ch) {
-          selectedLabels.push(getOptionChoiceLabel(ch));
-          extraPrice += Number(ch.price || 0);
-        }
-      });
+      const { unitPrice, selectedLabels } = calculateModalSelection();
 
       cart.push({
         item_id: modalItem.id,
         name: getItemName(modalItem),
         option: selectedLabels.join(', '),
-        price: Number(modalItem.price || 0) + extraPrice,
+        price: unitPrice,
         qty: modalQty,
         steps: [false, false, false, false, false],
         served: false
