@@ -40,13 +40,13 @@
 
         <img id="c-header-logo" class="hidden w-9 h-9 rounded-lg object-cover border border-yellow-400 bg-white shrink-0" alt="Logo">
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-lg leading-snug text-amber-900 break-words" id="header-rest-name">น้องริวอพอลโล่</div>
+          <div class="font-bold text-[11px] sm:text-[11px] leading-snug text-amber-900 break-words" id="header-rest-name">น้องริวอพอลโล่</div>
           <div class="text-[11px] text-amber-800 truncate" id="header-mode-info"></div>
         </div>
       </div>
 
       <div class="flex items-center justify-end gap-1 sm:gap-2 w-full sm:w-auto shrink-0">
-  <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-yellow-50 text-amber-950 text-[11px] font-semibold border border-yellow-400 rounded-lg px-2 py-0.7 max-w-[140px] sm:max-w-none">
+  <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-yellow-50 text-amber-950 text-[10px] font-semibold border border-yellow-400 rounded-sm px-2 py-0.8 max-w-[140px] sm:max-w-none">
     <option value="th">ไทย (TH)</option>
     <option value="en">English (EN)</option>
     <option value="ja">日本語 (JA)</option>
@@ -54,7 +54,7 @@
     <option value="ko">한국어 (KO)</option>
   </select>
 
-  <button type="button" onclick="openScreen('signin')" class="text-[11px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2.5 py-0.7 rounded-lg border border-yellow-500/40 whitespace-nowrap shrink-0" data-i18n="change_mode">
+  <button type="button" onclick="openScreen('signin')" class="text-[10px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2.5 py-0.8 rounded-sm border border-yellow-500/40 whitespace-nowrap shrink-0" data-i18n="change_mode">
     บัญชี/การสั่งซื้อ
   </button>
 </div>
@@ -64,25 +64,25 @@
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto w-full px-3 sm:px-4 py-3 space-y-3 overflow-x-hidden">
+  <main class="max-w-3xl mx-auto w-full px-3 sm:px-4 py-1 space-y-1 overflow-x-hidden">
 
 
  <!-- ==================== 1. SIGN-IN & ORDER MODE ==================== -->
 
     <section id="sec-signin" class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-2 space-y-1">
 
-      <h2 class="text-sm font-normal text-amber-950" data-i18n="signin_title">เข้าสู่ระบบ & ประเภทการสั่งซื้อ</h2>
+      <h2 class="text-[11px] font-normal text-amber-950" data-i18n="signin_title">เข้าสู่ระบบ & ประเภทการสั่งซื้อ</h2>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
         <div>
           <label class="block font-semibold mb-1 text-amber-950" data-i18n="name_label">ชื่อ (Name)*</label>
-          <input id="cust-name" placeholder="เช่น คุณต้น / John" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2.5 w-full bg-yellow-50/40">
+          <input id="cust-name" placeholder="เช่น คุณต้น / John" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2 w-full bg-yellow-50/40">
         </div>
 
 
         <div>
           <label class="block font-semibold mb-1 text-amber-950" data-i18n="tel_label">เบอร์โทรศัพท์ (Tel)*</label>
-          <input id="cust-tel" type="tel" placeholder="08XXXXXXXX" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2.5 w-full bg-yellow-50/40">
+          <input id="cust-tel" type="tel" placeholder="08XXXXXXXX" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2 w-full bg-yellow-50/40">
         </div>
       </div>
 
@@ -90,26 +90,26 @@
   
        <label class="block font-semibold text-sm mb-2 text-amber-950" data-i18n="order_mode_label">เลือกรูปแบบการสั่ง (Order Mode)</label>
 
-        <div class="grid grid-cols-3 gap-2 text-[7px]">
+        <div class="grid grid-cols-3 gap-2 text-[9px]">
 
           <button type="button" id="btn-mode-dine_in" onclick="selectOrderMode('dine_in')" class="mode-btn flex flex-col items-center justify-center gap-1 border-2 border-yellow-200 bg-yellow-50/50 rounded-xl px-1 py-1 font-semibold text-center text-amber-950">
-            	<span class="text-[24px]">🍽️</span> 
+            	<span class="text-[26px]">🍽️</span> 
 		<span data-i18n="mode_dine_in">Dine-in</span>
           </button>
 
           <button type="button" id="btn-mode-pickup" onclick="selectOrderMode('pickup')" class="mode-btn flex flex-col items-center justify-center gap-1 border-2 border-yellow-200 bg-yellow-50/50 rounded-xl px-1 py-1  font-semibold text-center text-amber-950">
-            	<span class="text-[24px]"> 🛍️ </span>
+            	<span class="text-[26px]"> 🛍️ </span>
 		<span data-i18n="mode_pickup">Pick-up</span>
           </button>
 
           <button type="button" id="btn-mode-delivery" onclick="selectOrderMode('delivery')" class="mode-btn flex flex-col items-center justify-center gap-1 border-2 border-yellow-200 bg-yellow-50/50 rounded-xl px-1 py-1 font-semibold text-center text-amber-950">
-            	<span class="text-[24px]">🛵</span> 
+            	<span class="text-[26px]">🛵</span> 
 		<span data-i18n="mode_delivery">Delivery</span>
           </button>
         </div>
       </div>
 
-      <div id="dinein-box" class="hidden bg-yellow-100/80 border border-yellow-300 rounded-xl p-3 text-sm">
+      <div id="dinein-box" class="hidden bg-yellow-100/80 border border-yellow-300 rounded-xl p-2 text-sm">
         <label class="font-bold text-amber-950 block mb-1" data-i18n="table_no">หมายเลขโต๊ะ (Table No.)</label>
         <input id="table-no-input" placeholder="เช่น 1, 2, A1" class="border border-yellow-300 bg-white rounded-lg p-2 w-full">
       </div>
@@ -121,10 +121,11 @@
             เปลี่ยนที่อยู่
           </button>
         </div>
-        <div id="selected-address-display" class="bg-white border border-yellow-200 rounded-lg p-2.5 text-amber-900">
+        <div id="selected-address-display" class="text-amber-900">
           ยังไม่ได้เลือกที่อยู่
         </div>
-        <div id="inline-multi-address-list" class="hidden space-y-1.5 pt-1"></div>
+
+        <div id="inline-multi-address-list" class="hidden space-y-1 pt-1"></div>
       </div>
 
       <button type="button" onclick="saveSignInAndEnterMenu()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-3 rounded-xl shadow-sm text-base transition" data-i18n="start_ordering">
@@ -139,45 +140,56 @@
 
 
   <!-- ==================== 2. MENU, CART, ORDER LIST & HISTORY ==================== -->
-    <section id="sec-shop" class="hidden space-y-5">
 
-      <div class="flex gap-2 overflow-x-auto pb-1 text-sm">
-        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-2 rounded-xl font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
 
+
+    <section id="sec-shop" class="hidden space-y-1">
+
+      <div class="flex gap-1 overflow-x-auto pb-1 text-[11px]">
+
+        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-1 rounded-lg font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
           เมนูอาหาร
         </button>
-        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
+
+        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_cart">ตะกร้า</span> (<span id="cart-count">0</span>)
         </button>
 
-        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
+        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_orders">รายการที่สั่ง</span> (<span id="active-order-count">0</span>)
         </button>
 
-        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap" data-i18n="tab_history">
+        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap" data-i18n="tab_history">
           ประวัติการสั่ง
         </button>
       </div>
 
+
+
+
       <!-- 2A. MENU VIEW -->
 
-      <div id="view-menu" class="space-y-4">
-        <div class="sticky top-14 z-20 bg-yellow-50/95 backdrop-blur py-2 border-b border-yellow-200 space-y-2">
-          <div class="flex justify-between items-center text-xs">
-            <span class="font-semibold text-amber-800" data-i18n="view_style">รูปแบบการแสดงผล:</span>
+      <div id="view-menu" class="space-y-1">
+
+        <div class="sticky top-14 z-20 bg-yellow-50/95 backdrop-blur py-[1px] border-b border-yellow-200 space-y-1">
+
+          <div class="flex justify-between items-center text-[10px]">
+            <span class="font-normal text-amber-800" data-i18n="view_style">รูปแบบการแสดงผล:</span>
             <div class="flex gap-1 bg-white p-1 rounded-lg border border-yellow-200">
 
-              <button type="button" onclick="setMenuViewMode('full')" id="vmode-full" class="px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold" data-i18n="full_page_menu">
+
+              <button type="button" onclick="setMenuViewMode('full')" id="vmode-full" class="px-2 py-[1px] rounded bg-yellow-400 text-amber-950 font-bold" data-i18n="full_page_menu">
                 Full Page Menu
               </button>
 
-              <button type="button" onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2.5 py-1 rounded text-amber-800" data-i18n="thumb_list">
+              <button type="button" onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2 py-1 rounded text-amber-800" data-i18n="thumb_list">
                 Thumbnail List
               </button>
             </div>
           </div>
 
-          <div id="category-bar" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+          <div id="category-bar" class="flex gap-0.5 overflow-x-auto pb-1"></div>
         </div>
         <div id="menu-content" class="space-y-6"></div>
       </div>
@@ -390,11 +402,11 @@
       th: {
         change_mode: 'บัญชี/รูปแบบ', signin_title: 'เข้าสู่ระบบ & รูปแบบการสั่งซื้อ',
         name_label: 'ชื่อ (Name)*', tel_label: 'เบอร์โทรศัพท์ (Tel)*', order_mode_label: 'รูปแบบการสั่งซื้อ',
-        mode_dine_in: 'Dine-in', mode_pickup: 'Pick-up', mode_delivery: 'Delivery',
+        mode_dine_in: 'ทานในร้าน', mode_pickup: 'รับกลับบ้าน', mode_delivery: 'ส่งถึงที่',
         table_no: 'หมายเลขโต๊ะ', delivery_addr: 'ที่อยู่จัดส่ง', change_addr: 'เปลี่ยนที่อยู่',
         start_ordering: 'เริ่มดูเมนูและสั่งอาหาร →', tab_menu: 'เมนูอาหาร', tab_cart: 'ตะกร้า',
         tab_orders: 'รายการที่สั่ง', tab_history: 'ประวัติการสั่ง', view_style: 'รูปแบบการแสดงผล:',
-        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'ตะกร้าสินค้า',
+        full_page_menu: '⊞', thumb_list: '☰', cart_title: 'ตะกร้าสินค้า',
         kitchen_note_lbl: 'หมายเหตุถึงครัว (Note to Kitchen)', submit_order: 'ยืนยันส่งออร์เดอร์',
         active_orders_title: 'รายการออร์เดอร์ที่กำลังดำเนินการ', pay_now: 'ชำระเงิน',
         history_title: 'ประวัติการสั่งซื้อ', quantity: 'จำนวน', add_to_cart: 'เพิ่มลงตะกร้า',
@@ -419,7 +431,7 @@
         table_no: 'Table Number', delivery_addr: 'Delivery Address', change_addr: 'Change Address',
         start_ordering: 'Browse Menu & Order →', tab_menu: 'Menu', tab_cart: 'Cart',
         tab_orders: 'Order List', tab_history: 'History', view_style: 'Display View:',
-        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'Order Cart',
+        full_page_menu: '⊞', thumb_list: '☰', cart_title: 'Order Cart',
         kitchen_note_lbl: 'Note to Kitchen', submit_order: 'Submit Order',
         active_orders_title: 'Active Order List', pay_now: 'Pay',
         history_title: 'Order History', quantity: 'Quantity', add_to_cart: 'Add to Cart',
@@ -445,7 +457,7 @@
         table_no: 'テーブル番号', delivery_addr: 'お届け先住所', change_addr: '住所を変更',
         start_ordering: 'メニューを見て注文へ →', tab_menu: 'メニュー', tab_cart: 'カート',
         tab_orders: '注文リスト', tab_history: '注文履歴', view_style: '表示スタイル:',
-        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: 'カート',
+        full_page_menu: '⊞', thumb_list: '☰', cart_title: 'カート',
         kitchen_note_lbl: 'キッチンへのメモ', submit_order: '注文を送信する',
         active_orders_title: '進行中の注文リスト', pay_now: 'お支払い',
         history_title: '注文履歴', quantity: '数量', add_to_cart: 'カートに追加',
@@ -471,7 +483,7 @@
         table_no: '桌号', delivery_addr: '配送地址', change_addr: '更换地址',
         start_ordering: '查看菜单并点餐 →', tab_menu: '菜单', tab_cart: '购物车',
         tab_orders: '已点订单', tab_history: '历史订单', view_style: '显示方式:',
-        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: '点餐车',
+        full_page_menu: '⊞', thumb_list: '☰', cart_title: '点餐车',
         kitchen_note_lbl: '给后厨的备注', submit_order: '提交订单',
         active_orders_title: '当前订单列表', pay_now: '结账',
         history_title: '历史记录', quantity: '数量', add_to_cart: '加入购物车',
@@ -497,7 +509,7 @@
         table_no: '테이블 번호', delivery_addr: '배달 주소', change_addr: '주소 변경',
         start_ordering: '메뉴 보고 주문하기 →', tab_menu: '메뉴', tab_cart: '장바구니',
         tab_orders: '주문 내역', tab_history: '과거 내역', view_style: '보기 방식:',
-        full_page_menu: 'Full Page Menu', thumb_list: 'Thumbnail List', cart_title: '장바구니',
+        full_page_menu: '⊞', thumb_list: '☰', cart_title: '장바구니',
         kitchen_note_lbl: '주방 요청사항', submit_order: '주문하기',
         active_orders_title: '진행 중인 주문 목록', pay_now: '결제하기',
         history_title: '주문 기록', quantity: '수량', add_to_cart: '장바구니 담기',
@@ -723,11 +735,13 @@ function getSelectedDeliveryAddress() {
       const bar = document.getElementById('category-bar');
       if (!bar) return;
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
-      bar.innerHTML =
-        '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ' +
+ 
+     bar.innerHTML =
+
+        '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap ' +
         (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
         categories.map(c =>
-          '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ' +
+          '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap flex items-center gap-1 ' +
           (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
           (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
           '<span>' + getCatLabel(c) + '</span></button>'
