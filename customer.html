@@ -887,9 +887,9 @@ function renderHistoryOrders() {
             : dict.tap_for_receipt;
 
           return '<div onclick="openCustomerReceiptModal(\'' + o.id + '\')" class="py-3 px-2 rounded-xl hover:bg-yellow-50 cursor-pointer flex justify-between items-center"><div>' +
-            '<div class="font-semibold">' + (o.order_no ? '<span class="text-amber-800 font-bold mr-1.5">' + o.order_no + '</span>' : '') + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
-            '<div class="text-xs text-amber-800/80">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-amber-900 font-semibold">' + hintLabel + '</span></div></div><div>' +
-            (isBilling ? '<span class="text-red-600 font-bold text-sm">Billing</span>' : '<span class="text-emerald-700 font-semibold text-xs">Paid</span>') +
+            '<div class="font-normal">' + (o.order_no ? '<span class="text-amber-800 font-normal mr-1.5">' + o.order_no + '</span>' : '') + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
+            '<div class="text-xs font-normal text-amber-800/80">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-amber-900 font-normal">' + hintLabel + '</span></div></div><div>' +
+            (isBilling ? '<span class="text-red-600 font-semibold text-sm">Billing</span>' : '<span class="text-emerald-700 font-normal text-xs">Paid</span>') +
             '</div></div>';
         }).join('')
         : '<div class="text-center text-amber-700/60 py-6">No history yet</div>';
