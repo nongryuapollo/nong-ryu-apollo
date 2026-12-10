@@ -1,223 +1,264 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>C-App | น้องริวอพอลโล่</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
-  </style>
-</head>
-<body class="text-slate-800 pb-28">
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+
+
+  <style>
+ body {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+    margin: 0;padding: 0.5px 0.5px; background: var(--bg); color: #333;}
+  </style>
+
+
+</head>
+
+
+
+
+<body class="text-amber-950 pb-28">
+
+  <!--  body { font-family: 'Prompt', sans-serif; background-color: #fefce8; }  Top Header (Bright & Gentle Yellow Theme) -->
+
+  <header class="bg-yellow-200/95 text-amber-950 sticky top-0 z-30 shadow-sm border-b border-yellow-300 backdrop-blur">
     <div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center gap-2">
       <div class="flex items-center gap-2.5">
-        <img id="c-header-logo" class="hidden w-9 h-9 rounded-lg object-cover border border-amber-400/50 bg-white" alt="Logo">
+        <img id="c-header-logo" class="hidden w-9 h-9 rounded-lg object-cover border border-yellow-400 bg-white" alt="Logo">
         <div>
-          <div class="font-bold text-lg text-amber-400" id="header-rest-name">น้องริวอพอลโล่</div>
-          <div class="text-[11px] text-slate-300" id="header-mode-info"></div>
+          <div class="font-bold text-lg text-amber-900" id="header-rest-name">น้องริวอพอลโล่</div>
+          <div class="text-[11px] text-amber-800" id="header-mode-info"></div>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-slate-800 text-white text-xs border border-slate-700 rounded px-2 py-1">
+        <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-yellow-50 text-amber-950 text-xs font-semibold border border-yellow-400 rounded-lg px-2 py-1">
           <option value="th">ไทย (TH)</option>
           <option value="en">English (EN)</option>
           <option value="ja">日本語 (JA)</option>
           <option value="zh">中文 (ZH)</option>
           <option value="ko">한국어 (KO)</option>
         </select>
-        <button type="button" onclick="openScreen('signin')" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded border border-slate-700" data-i18n="change_mode">
+        <button type="button" onclick="openScreen('signin')" class="text-xs bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2.5 py-1 rounded-lg border border-yellow-500/40" data-i18n="change_mode">
           โหมด/บัญชี
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto p-4">
 
-    <!-- ==================== 1. SIGN-IN & ORDER MODE ==================== -->
-    <section id="sec-signin" class="bg-white rounded-2xl shadow p-5 space-y-4">
-      <h2 class="text-xl font-bold text-slate-900" data-i18n="signin_title">เข้าสู่ระบบ & เลือกรูปแบบการสั่ง</h2>
+
+
+
+  <main class="max-w-3xl mx-auto p-4">  
+
+
+ <!-- ==================== 1. SIGN-IN & ORDER MODE ==================== -->
+    <section id="sec-signin" class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-5 space-y-4">
+      <h2 class="text-xl font-bold text-amber-950" data-i18n="signin_title">เข้าสู่ระบบ & เลือกรูปแบบการสั่ง</h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
-          <label class="block font-semibold mb-1" data-i18n="name_label">ชื่อ (Name)*</label>
-          <input id="cust-name" placeholder="เช่น คุณต้น / John" class="border rounded-lg p-2.5 w-full">
+          <label class="block font-semibold mb-1 text-amber-950" data-i18n="name_label">ชื่อ (Name)*</label>
+          <input id="cust-name" placeholder="เช่น คุณต้น / John" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2.5 w-full bg-yellow-50/40">
         </div>
         <div>
-          <label class="block font-semibold mb-1" data-i18n="tel_label">เบอร์โทรศัพท์ (Tel)*</label>
-          <input id="cust-tel" type="tel" placeholder="08XXXXXXXX" class="border rounded-lg p-2.5 w-full">
+          <label class="block font-semibold mb-1 text-amber-950" data-i18n="tel_label">เบอร์โทรศัพท์ (Tel)*</label>
+          <input id="cust-tel" type="tel" placeholder="08XXXXXXXX" class="border border-yellow-300 focus:border-yellow-500 focus:outline-none rounded-lg p-2.5 w-full bg-yellow-50/40">
         </div>
       </div>
 
       <div>
-        <label class="block font-semibold text-sm mb-2" data-i18n="order_mode_label">เลือกรูปแบบการสั่ง (Order Mode)</label>
+        <label class="block font-semibold text-sm mb-2 text-amber-950" data-i18n="order_mode_label">เลือกรูปแบบการสั่ง (Order Mode)</label>
         <div class="grid grid-cols-3 gap-2 text-sm">
-          <button type="button" id="btn-mode-dine_in" onclick="selectOrderMode('dine_in')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+          <button type="button" id="btn-mode-dine_in" onclick="selectOrderMode('dine_in')" class="mode-btn border-2 border-yellow-200 bg-yellow-50/50 rounded-xl p-3 font-semibold text-center text-amber-950">
             🍽️ <span data-i18n="mode_dine_in">Dine-in</span>
           </button>
-          <button type="button" id="btn-mode-pickup" onclick="selectOrderMode('pickup')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+          <button type="button" id="btn-mode-pickup" onclick="selectOrderMode('pickup')" class="mode-btn border-2 border-yellow-200 bg-yellow-50/50 rounded-xl p-3 font-semibold text-center text-amber-950">
             🛍️ <span data-i18n="mode_pickup">Pick-up</span>
           </button>
-          <button type="button" id="btn-mode-delivery" onclick="selectOrderMode('delivery')" class="mode-btn border-2 rounded-xl p-3 font-semibold text-center">
+          <button type="button" id="btn-mode-delivery" onclick="selectOrderMode('delivery')" class="mode-btn border-2 border-yellow-200 bg-yellow-50/50 rounded-xl p-3 font-semibold text-center text-amber-950">
             🛵 <span data-i18n="mode_delivery">Delivery</span>
           </button>
         </div>
       </div>
 
-      <div id="dinein-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
-        <label class="font-bold text-amber-900 block mb-1" data-i18n="table_no">หมายเลขโต๊ะ (Table No.)</label>
-        <input id="table-no-input" placeholder="เช่น 1, 2, A1" class="border bg-white rounded-lg p-2 w-full">
+      <div id="dinein-box" class="hidden bg-yellow-100/80 border border-yellow-300 rounded-xl p-3 text-sm">
+        <label class="font-bold text-amber-950 block mb-1" data-i18n="table_no">หมายเลขโต๊ะ (Table No.)</label>
+        <input id="table-no-input" placeholder="เช่น 1, 2, A1" class="border border-yellow-300 bg-white rounded-lg p-2 w-full">
       </div>
 
-      <div id="delivery-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm space-y-2">
+      <div id="delivery-box" class="hidden bg-amber-50 border border-yellow-300 rounded-xl p-3 text-sm space-y-2">
         <div class="flex justify-between items-center">
-          <span class="font-bold text-blue-900" data-i18n="delivery_addr">ที่อยู่จัดส่ง (Delivery Address)</span>
-          <button type="button" onclick="openAddressListModal()" class="text-xs bg-blue-600 text-white px-3 py-1 rounded-lg font-semibold" data-i18n="change_addr">
+          <span class="font-bold text-amber-950" data-i18n="delivery_addr">ที่อยู่จัดส่ง (Delivery Address)</span>
+          <button type="button" onclick="openAddressListModal()" class="text-xs bg-yellow-400 hover:bg-yellow-500 text-amber-950 px-3 py-1 rounded-lg font-bold" data-i18n="change_addr">
             เปลี่ยนที่อยู่
           </button>
         </div>
-        <div id="selected-address-display" class="bg-white border rounded-lg p-2.5 text-slate-700">
+        <div id="selected-address-display" class="bg-white border border-yellow-200 rounded-lg p-2.5 text-amber-900">
           ยังไม่ได้เลือกที่อยู่
         </div>
         <div id="inline-multi-address-list" class="hidden space-y-1.5 pt-1"></div>
       </div>
 
-      <button type="button" onclick="saveSignInAndEnterMenu()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow text-base" data-i18n="start_ordering">
+      <button type="button" onclick="saveSignInAndEnterMenu()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-3 rounded-xl shadow-sm text-base transition" data-i18n="start_ordering">
         เริ่มดูเมนูและสั่งอาหาร →
       </button>
     </section>
 
-    <!-- ==================== 2. MENU, CART, ORDER LIST & HISTORY ==================== -->
+  
+
+
+
+
+
+  <!-- ==================== 2. MENU, CART, ORDER LIST & HISTORY ==================== -->
     <section id="sec-shop" class="hidden space-y-5">
 
       <div class="flex gap-2 overflow-x-auto pb-1 text-sm">
-        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-2 rounded-xl font-bold bg-slate-900 text-white whitespace-nowrap" data-i18n="tab_menu">
+        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-2 rounded-xl font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
+
           เมนูอาหาร
         </button>
-        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap">
+        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_cart">ตะกร้า</span> (<span id="cart-count">0</span>)
         </button>
-        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap">
+
+        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_orders">รายการที่สั่ง</span> (<span id="active-order-count">0</span>)
         </button>
-        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap" data-i18n="tab_history">
+
+        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap" data-i18n="tab_history">
           ประวัติการสั่ง
         </button>
       </div>
 
       <!-- 2A. MENU VIEW -->
+
       <div id="view-menu" class="space-y-4">
-        <div class="sticky top-14 z-20 bg-slate-50/95 backdrop-blur py-2 border-b space-y-2">
+        <div class="sticky top-14 z-20 bg-yellow-50/95 backdrop-blur py-2 border-b border-yellow-200 space-y-2">
           <div class="flex justify-between items-center text-xs">
-            <span class="font-semibold text-slate-500" data-i18n="view_style">รูปแบบการแสดงผล:</span>
-            <div class="flex gap-1 bg-white p-1 rounded-lg border">
-              <button type="button" onclick="setMenuViewMode('full')" id="vmode-full" class="px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold" data-i18n="full_page_menu">
+            <span class="font-semibold text-amber-800" data-i18n="view_style">รูปแบบการแสดงผล:</span>
+            <div class="flex gap-1 bg-white p-1 rounded-lg border border-yellow-200">
+
+              <button type="button" onclick="setMenuViewMode('full')" id="vmode-full" class="px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold" data-i18n="full_page_menu">
                 Full Page Menu
               </button>
-              <button type="button" onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2.5 py-1 rounded text-slate-600" data-i18n="thumb_list">
+
+              <button type="button" onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2.5 py-1 rounded text-amber-800" data-i18n="thumb_list">
                 Thumbnail List
               </button>
             </div>
           </div>
+
           <div id="category-bar" class="flex gap-2 overflow-x-auto pb-1"></div>
         </div>
         <div id="menu-content" class="space-y-6"></div>
       </div>
 
       <!-- 2B. CART VIEW -->
-      <div id="view-cart" class="hidden bg-white rounded-2xl shadow p-4 space-y-4">
-        <h3 class="font-bold text-lg border-b pb-2" data-i18n="cart_title">ตะกร้าสินค้า</h3>
-        <div id="cart-items-list" class="divide-y text-sm"></div>
+      <div id="view-cart" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4">
+        <h3 class="font-bold text-lg border-b border-yellow-100 pb-2 text-amber-950" data-i18n="cart_title">ตะกร้าสินค้า</h3>
+        <div id="cart-items-list" class="divide-y divide-yellow-100 text-sm"></div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="kitchen_note_lbl">หมายเหตุถึงครัว (Note to Kitchen)</label>
-          <input id="cart-kitchen-note" placeholder="..." class="border rounded-xl p-2.5 w-full text-sm">
+          <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="kitchen_note_lbl">หมายเหตุถึงครัว (Note to Kitchen)</label>
+          <input id="cart-kitchen-note" placeholder="..." class="border border-yellow-300 rounded-xl p-2.5 w-full text-sm bg-yellow-50/30">
         </div>
-        <div id="cart-summary" class="border-t pt-3 space-y-1 text-sm"></div>
-        <button type="button" onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow disabled:opacity-40" data-i18n="submit_order">
+        <div id="cart-summary" class="border-t border-yellow-200 pt-3 space-y-1 text-sm"></div>
+        <button type="button" onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-3 rounded-xl shadow-sm disabled:opacity-40" data-i18n="submit_order">
           ยืนยันส่งออร์เดอร์
         </button>
       </div>
 
       <!-- 2C. ACTIVE ORDER LIST VIEW -->
-      <div id="view-orders" class="hidden bg-white rounded-2xl shadow p-4 space-y-4">
-        <div class="flex justify-between items-center border-b pb-2">
-          <h3 class="font-bold text-lg" data-i18n="active_orders_title">รายการออร์เดอร์ที่กำลังดำเนินการ</h3>
-          <button type="button" onclick="openPaymentModal()" id="pay-btn" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm shadow" data-i18n="pay_now">
+      <div id="view-orders" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4">
+        <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
+          <h3 class="font-bold text-lg text-amber-950" data-i18n="active_orders_title">รายการออร์เดอร์ที่กำลังดำเนินการ</h3>
+          <button type="button" onclick="openPaymentModal()" id="pay-btn" class="hidden bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-4 py-2 rounded-xl text-sm shadow-sm" data-i18n="pay_now">
             ชำระเงิน
           </button>
         </div>
         <div id="active-orders-list" class="space-y-3 text-sm"></div>
-        <div id="active-orders-grand-total" class="border-t pt-3 font-bold text-base flex justify-between"></div>
+        <div id="active-orders-grand-total" class="border-t border-yellow-200 pt-3 font-bold text-base flex justify-between text-amber-950"></div>
       </div>
 
       <!-- 2D. ORDER HISTORY VIEW -->
-      <div id="view-history" class="hidden bg-white rounded-2xl shadow p-4 space-y-3">
-        <h3 class="font-bold text-lg border-b pb-2" data-i18n="history_title">ประวัติการสั่งซื้อ</h3>
-        <div id="history-list" class="divide-y text-sm"></div>
+      <div id="view-history" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-3">
+        <h3 class="font-bold text-lg border-b border-yellow-100 pb-2 text-amber-950" data-i18n="history_title">ประวัติการสั่งซื้อ</h3>
+        <div id="history-list" class="divide-y divide-yellow-100 text-sm"></div>
       </div>
 
     </section>
   </main>
 
+
+
+
+
   <!-- Floating Bell & Chat -->
+
   <div class="fixed bottom-5 right-5 flex flex-col gap-3 z-40">
-    <button type="button" id="bell-fab" onclick="ringTableBell()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">🔔</button>
-    <button type="button" id="chat-fab" onclick="openCustomerChat()" class="hidden relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">
+ 
+   <button type="button" id="bell-fab" onclick="ringTableBell()" class="hidden bg-blue-600 hover:bg-yellow-500 text-amber-950 border border-blue-100/40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">🔔</button>
+
+    <button type="button" id="chat-fab" onclick="openCustomerChat()" class="hidden relative bg-green-400 hover:bg-amber-400 text-amber-950 border border-green-200/40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">
       💬
       <span id="c-chat-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">0</span>
     </button>
   </div>
 
+
   <!-- MODAL: ITEM OPTIONS & QTY -->
-  <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="item-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-xl border border-yellow-200 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
         <div>
-          <h3 id="modal-item-name" class="font-bold text-lg"></h3>
-          <p id="modal-item-desc" class="text-xs text-slate-500"></p>
+          <h3 id="modal-item-name" class="font-bold text-lg text-amber-950"></h3>
+          <p id="modal-item-desc" class="text-xs text-amber-800/80"></p>
           <p id="modal-base-price" class="text-xs font-semibold text-amber-700 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeItemModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
+        <button type="button" onclick="closeItemModal()" class="text-amber-700 text-2xl leading-none">&times;</button>
       </div>
       <div id="modal-item-options" class="space-y-3 text-sm"></div>
-      <div class="flex items-center justify-between border-t pt-3">
+      <div class="flex items-center justify-between border-t border-yellow-200 pt-3">
         <span class="font-semibold text-sm" data-i18n="quantity">จำนวน</span>
         <div class="flex items-center gap-3">
-          <button type="button" onclick="changeModalQty(-1)" class="w-8 h-8 rounded-full bg-slate-200 font-bold">-</button>
+          <button type="button" onclick="changeModalQty(-1)" class="w-8 h-8 rounded-full bg-yellow-200 hover:bg-yellow-300 text-amber-950 font-bold">-</button>
           <span id="modal-qty" class="font-bold text-base">1</span>
-          <button type="button" onclick="changeModalQty(1)" class="w-8 h-8 rounded-full bg-slate-200 font-bold">+</button>
+          <button type="button" onclick="changeModalQty(1)" class="w-8 h-8 rounded-full bg-yellow-200 hover:bg-yellow-300 text-amber-950 font-bold">+</button>
         </div>
       </div>
-      <button type="button" onclick="confirmAddToCart()" id="modal-add-btn" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl flex justify-between items-center px-4">
+      <button type="button" onclick="confirmAddToCart()" id="modal-add-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-3 rounded-xl flex justify-between items-center px-4 shadow-sm">
         <span data-i18n="add_to_cart">เพิ่มลงตะกร้า</span>
-        <span id="modal-live-total" class="text-amber-400">฿0</span>
+        <span id="modal-live-total" class="font-extrabold">฿0</span>
       </button>
     </div>
   </div>
 
+
+
   <!-- MODAL: ADDRESS LIST & ADD NEW -->
-  <div id="address-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="address-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-yellow-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
         <h3 class="font-bold text-lg" data-i18n="addr_list_title">รายการที่อยู่จัดส่ง</h3>
-        <button type="button" onclick="closeAddressListModal()" class="text-slate-400 text-xl">&times;</button>
+        <button type="button" onclick="closeAddressListModal()" class="text-amber-700 text-xl">&times;</button>
       </div>
       <div id="saved-addresses-list" class="space-y-2 text-sm"></div>
 
-      <div class="border-t pt-3 space-y-2 text-sm">
+      <div class="border-t border-yellow-200 pt-3 space-y-2 text-sm">
         <div class="font-bold" data-i18n="add_new_addr">+ เพิ่มที่อยู่ใหม่</div>
-        <input id="new-addr-nick" placeholder="Nickname (Home / Office)" class="border rounded-lg p-2 w-full">
-        <textarea id="new-addr-text" rows="2" placeholder="Address..." class="border rounded-lg p-2 w-full"></textarea>
+        <input id="new-addr-nick" placeholder="Nickname (Home / Office)" class="border border-yellow-300 rounded-lg p-2 w-full">
+        <textarea id="new-addr-text" rows="2" placeholder="Address..." class="border border-yellow-300 rounded-lg p-2 w-full"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="useCurrentGPS()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 rounded-lg text-xs" data-i18n="use_gps">
+          <button type="button" onclick="useCurrentGPS()" class="flex-1 bg-yellow-100 hover:bg-yellow-200 text-amber-950 font-semibold py-2 rounded-lg text-xs" data-i18n="use_gps">
             📍 ใช้ตำแหน่งปัจจุบัน
           </button>
-          <button type="button" onclick="saveNewAddress()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-xs" data-i18n="save_addr">
+          <button type="button" onclick="saveNewAddress()" class="flex-1 bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-2 rounded-lg text-xs" data-i18n="save_addr">
             บันทึกที่อยู่
           </button>
         </div>
@@ -225,78 +266,94 @@
     </div>
   </div>
 
+
+
+
   <!-- MODAL: ORDER RECEIPT -->
-  <div id="c-receipt-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[90vh] overflow-y-auto text-sm">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="c-receipt-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-yellow-200 space-y-3 max-h-[90vh] overflow-y-auto text-sm">
+      <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
         <h3 id="c-rec-heading" class="font-bold text-lg" data-i18n="receipt_title">ใบเสร็จรับเงิน</h3>
-        <button type="button" onclick="closeCustomerReceiptModal()" class="text-slate-400 text-2xl">&times;</button>
+        <button type="button" onclick="closeCustomerReceiptModal()" class="text-amber-700 text-2xl">&times;</button>
       </div>
 
-      <div id="c-receipt-body" class="border rounded-xl p-3.5 bg-slate-50 font-mono text-xs space-y-1"></div>
+      <div id="c-receipt-body" class="border border-yellow-200 rounded-xl p-3.5 bg-yellow-50/50 font-mono text-xs space-y-1"></div>
 
-      <button type="button" id="btn-get-full-receipt" onclick="openFullReceiptForm()" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl" data-i18n="get_full_receipt">
+      <button type="button" id="btn-get-full-receipt" onclick="openFullReceiptForm()" class="hidden w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-2.5 rounded-xl" data-i18n="get_full_receipt">
         Get Full Receipt
       </button>
 
-      <div id="c-full-receipt-box" class="hidden border-t pt-3 space-y-2 text-xs bg-blue-50/60 p-3 rounded-xl">
-        <div class="font-bold text-blue-950" data-i18n="full_receipt_form_title">ข้อมูลสำหรับใบเสร็จเต็มรูปแบบ</div>
-        <input id="c-rec-name" class="border bg-white rounded-lg p-2 w-full" placeholder="Name / Company">
-        <input id="c-rec-tax" class="border bg-white rounded-lg p-2 w-full" placeholder="Tax ID">
-        <textarea id="c-rec-addr" rows="2" class="border bg-white rounded-lg p-2 w-full" placeholder="Address"></textarea>
-        <button type="button" onclick="renderCustomerFullReceipt()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg" data-i18n="show_full_receipt">
+      <div id="c-full-receipt-box" class="hidden border-t border-yellow-200 pt-3 space-y-2 text-xs bg-yellow-50 p-3 rounded-xl">
+        <div class="font-bold text-amber-950" data-i18n="full_receipt_form_title">ข้อมูลสำหรับใบเสร็จเต็มรูปแบบ</div>
+        <input id="c-rec-name" class="border border-yellow-300 bg-white rounded-lg p-2 w-full" placeholder="Name / Company">
+        <input id="c-rec-tax" class="border border-yellow-300 bg-white rounded-lg p-2 w-full" placeholder="Tax ID">
+        <textarea id="c-rec-addr" rows="2" class="border border-yellow-300 bg-white rounded-lg p-2 w-full" placeholder="Address"></textarea>
+        <button type="button" onclick="renderCustomerFullReceipt()" class="w-full bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold py-2 rounded-lg" data-i18n="show_full_receipt">
           แสดงใบเสร็จเต็มรูปแบบ
         </button>
       </div>
     </div>
   </div>
 
+
+
+
   <!-- MODAL: PAYMENT -->
-  <div id="payment-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 text-center">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="payment-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-yellow-200 space-y-4 text-center">
+      <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
         <h3 class="font-bold text-lg" data-i18n="choose_payment">เลือกวิธีชำระเงิน</h3>
-        <button type="button" onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
+        <button type="button" onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-amber-700 text-xl">&times;</button>
       </div>
       <div id="payment-choices" class="grid grid-cols-2 gap-3">
-        <button type="button" onclick="processPayment('cash')" class="border-2 border-emerald-500 text-emerald-700 font-bold py-4 rounded-xl hover:bg-emerald-50">
+        <button type="button" onclick="processPayment('cash')" class="border-2 border-yellow-400 bg-yellow-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-yellow-100">
           💵 <span data-i18n="cash">Cash</span>
         </button>
-        <button type="button" onclick="processPayment('qr')" class="border-2 border-blue-500 text-blue-700 font-bold py-4 rounded-xl hover:bg-blue-50">
+        <button type="button" onclick="processPayment('qr')" class="border-2 border-amber-400 bg-amber-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-amber-100">
           📱 <span data-i18n="qr_code">QR Code</span>
         </button>
       </div>
       <div id="payment-qr-box" class="hidden space-y-2">
-        <img id="payment-qr-img" class="w-48 h-48 mx-auto border rounded-lg object-contain">
-        <a id="payment-qr-download" download="nong-riw-apollo-qr.png" class="inline-block text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg font-semibold">
+        <img id="payment-qr-img" class="w-48 h-48 mx-auto border border-yellow-200 rounded-lg object-contain">
+        <a id="payment-qr-download" download="nong-riw-apollo-qr.png" class="inline-block text-xs bg-yellow-400 text-amber-950 px-3 py-1.5 rounded-lg font-bold">
           ⬇️ QR Code
         </a>
       </div>
-      <p id="payment-thank-msg" class="hidden text-sm font-semibold text-emerald-700 bg-emerald-50 p-3 rounded-xl"></p>
+      <p id="payment-thank-msg" class="hidden text-sm font-semibold text-amber-950 bg-yellow-100 border border-yellow-300 p-3 rounded-xl"></p>
     </div>
   </div>
+
+
+
 
   <!-- MODAL: CUSTOMER CHAT -->
-  <div id="c-chat-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl flex flex-col h-[78vh]">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="c-chat-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl border border-yellow-200 flex flex-col h-[78vh]">
+      <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
         <h3 class="font-bold" data-i18n="chat_with_store">แชทกับร้าน น้องริวอพอลโล่</h3>
-        <button type="button" onclick="closeCustomerChat()" class="text-slate-400 text-xl">&times;</button>
+        <button type="button" onclick="closeCustomerChat()" class="text-amber-700 text-xl">&times;</button>
       </div>
-      <div id="c-chat-messages" class="flex-1 overflow-y-auto bg-slate-50 p-3 my-2 rounded-xl space-y-2 text-sm"></div>
-      <div class="pt-2 border-t flex items-center gap-1">
-        <label class="cursor-pointer bg-slate-200 px-2.5 py-2 rounded-lg text-sm">
+      <div id="c-chat-messages" class="flex-1 overflow-y-auto bg-yellow-50/60 p-3 my-2 rounded-xl space-y-2 text-sm"></div>
+      <div class="pt-2 border-t border-yellow-200 flex items-center gap-1">
+        <label class="cursor-pointer bg-yellow-100 hover:bg-yellow-200 px-2.5 py-2 rounded-lg text-sm">
           📎<input type="file" accept="image/*" class="hidden" onchange="sendCustomerChatImage(this)">
         </label>
-        <button type="button" onmousedown="startCustomerVoice()" onmouseup="stopCustomerVoice()" class="bg-slate-200 px-2.5 py-2 rounded-lg text-sm">🎙️</button>
-        <input id="c-chat-input" class="border rounded-lg p-2 text-sm flex-1">
-        <button type="button" onclick="sendCustomerChatText()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold" data-i18n="send">ส่ง</button>
+        <button type="button" onmousedown="startCustomerVoice()" onmouseup="stopCustomerVoice()" class="bg-yellow-100 hover:bg-yellow-200 px-2.5 py-2 rounded-lg text-sm">🎙️</button>
+        <input id="c-chat-input" class="border border-yellow-300 rounded-lg p-2 text-sm flex-1">
+        <button type="button" onclick="sendCustomerChatText()" class="bg-yellow-400 hover:bg-yellow-500 text-amber-950 px-4 py-2 rounded-lg text-sm font-bold" data-i18n="send">ส่ง</button>
       </div>
     </div>
   </div>
 
+
+
+
   <!-- Core UI & Navigation Script -->
+
   <script>
+
+
+
     const SUPPORTED_LANGS = ['th', 'en', 'ja', 'zh', 'ko'];
     const UI_TEXT = {
       th: {
@@ -415,6 +472,11 @@
     let currentLang = SUPPORTED_LANGS.includes(deviceLangRaw) ? deviceLangRaw : 'th';
     document.getElementById('lang-select').value = currentLang;
 
+
+
+
+
+
     let appSettings = { rest_name: 'น้องริวอพอลโล่', logo_url: '', vat_enabled: 'no', vat_rate: 7, sc_enabled: 'no', sc_rate: 10, stock_enabled: false, tax_id: '' };
     let categories = [];
     let menuItems = [];
@@ -429,17 +491,32 @@
     let selectedReceiptOrder = null;
     let modalItem = null;
     let modalQty = 1;
-    let modalChoiceQtys = {}; // key: "gIdx_cIdx" -> quantity (>= 1)
+    let modalChoiceQtys = {};
     let onCustomerEnterShop = null;
+    let renderActiveOrdersFn = null;
+
+
+
+//--------separater--------//
+
 
     function getAddresses() {
       try { return JSON.parse(localStorage.getItem('nra_addresses') || '[]'); } catch (e) { return []; }
     }
+
+
+//--------separater--------//
+
     function getSelectedAddress() {
       const list = getAddresses();
       const idx = Number(localStorage.getItem('nra_selected_addr_idx') || 0);
       return list[idx] || null;
     }
+
+
+//--------separater--------//
+
+
     function refreshSelectedAddressBox() {
       const disp = document.getElementById('selected-address-display');
       const inlineList = document.getElementById('inline-multi-address-list');
@@ -455,7 +532,7 @@
         inlineList.classList.remove('hidden');
         inlineList.innerHTML = list.map((a, idx) =>
           '<button type="button" onclick="pickAddress(' + idx + ')" class="w-full text-left p-2 rounded-lg border text-xs ' +
-          (idx === curIdx ? 'border-blue-600 bg-white font-bold text-blue-900' : 'border-blue-200 bg-white/70 text-slate-700') + '">' +
+          (idx === curIdx ? 'border-yellow-500 bg-yellow-100 font-bold text-amber-950' : 'border-yellow-200 bg-white text-amber-900') + '">' +
           (a.nickname ? '[' + a.nickname + '] ' : '') + a.address + '</button>'
         ).join('');
       } else {
@@ -463,11 +540,74 @@
       }
     }
 
+
+//--------separater--------//
+
+
+
+    function pickLangValue(obj, lang, fallback = '') {
+      if (!obj || typeof obj !== 'object') return fallback;
+      return obj[lang] || obj.th || obj.en || obj.ja || obj.zh || obj.ko || Object.values(obj)[0] || fallback;
+    }
+
+
+//--------separater--------//
+
+
+
     function getCatLabel(c) { return c['name_' + currentLang] || c.name_th || c.name_en || ''; }
-    function getItemName(m) { return (m.names && (m.names[currentLang] || m.names.th || m.names.en)) || ''; }
-    function getItemDesc(m) { return (m.descriptions && (m.descriptions[currentLang] || m.descriptions.th || m.descriptions.en)) || ''; }
-    function getOptionGroupTitle(grp) { return (grp.titles && (grp.titles[currentLang] || grp.titles.th || grp.titles.en)) || grp.title || ''; }
-    function getOptionChoiceLabel(ch) { return (ch.labels && (ch.labels[currentLang] || ch.labels.th || ch.labels.en)) || ch.label || ''; }
+    function getItemName(m) { return pickLangValue(m.names, currentLang, ''); }
+    function getItemDesc(m) { return pickLangValue(m.descriptions, currentLang, ''); }
+    function getOptionGroupTitle(grp) { return pickLangValue(grp.titles, currentLang, grp.title || ''); }
+    function getOptionChoiceLabel(ch) { return pickLangValue(ch.labels, currentLang, ch.label || ''); }
+
+    // Resolve item name & option string dynamically by item_id / menu_code & selections
+    function resolveOrderItemName(entry, lang = currentLang) {
+      const catalogItem = menuItems.find(m =>
+        (entry.item_id && m.id === entry.item_id) ||
+        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+      );
+      if (catalogItem && catalogItem.names) {
+        return pickLangValue(catalogItem.names, lang, entry.name_snapshot || entry.name || '');
+      }
+      return entry.name_snapshot || entry.name || '';
+    }
+
+
+//--------separater--------//
+
+
+
+    function resolveOrderItemOption(entry, lang = currentLang) {
+      const catalogItem = menuItems.find(m =>
+        (entry.item_id && m.id === entry.item_id) ||
+        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+      );
+      if (catalogItem && Array.isArray(catalogItem.option_groups) && Array.isArray(entry.selections) && entry.selections.length > 0) {
+        const parts = [];
+        for (const sel of entry.selections) {
+          const grp = catalogItem.option_groups[sel.group_idx];
+          const ch = grp && Array.isArray(grp.choices)
+            ? (grp.choices[sel.choice_idx] || (sel.option_code ? grp.choices.find(x => x.option_code === sel.option_code) : null))
+            : null;
+          if (ch) {
+            const lbl = pickLangValue(ch.labels, lang, ch.label || sel.label_snapshot || '');
+            const q = Number(sel.qty || 1);
+            parts.push(lbl + (q > 1 ? ' x' + q : ''));
+          } else if (sel.label_snapshot) {
+            const q = Number(sel.qty || 1);
+            parts.push(sel.label_snapshot + (q > 1 ? ' x' + q : ''));
+          }
+        }
+        if (parts.length) return parts.join(', ');
+      }
+      return entry.option_snapshot || entry.option || '';
+    }
+
+
+//--------separater--------//
+
+
 
     function getGroupConfig(grp) {
       return {
@@ -477,6 +617,11 @@
         hasPrice: grp.has_price !== false
       };
     }
+
+
+//--------separater--------//
+
+
 
     function getRemainingServings(itemId) {
       if (!appSettings.stock_enabled) return Infinity;
@@ -492,20 +637,30 @@
       return minServe;
     }
 
+
+//--------separater--------//
+
+
+
     function renderCategories() {
       const bar = document.getElementById('category-bar');
       if (!bar) return;
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
       bar.innerHTML =
         '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ' +
-        (selectedCategory === 'ALL' ? 'bg-amber-500 text-slate-950' : 'bg-white border') + '">' + dict.all_cats + '</button>' +
+        (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
         categories.map(c =>
           '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ' +
-          (selectedCategory === c.id ? 'bg-amber-500 text-slate-950' : 'bg-white border') + '">' +
+          (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
           (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
           '<span>' + getCatLabel(c) + '</span></button>'
         ).join('');
     }
+
+
+//--------separater--------//
+
+
 
     function renderMenu() {
       const box = document.getElementById('menu-content');
@@ -528,31 +683,36 @@
         };
 
         if (menuViewMode === 'thumb') {
-          return '<div class="bg-white rounded-2xl shadow p-4"><h3 class="font-bold text-base mb-3">' + getCatLabel(cat) + '</h3><div class="divide-y">' +
+          return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4"><h3 class="font-bold text-base mb-3">' + getCatLabel(cat) + '</h3><div class="divide-y divide-yellow-100">' +
             items.map(it =>
-              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer"><div class="flex items-center gap-3">' +
-              (it.image_url ? '<img src="' + it.image_url + '" class="w-12 h-12 rounded-lg object-cover">' : '<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] text-slate-400">No Img</div>') +
-              '<div>' + badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-slate-500">' + getItemDesc(it) + '</div></div></div>' +
+              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div class="flex items-center gap-3">' +
+              (it.image_url ? '<img src="' + it.image_url + '" class="w-12 h-12 rounded-lg object-cover">' : '<div class="w-12 h-12 rounded-lg bg-yellow-50 border border-yellow-200 flex items-center justify-center text-[10px] text-amber-700">No Img</div>') +
+              '<div>' + badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75">' + getItemDesc(it) + '</div></div></div>' +
               '<div class="font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
             ).join('') + '</div></div>';
         }
 
-        return '<div class="bg-white rounded-2xl shadow p-4 space-y-4"><div class="flex items-center gap-2 border-b pb-2">' +
+        return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4"><div class="flex items-center gap-2 border-b border-yellow-100 pb-2">' +
           (cat.image_url ? '<img src="' + cat.image_url + '" class="w-9 h-9 rounded-lg object-cover">' : '') +
           '<h3 class="font-bold text-base">' + getCatLabel(cat) + '</h3></div>' +
           (withImg.length ? '<div class="grid grid-cols-2 gap-3">' + withImg.map(it =>
-            '<div onclick="openItemModal(\'' + it.id + '\')" class="border rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between"><div>' +
+            '<div onclick="openItemModal(\'' + it.id + '\')" class="border border-yellow-200 hover:border-yellow-400 rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between bg-white"><div>' +
             '<img src="' + it.image_url + '" class="w-full h-32 object-cover"><div class="p-2.5">' + badgeHTML(it.id) +
-            '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-slate-500 line-clamp-2">' + getItemDesc(it) + '</div></div></div>' +
+            '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75 line-clamp-2">' + getItemDesc(it) + '</div></div></div>' +
             '<div class="px-2.5 pb-2.5 font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
           ).join('') + '</div>' : '') +
-          (withoutImg.length ? '<div class="divide-y border-t pt-2">' + withoutImg.map(it =>
-            '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex justify-between items-start gap-2 cursor-pointer"><div>' +
-            badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-slate-500">' + getItemDesc(it) + '</div></div>' +
+          (withoutImg.length ? '<div class="divide-y divide-yellow-100 border-t border-yellow-100 pt-2">' + withoutImg.map(it =>
+            '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex justify-between items-start gap-2 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div>' +
+            badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75">' + getItemDesc(it) + '</div></div>' +
             '<div class="font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
           ).join('') + '</div>' : '') + '</div>';
       }).join('');
     }
+
+
+//--------separater--------//
+
+
 
     function calcBreakdown(items) {
       const subtotal = items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
@@ -560,6 +720,11 @@
       const vat_amount = appSettings.vat_enabled === 'yes' ? (subtotal + sc_amount) * (Number(appSettings.vat_rate || 0) / 100) : 0;
       return { subtotal, sc_amount, vat_amount, total: subtotal + sc_amount + vat_amount };
     }
+
+
+//--------separater--------//
+
+
 
     function renderCart() {
       const countEl = document.getElementById('cart-count');
@@ -571,21 +736,28 @@
       countEl.textContent = String(cart.reduce((s, i) => s + i.qty, 0));
       submitBtn.disabled = cart.length === 0;
       listEl.innerHTML = cart.length
-        ? cart.map((c, idx) =>
-          '<div class="py-2 flex justify-between items-center"><div><div class="font-bold">' + c.name + ' x' + c.qty + '</div>' +
-          (c.option ? '<div class="text-xs text-slate-500">+ ' + c.option + '</div>' : '') +
-          '</div><div class="flex items-center gap-2"><span class="font-semibold">฿' + (c.price * c.qty).toFixed(2) + '</span>' +
-          '<button type="button" onclick="removeCartItem(' + idx + ')" class="text-red-500 text-xs">✕</button></div></div>'
-        ).join('')
-        : '<div class="py-6 text-center text-slate-400">Empty</div>';
+        ? cart.map((c, idx) => {
+          const itemName = resolveOrderItemName(c, currentLang);
+          const itemOpt = resolveOrderItemOption(c, currentLang);
+          return '<div class="py-2 flex justify-between items-center"><div><div class="font-bold">' + itemName + ' x' + c.qty + '</div>' +
+            (itemOpt ? '<div class="text-xs text-amber-800/75">+ ' + itemOpt + '</div>' : '') +
+            '</div><div class="flex items-center gap-2"><span class="font-semibold">฿' + (c.price * c.qty).toFixed(2) + '</span>' +
+            '<button type="button" onclick="removeCartItem(' + idx + ')" class="text-red-500 text-xs">✕</button></div></div>';
+        }).join('')
+        : '<div class="py-6 text-center text-amber-700/60">Empty</div>';
 
       const t = calcBreakdown(cart);
       sumEl.innerHTML =
         '<div class="flex justify-between"><span>Subtotal</span><span>฿' + t.subtotal.toFixed(2) + '</span></div>' +
         (appSettings.sc_enabled === 'yes' ? '<div class="flex justify-between"><span>Service Charge (' + appSettings.sc_rate + '%)</span><span>฿' + t.sc_amount.toFixed(2) + '</span></div>' : '') +
         (appSettings.vat_enabled === 'yes' ? '<div class="flex justify-between"><span>VAT (' + appSettings.vat_rate + '%)</span><span>฿' + t.vat_amount.toFixed(2) + '</span></div>' : '') +
-        '<div class="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span>฿' + t.total.toFixed(2) + '</span></div>';
+        '<div class="flex justify-between font-bold text-base border-t border-yellow-200 pt-1"><span>Total</span><span>฿' + t.total.toFixed(2) + '</span></div>';
     }
+
+
+//--------separater--------//
+
+
 
     function renderHistoryOrders() {
       const box = document.getElementById('history-list');
@@ -593,14 +765,19 @@
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
       box.innerHTML = historyOrders.length
         ? historyOrders.map(o =>
-          '<div onclick="openCustomerReceiptModal(\'' + o.id + '\')" class="py-3 px-2 rounded-xl hover:bg-slate-50 cursor-pointer flex justify-between items-center"><div>' +
-          '<div class="font-semibold">' + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
-          '<div class="text-xs text-slate-500">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-blue-600">' + dict.tap_for_receipt + '</span></div></div><div>' +
+          '<div onclick="openCustomerReceiptModal(\'' + o.id + '\')" class="py-3 px-2 rounded-xl hover:bg-yellow-50 cursor-pointer flex justify-between items-center"><div>' +
+          '<div class="font-semibold">' + (o.order_no ? '<span class="text-amber-800 font-bold mr-1.5">' + o.order_no + '</span>' : '') + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
+          '<div class="text-xs text-amber-800/80">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-amber-900 font-semibold">' + dict.tap_for_receipt + '</span></div></div><div>' +
           (o.status === 'billing' ? '<span class="text-red-600 font-bold text-sm">Billing</span>' : '<span class="text-emerald-700 font-semibold text-xs">Paid</span>') +
           '</div></div>'
         ).join('')
-        : '<div class="text-center text-slate-400 py-6">No history yet</div>';
+        : '<div class="text-center text-amber-700/60 py-6">No history yet</div>';
     }
+
+
+//--------separater--------//
+
+
 
     function applyLanguage() {
       document.documentElement.lang = currentLang;
@@ -612,29 +789,56 @@
       renderCategories();
       renderMenu();
       renderCart();
+      if (typeof renderActiveOrdersFn === 'function') renderActiveOrdersFn();
       renderHistoryOrders();
       refreshSelectedAddressBox();
     }
+
+
+//--------separater--------//
+
+
 
     function changeLanguage(lang) {
       currentLang = SUPPORTED_LANGS.includes(lang) ? lang : 'th';
       applyLanguage();
     }
 
+
+//--------separater--------//
+
+
+
     function selectOrderMode(mode) {
       selectedMode = mode;
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('border-amber-500', 'bg-amber-50'));
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.remove('border-yellow-500', 'bg-yellow-100');
+        b.classList.add('border-yellow-200', 'bg-yellow-50/50');
+      });
       const activeBtn = document.getElementById('btn-mode-' + mode);
-      if (activeBtn) activeBtn.classList.add('border-amber-500', 'bg-amber-50');
+      if (activeBtn) {
+        activeBtn.classList.remove('border-yellow-200', 'bg-yellow-50/50');
+        activeBtn.classList.add('border-yellow-500', 'bg-yellow-100');
+      }
       document.getElementById('dinein-box').classList.toggle('hidden', mode !== 'dine_in');
       document.getElementById('delivery-box').classList.toggle('hidden', mode !== 'delivery');
       refreshSelectedAddressBox();
     }
 
+
+//--------separater--------//
+
+
+
     function openScreen(screen) {
       document.getElementById('sec-signin').classList.toggle('hidden', screen !== 'signin');
       document.getElementById('sec-shop').classList.toggle('hidden', screen !== 'shop');
     }
+
+
+//--------separater--------//
+
+
 
     function saveSignInAndEnterMenu() {
       const name = (document.getElementById('cust-name').value || '').trim();
@@ -657,13 +861,30 @@
       if (typeof onCustomerEnterShop === 'function') onCustomerEnterShop(userId, tableNo);
     }
 
+
+//--------separater--------//
+
+
+
     function openAddressListModal() {
       renderSavedAddresses();
       document.getElementById('address-modal').classList.remove('hidden');
     }
+
+
+
+//--------separater--------//
+
+
+
     function closeAddressListModal() { document.getElementById('address-modal').classList.add('hidden'); }
 
-    function renderSavedAddresses() {
+ 
+
+//--------separater--------//
+
+
+   function renderSavedAddresses() {
       const listEl = document.getElementById('saved-addresses-list');
       if (!listEl) return;
       const list = getAddresses();
@@ -671,11 +892,17 @@
       listEl.innerHTML = list.length
         ? list.map((a, idx) =>
           '<div onclick="pickAddress(' + idx + ')" class="p-2.5 border rounded-xl cursor-pointer ' +
-          (idx === curIdx ? 'border-blue-600 bg-blue-50 font-semibold' : 'hover:bg-slate-50') + '">' +
-          '<div class="font-bold">' + (a.nickname || 'Address') + '</div><div class="text-xs text-slate-600">' + a.address + '</div></div>'
+          (idx === curIdx ? 'border-yellow-500 bg-yellow-100 font-semibold' : 'border-yellow-200 hover:bg-yellow-50') + '">' +
+          '<div class="font-bold">' + (a.nickname || 'Address') + '</div><div class="text-xs text-amber-800/80">' + a.address + '</div></div>'
         ).join('')
-        : '<div class="text-slate-400 text-xs">No saved addresses yet</div>';
+        : '<div class="text-amber-700/60 text-xs">No saved addresses yet</div>';
     }
+
+
+
+//--------separater--------//
+
+
 
     function pickAddress(idx) {
       localStorage.setItem('nra_selected_addr_idx', String(idx));
@@ -684,13 +911,23 @@
       closeAddressListModal();
     }
 
-    function useCurrentGPS() {
+  
+
+//--------separater--------//
+
+
+  function useCurrentGPS() {
       if (!navigator.geolocation) return alert('GPS not supported');
       navigator.geolocation.getCurrentPosition(pos => {
         const { latitude, longitude } = pos.coords;
         document.getElementById('new-addr-text').value = 'GPS: ' + latitude.toFixed(6) + ', ' + longitude.toFixed(6);
       }, () => alert('Unable to get GPS location'));
     }
+
+
+//--------separater--------//
+
+
 
     function saveNewAddress() {
       const nickInput = document.getElementById('new-addr-nick');
@@ -708,30 +945,45 @@
       renderSavedAddresses();
     }
 
+
+//--------separater--------//
+
+
+
     function selectCategory(catId) {
       selectedCategory = catId;
       renderCategories();
       renderMenu();
     }
 
+
+//--------separater--------//
+
+
+
     function setMenuViewMode(mode) {
       menuViewMode = mode;
-      document.getElementById('vmode-full').className = mode === 'full' ? 'px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold' : 'px-2.5 py-1 rounded text-slate-600';
-      document.getElementById('vmode-thumb').className = mode === 'thumb' ? 'px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold' : 'px-2.5 py-1 rounded text-slate-600';
+      document.getElementById('vmode-full').className = mode === 'full' ? 'px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold' : 'px-2.5 py-1 rounded text-amber-800';
+      document.getElementById('vmode-thumb').className = mode === 'thumb' ? 'px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold' : 'px-2.5 py-1 rounded text-amber-800';
       renderMenu();
     }
 
-    // ==================== UNLIMITED OPTION GROUPS + 4 PARAMETERS ====================
-    function calculateModalSelection() {
-      if (!modalItem) return { unitPrice: 0, selectedLabels: [] };
+
+
+
+    // ==================== UNLIMITED OPTION GROUPS + 4 PARAMETERS + STRUCTURED SELECTIONS ====================
+ 
+
+   function calculateModalSelection() {
+      if (!modalItem) return { unitPrice: 0, selections: [] };
       const groups = modalItem.option_groups || [];
       const checkedInputs = [...document.querySelectorAll('#modal-item-options input:checked')];
 
-      let basePrice = Number(modalItem.price || 0);
+      const basePrice = Number(modalItem.price || 0);
       let hasNonTopUpPricedSelection = false;
       let nonTopUpTotal = 0;
       let topUpTotal = 0;
-      const selectedLabels = [];
+      const selections = [];
 
       checkedInputs.forEach(inp => {
         const gIdx = Number(inp.getAttribute('data-gidx'));
@@ -744,9 +996,15 @@
         const key = gIdx + '_' + cIdx;
         const optQty = cfg.hasQty ? Math.max(1, Number(modalChoiceQtys[key] || 1)) : 1;
         const choicePrice = cfg.hasPrice ? Number(ch.price || 0) : 0;
+        const labelSnapshot = getOptionChoiceLabel(ch);
 
-        const labelText = getOptionChoiceLabel(ch) + (cfg.hasQty && optQty > 1 ? ' x' + optQty : '');
-        selectedLabels.push(labelText);
+        selections.push({
+          group_idx: gIdx,
+          choice_idx: cIdx,
+          option_code: ch.option_code || ('OPT_' + (gIdx + 1) + '_' + (cIdx + 1)),
+          qty: optQty,
+          label_snapshot: labelSnapshot
+        });
 
         if (cfg.hasPrice) {
           if (cfg.isTopUp) {
@@ -761,9 +1019,15 @@
       const effectiveBase = hasNonTopUpPricedSelection ? nonTopUpTotal : basePrice;
       return {
         unitPrice: effectiveBase + topUpTotal,
-        selectedLabels
+        selections
       };
     }
+
+
+
+//--------separater--------//
+
+
 
     function updateModalOptionUI() {
       if (!modalItem) return;
@@ -786,11 +1050,22 @@
       if (liveTotalEl) liveTotalEl.textContent = '฿' + (unitPrice * modalQty).toFixed(0);
     }
 
+
+
+//--------separater--------//
+
+
+
     function onOptionInputChange() {
       updateModalOptionUI();
     }
 
-    function changeOptionChoiceQty(gIdx, cIdx, delta, event) {
+ 
+
+//--------separater--------//
+
+
+   function changeOptionChoiceQty(gIdx, cIdx, delta, event) {
       if (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -800,7 +1075,12 @@
       updateModalOptionUI();
     }
 
-    function openItemModal(itemId) {
+ 
+
+//--------separater--------//
+
+
+   function openItemModal(itemId) {
       const it = menuItems.find(m => m.id === itemId);
       if (!it) return;
       modalItem = it;
@@ -813,37 +1093,35 @@
       document.getElementById('modal-base-price').textContent = dict.base_price_lbl + ': ฿' + Number(it.price || 0).toFixed(0);
       document.getElementById('modal-qty').textContent = '1';
 
-      // Unlimited option groups (no .slice(0, 5))
+      // Unlimited option groups, starting with all options unselected
       const groups = it.option_groups || [];
       document.getElementById('modal-item-options').innerHTML = groups.map((grp, gIdx) => {
         const cfg = getGroupConfig(grp);
         const inputType = cfg.isMultiple ? 'checkbox' : 'radio';
 
-        return '<div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">' +
+        return '<div class="border border-yellow-200 rounded-xl p-2.5 bg-yellow-50/40 space-y-1.5">' +
           '<div class="flex justify-between items-center text-xs">' +
-            '<span class="font-bold text-slate-700">' + getOptionGroupTitle(grp) + '</span>' +
-            '<span class="text-slate-500">' + (cfg.isMultiple ? dict.multi_choice : dict.single_choice) + '</span>' +
+            '<span class="font-bold text-amber-950">' + getOptionGroupTitle(grp) + '</span>' +
+            '<span class="text-amber-800/75">' + (cfg.isMultiple ? dict.multi_choice : dict.single_choice) + '</span>' +
           '</div>' +
           (grp.choices || []).map((ch, cIdx) => {
             const key = gIdx + '_' + cIdx;
             modalChoiceQtys[key] = 1;
-            // Default check first choice ONLY when single-select AND top_up is true (so non-top-up base variants stay optional unless selected)
-            const defaultChecked = (!cfg.isMultiple && cfg.isTopUp && cIdx === 0) ? 'checked' : '';
             const priceLabel = cfg.hasPrice
               ? (cfg.isTopUp ? '+฿' + Number(ch.price || 0).toFixed(0) : '฿' + Number(ch.price || 0).toFixed(0))
               : '';
 
             const qtyStepperHTML = cfg.hasQty
-              ? '<div id="opt-qty-box-' + key + '" class="hidden flex items-center gap-1.5 bg-slate-100 rounded-lg px-1.5 py-0.5">' +
-                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',-1,event)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">-</button>' +
+              ? '<div id="opt-qty-box-' + key + '" class="hidden flex items-center gap-1.5 bg-yellow-100 rounded-lg px-1.5 py-0.5">' +
+                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',-1,event)" class="w-5 h-5 rounded bg-white border border-yellow-300 text-xs font-bold leading-none">-</button>' +
                   '<span id="opt-qty-val-' + key + '" class="text-xs font-bold min-w-[14px] text-center">1</span>' +
-                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',1,event)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">+</button>' +
+                  '<button type="button" onclick="changeOptionChoiceQty(' + gIdx + ',' + cIdx + ',1,event)" class="w-5 h-5 rounded bg-white border border-yellow-300 text-xs font-bold leading-none">+</button>' +
                 '</div>'
               : '';
 
-            return '<label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer gap-2">' +
+            return '<label class="flex justify-between items-center bg-white border border-yellow-200 rounded-lg p-2 cursor-pointer gap-2">' +
               '<span class="flex items-center gap-2">' +
-                '<input type="' + inputType + '" name="opt-grp-' + gIdx + '" data-gidx="' + gIdx + '" data-cidx="' + cIdx + '" onchange="onOptionInputChange()" ' + defaultChecked + '>' +
+                '<input type="' + inputType + '" name="opt-grp-' + gIdx + '" data-gidx="' + gIdx + '" data-cidx="' + cIdx + '" onchange="onOptionInputChange()">' +
                 '<span>' + getOptionChoiceLabel(ch) + '</span>' +
               '</span>' +
               '<span class="flex items-center gap-2">' +
@@ -859,21 +1137,44 @@
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
+
+
+//--------separater--------//
+
+
+
     function closeItemModal() { document.getElementById('item-modal').classList.add('hidden'); }
+
+
+//--------separater--------//
+
+
+
     function changeModalQty(d) {
       modalQty = Math.max(1, modalQty + d);
       document.getElementById('modal-qty').textContent = String(modalQty);
       updateModalOptionUI();
     }
 
+
+//--------separater--------//
+
+
+
+
     function confirmAddToCart() {
       if (!modalItem) return;
-      const { unitPrice, selectedLabels } = calculateModalSelection();
+      const { unitPrice, selections } = calculateModalSelection();
+      const optionText = selections.map(s => s.label_snapshot + (s.qty > 1 ? ' x' + s.qty : '')).join(', ');
 
       cart.push({
         item_id: modalItem.id,
+        menu_code: modalItem.menu_code || '',
+        name_snapshot: getItemName(modalItem),
+        option_snapshot: optionText,
+        selections,
         name: getItemName(modalItem),
-        option: selectedLabels.join(', '),
+        option: optionText,
         price: unitPrice,
         qty: modalQty,
         steps: [false, false, false, false, false],
@@ -883,20 +1184,35 @@
       renderCart();
     }
 
-    function removeCartItem(idx) {
+ 
+
+//--------separater--------//
+
+
+   function removeCartItem(idx) {
       cart.splice(idx, 1);
       renderCart();
     }
+
+
+
+//--------separater--------//
+
 
     function switchShopTab(tab) {
       ['menu', 'cart', 'orders', 'history'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('stab-' + t);
         btn.className = t === tab
-          ? 'stab px-4 py-2 rounded-xl font-bold bg-slate-900 text-white whitespace-nowrap'
-          : 'stab px-4 py-2 rounded-xl font-semibold bg-white border whitespace-nowrap';
+          ? 'stab px-4 py-2 rounded-xl font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap'
+          : 'stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap';
       });
     }
+
+
+
+//--------separater--------//
+
 
     function isWithin7DaysOfOrder(order) {
       const baseMs = order.order_date
@@ -904,6 +1220,11 @@
         : Number(order.created_at || 0);
       return (Date.now() - baseMs) <= 7 * 24 * 60 * 60 * 1000;
     }
+
+
+
+//--------separater--------//
+
 
     function buildReceiptHTML(o, isFull, custInfo = {}) {
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
@@ -913,16 +1234,27 @@
         '<div class="font-bold text-sm">' + (appSettings.rest_name || 'น้องริวอพอลโล่') + '</div>' +
         '<div>' + (appSettings.address || '') + '</div><div>' + (appSettings.tel || '-') + '</div>' +
         (showStoreTaxId ? '<div class="font-bold">TAX ID: ' + appSettings.tax_id + '</div>' : '') +
+        (o.order_no ? '<div class="font-bold">Order: ' + o.order_no + '</div>' : '') +
         '<div class="mt-1 font-bold">' + (isFull ? dict.full_receipt : dict.simple_receipt) + '</div></div>' +
         (isFull ? '<div class="border-b pb-2 mb-2 space-y-0.5"><div>Name: ' + (custInfo.name || o.customer_name || '-') + '</div><div>TAX ID: ' + (custInfo.taxId || '-') + '</div><div>Address: ' + (custInfo.address || o.delivery_address || '-') + '</div></div>' : '') +
         '<div class="mb-2">' + new Date(o.paid_at || o.created_at || Date.now()).toLocaleString() + '</div>' +
         '<div class="border-b pb-2 mb-2 space-y-1">' +
-        (o.items || []).map(i => '<div class="flex justify-between"><span>' + i.name + ' x' + i.qty + '</span><span>' + (Number(i.price) * Number(i.qty)).toFixed(2) + '</span></div>').join('') +
+        (o.items || []).map(i => {
+          const iName = resolveOrderItemName(i, currentLang);
+          const iOpt = resolveOrderItemOption(i, currentLang);
+          return '<div><div class="flex justify-between"><span>' + iName + ' x' + i.qty + '</span><span>' + (Number(i.price) * Number(i.qty)).toFixed(2) + '</span></div>' +
+            (iOpt ? '<div class="text-[11px] opacity-75">+ ' + iOpt + '</div>' : '') + '</div>';
+        }).join('') +
         '</div><div class="space-y-1"><div class="flex justify-between"><span>Subtotal</span><span>' + Number(o.subtotal || 0).toFixed(2) + '</span></div>' +
         (o.sc_amount ? '<div class="flex justify-between"><span>Service Charge</span><span>' + Number(o.sc_amount).toFixed(2) + '</span></div>' : '') +
         (o.vat_amount ? '<div class="flex justify-between"><span>VAT (' + appSettings.vat_rate + '%)</span><span>' + Number(o.vat_amount).toFixed(2) + '</span></div>' : '') +
         '<div class="flex justify-between font-bold text-sm border-t pt-1"><span>Total</span><span>฿' + Number(o.total || 0).toFixed(2) + '</span></div></div>';
     }
+
+
+
+//--------separater--------//
+
 
     function openCustomerReceiptModal(orderId) {
       const o = historyOrders.find(x => x.id === orderId);
@@ -935,9 +1267,19 @@
       document.getElementById('c-receipt-modal').classList.remove('hidden');
     }
 
+
+
+//--------separater--------//
+
+
     function closeCustomerReceiptModal() { document.getElementById('c-receipt-modal').classList.add('hidden'); }
 
-    function openFullReceiptForm() {
+ 
+
+//--------separater--------//
+
+
+   function openFullReceiptForm() {
       if (!selectedReceiptOrder) return;
       let savedTax = {};
       let user = {};
@@ -951,6 +1293,11 @@
       document.getElementById('c-full-receipt-box').classList.remove('hidden');
     }
 
+
+
+//--------separater--------//
+
+
     function renderCustomerFullReceipt() {
       if (!selectedReceiptOrder) return;
       const custInfo = {
@@ -961,6 +1308,11 @@
       localStorage.setItem('nra_tax_profile', JSON.stringify(custInfo));
       document.getElementById('c-receipt-body').innerHTML = buildReceiptHTML(selectedReceiptOrder, true, custInfo);
     }
+
+
+
+//--------separater--------//
+
 
     function openPaymentModal() {
       document.getElementById('payment-qr-box').classList.add('hidden');
@@ -991,7 +1343,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, where, getDocs
+      getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, where, getDocs, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1015,15 +1367,35 @@
     const getTodayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
     const getBangkokDayStartMs = () => new Date(getTodayStr() + 'T00:00:00+07:00').getTime();
 
+
+
+//--------separater--------//
+
+
+    async function allocateDailyOrderNumber(dateStr) {
+      const counterRef = doc(db, 'order_counters', dateStr);
+      const nextSeq = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(counterRef);
+        const current = snap.exists() ? Number(snap.data().seq || 0) : 0;
+        const updated = current + 1;
+        tx.set(counterRef, { date: dateStr, seq: updated }, { merge: true });
+        return updated;
+      });
+      return '#' + String(nextSeq).padStart(3, '0');
+    }
+
     window.submitCustomerOrder = async () => {
       if (!cart.length) return;
       const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
       const addr = getSelectedAddress();
       const totals = calcBreakdown(cart);
       const kitchenNote = (document.getElementById('cart-kitchen-note').value || '').trim();
+      const todayStr = getTodayStr();
+      const orderNo = await allocateDailyOrderNumber(todayStr);
 
       await addDoc(collection(db, 'orders'), {
-        order_date: getTodayStr(),
+        order_no: orderNo,
+        order_date: todayStr,
         created_at: Date.now(),
         user_id: user.userId || (user.name + '_' + user.tel),
         customer_name: user.name || '',
@@ -1032,7 +1404,7 @@
         table_no: user.tableNo || '',
         delivery_address: (user.mode || selectedMode) === 'delivery' ? ((addr && addr.address) || '') : '',
         kitchen_note: kitchenNote,
-        items: [...cart],
+        items: cart.map(c => ({ ...c })),
         ...totals,
         status: 'pending'
       });
@@ -1060,6 +1432,11 @@
       msgEl.classList.remove('hidden');
       switchShopTab('history');
     };
+
+
+
+//--------separater--------//
+
 
     function playChatAlarm() {
       try {
@@ -1139,6 +1516,31 @@
     };
     window.stopCustomerVoice = () => { if (cRecorder && cRecorder.state !== 'inactive') cRecorder.stop(); };
 
+    renderActiveOrdersFn = () => {
+      document.getElementById('active-order-count').textContent = String(activeOrders.length);
+      document.getElementById('pay-btn').classList.toggle('hidden', activeOrders.length === 0);
+
+      document.getElementById('active-orders-list').innerHTML = activeOrders.length
+        ? activeOrders.map(o =>
+          '<div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/40"><div class="flex justify-between text-xs text-amber-800 mb-1">' +
+          '<span>' + (o.order_no ? '<strong class="text-amber-950 mr-1">' + o.order_no + '</strong>' : '') + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
+          '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
+          (o.items || []).map(it => {
+            const itName = resolveOrderItemName(it, currentLang);
+            const itOpt = resolveOrderItemOption(it, currentLang);
+            return '<div class="flex justify-between py-0.5"><span>' + itName + ' x' + it.qty + (itOpt ? ' (' + itOpt + ')' : '') + '</span><span>฿' + (it.price * it.qty).toFixed(2) + '</span></div>';
+          }).join('') +
+          (o.kitchen_note ? '<div class="text-xs text-amber-900 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
+          '<div class="border-t border-yellow-200 mt-1 pt-1 flex justify-between font-bold"><span>Total</span><span>฿' + Number(o.total || 0).toFixed(2) + '</span></div></div>'
+        ).join('')
+        : '<div class="text-center text-amber-700/60 py-6">No active orders</div>';
+
+      const grandTotal = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById('active-orders-grand-total').innerHTML = activeOrders.length
+        ? '<span>Grand Total</span><span>฿' + grandTotal.toFixed(2) + '</span>'
+        : '';
+    };
+
     onCustomerEnterShop = (userId, tableNo) => {
       if (unsubOrders) unsubOrders();
       if (unsubChat) unsubChat();
@@ -1155,26 +1557,7 @@
           return o.user_id === userId;
         }).sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
 
-        document.getElementById('active-order-count').textContent = String(activeOrders.length);
-        document.getElementById('pay-btn').classList.toggle('hidden', activeOrders.length === 0);
-
-        document.getElementById('active-orders-list').innerHTML = activeOrders.length
-          ? activeOrders.map(o =>
-            '<div class="border rounded-xl p-3 bg-slate-50"><div class="flex justify-between text-xs text-slate-500 mb-1">' +
-            '<span>' + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
-            '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
-            (o.items || []).map(it =>
-              '<div class="flex justify-between py-0.5"><span>' + it.name + ' x' + it.qty + (it.option ? ' (' + it.option + ')' : '') + '</span><span>฿' + (it.price * it.qty).toFixed(2) + '</span></div>'
-            ).join('') +
-            (o.kitchen_note ? '<div class="text-xs text-amber-800 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
-            '<div class="border-t mt-1 pt-1 flex justify-between font-bold"><span>Total</span><span>฿' + Number(o.total || 0).toFixed(2) + '</span></div></div>'
-          ).join('')
-          : '<div class="text-center text-slate-400 py-6">No active orders</div>';
-
-        const grandTotal = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
-        document.getElementById('active-orders-grand-total').innerHTML = activeOrders.length
-          ? '<span>Grand Total</span><span>฿' + grandTotal.toFixed(2) + '</span>'
-          : '';
+        renderActiveOrdersFn();
 
         historyOrders = todaysOrders
           .filter(o => o.user_id === userId && (o.status === 'billing' || o.status === 'paid'))
@@ -1207,7 +1590,7 @@
 
         msgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         document.getElementById('c-chat-messages').innerHTML = msgs.map(m =>
-          '<div class="p-2 rounded-xl max-w-[80%] ' + (m.sender === 'C' ? 'bg-blue-600 text-white ml-auto' : 'bg-white border') + '">' +
+          '<div class="p-2 rounded-xl max-w-[80%] ' + (m.sender === 'C' ? 'bg-yellow-400 text-amber-950 font-medium ml-auto' : 'bg-white border border-yellow-200') + '">' +
           (m.text ? '<div>' + m.text + '</div>' : '') +
           (m.image ? '<img src="' + m.image + '" class="rounded mt-1 max-h-36">' : '') +
           (m.audio ? '<audio controls src="' + m.audio + '" class="mt-1 w-44 h-8"></audio>' : '') + '</div>'
@@ -1240,6 +1623,9 @@
     onSnapshot(collection(db, 'menu_items'), snap => {
       menuItems = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.is_active !== false);
       renderMenu();
+      renderCart();
+      if (typeof renderActiveOrdersFn === 'function') renderActiveOrdersFn();
+      renderHistoryOrders();
     });
 
     onSnapshot(collection(db, 'materials'), snap => {
