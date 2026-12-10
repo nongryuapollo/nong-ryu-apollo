@@ -7,7 +7,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+  
+ body {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+    margin: 0;padding: 0.5px 0.5px; background: var(--bg); color: #333;}
+
+
+
     .tab-active { background-color: #0f172a; color: #ffffff; }
     .blink-urgent { animation: pulse 1.2s infinite; }
     @media print {
@@ -19,6 +24,35 @@
 </head>
 <body class="text-slate-800">
 
+<!--  body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }-->
+  <!-- First-Time / Staff Sign-In Modal -->
+  <div id="k-signin-modal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-sm">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-600" data-ki18n="k_signin_badge">KITCHEN &amp; STAFF SIGN-IN</div>
+        <h2 class="text-xl font-bold text-slate-900 mt-0.5" data-ki18n="k_signin_title">เข้าสู่ระบบพนักงานครัว / หน้าร้าน</h2>
+        <p class="text-xs text-slate-500 mt-1" data-ki18n="k_signin_desc">ระบบจะจดจำผู้ใช้งานและภาษาที่เลือกไว้อัตโนมัติในครั้งถัดไป</p>
+      </div>
+      <div>
+        <label class="block font-semibold mb-1" data-ki18n="k_staff_name_lbl">ชื่อพนักงาน / ตำแหน่ง*</label>
+        <input id="k-signin-name" placeholder="เช่น เชฟต้อม / พนักงานรับออร์เดอร์" class="w-full border rounded-lg p-2.5">
+      </div>
+      <div>
+        <label class="block font-semibold mb-1" data-ki18n="k_lang_lbl">ภาษาที่ใช้งาน (UI &amp; Order Language)</label>
+        <select id="k-signin-lang" class="w-full border rounded-lg p-2.5 bg-white">
+          <option value="th">ไทย (TH)</option>
+          <option value="en">English (EN)</option>
+          <option value="ja">日本語 (JA)</option>
+          <option value="zh">中文 (ZH)</option>
+          <option value="ko">한국어 (KO)</option>
+        </select>
+      </div>
+      <button type="button" onclick="submitKitchenSignIn()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow" data-ki18n="k_signin_btn">
+        เข้าสู่ระบบและจดจำการตั้งค่า
+      </button>
+    </div>
+  </div>
+
   <!-- Top Navigation -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -27,14 +61,25 @@
         <div>
           <span class="font-bold text-lg tracking-wide text-amber-400" id="k-header-rest-name">น้องริวอพอลโล่</span>
           <span class="text-xs bg-slate-700 px-2 py-0.5 rounded ml-1">KITCHEN &amp; POS</span>
+          <div id="k-staff-badge" class="text-[11px] text-slate-300 mt-0.5"></div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="audio-unlock-btn" onclick="unlockAudioAlerts()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1.5 rounded-lg">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="k-top-lang" onchange="setKitchenLanguage(this.value)" class="bg-slate-800 text-white text-xs border border-slate-700 rounded-lg px-2 py-1.5">
+          <option value="th">ไทย (TH)</option>
+          <option value="en">English (EN)</option>
+          <option value="ja">日本語 (JA)</option>
+          <option value="zh">中文 (ZH)</option>
+          <option value="ko">한국어 (KO)</option>
+        </select>
+        <button onclick="openKitchenAccountModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700" data-ki18n="k_switch_user">
+          สลับผู้ใช้
+        </button>
+        <button id="audio-unlock-btn" onclick="unlockAudioAlerts()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1.5 rounded-lg" data-ki18n="k_unlock_audio">
           🔊 เปิดเสียงแจ้งเตือน
         </button>
-        <button onclick="openChatModal()" class="relative bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+        <button onclick="openChatModal()" class="relative bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg" data-ki18n="k_chat_btn">
           💬 แชทลูกค้า
           <span id="k-chat-badge" class="hidden absolute -top-2 -right-2 bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -44,12 +89,12 @@
     <!-- Main Tabs -->
     <nav class="bg-white text-slate-700 border-b overflow-x-auto">
       <div class="max-w-7xl mx-auto px-4 flex gap-1 py-2 text-sm font-medium whitespace-nowrap">
-        <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn tab-active px-3 py-1.5 rounded-lg">🍳 รายการออร์เดอร์</button>
-        <button onclick="switchTab('manual')" id="tab-manual" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100">🎙️ รับออร์เดอร์หน้าร้าน/โทร</button>
-        <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100">📋 จัดการเมนู</button>
-        <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100">📦 สต็อก &amp; สูตรอาหาร</button>
-        <button onclick="switchTab('sales')" id="tab-sales" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100">📊 ยอดขาย &amp; ใบเสร็จ</button>
-        <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100">⚙️ ตั้งค่าร้าน &amp; QR</button>
+        <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn tab-active px-3 py-1.5 rounded-lg" data-ki18n="tab_orders">🍳 รายการออร์เดอร์</button>
+        <button onclick="switchTab('manual')" id="tab-manual" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_manual">🎙️ รับออร์เดอร์หน้าร้าน/โทร</button>
+        <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_menu">📋 จัดการเมนู</button>
+        <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_stock">📦 สต็อก &amp; สูตรอาหาร</button>
+        <button onclick="switchTab('sales')" id="tab-sales" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_sales">📊 ยอดขาย &amp; ใบเสร็จ</button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_settings">⚙️ ตั้งค่าร้าน &amp; QR</button>
       </div>
     </nav>
   </header>
@@ -67,11 +112,11 @@
     <!-- ==================== TAB 1: KITCHEN ORDERS ==================== -->
     <section id="sec-orders" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold">รายการออร์เดอร์วันนี้ (<span id="today-date-label"></span>)</h2>
+        <h2 class="text-lg font-bold"><span data-ki18n="orders_today_title">รายการออร์เดอร์วันนี้</span> (<span id="today-date-label"></span>)</h2>
         <div class="flex gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">กำลังทำ: <span id="cnt-pending">0</span></span>
-          <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-semibold">รอชำระเงิน (Billing): <span id="cnt-billing">0</span></span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">ชำระแล้ว (Paid): <span id="cnt-paid">0</span></span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold"><span data-ki18n="st_pending">กำลังทำ</span>: <span id="cnt-pending">0</span></span>
+          <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-semibold"><span data-ki18n="st_billing">รอชำระเงิน (Billing)</span>: <span id="cnt-billing">0</span></span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold"><span data-ki18n="st_paid">ชำระแล้ว (Paid)</span>: <span id="cnt-paid">0</span></span>
         </div>
       </div>
 
@@ -176,16 +221,94 @@
         <div id="cat-list" class="flex flex-wrap gap-2 pt-2"></div>
       </div>
 
+      <!-- Bulk Spreadsheet Table & Upload (200+ dishes helper) -->
+      <div class="bg-white p-5 rounded-2xl shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h2 class="text-lg font-bold">นำเข้า / ส่งออกเมนูแบบตาราง (CSV / Google Sheets สำหรับ 200+ เมนู)</h2>
+            <p class="text-xs text-slate-500">ดาวน์โหลดเทมเพลตหรือส่งออกเมนูปัจจุบันไปแก้ไขใน Google Sheets/Excel แล้วอัปโหลดไฟล์ CSV หรือวางข้อมูลจากชีตลงตารางพรีวิวด้านล่างเพื่อบันทึกแบบ Batch</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" onclick="downloadMenuCsvTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-2 rounded-lg border">
+              📥 ดาวน์โหลดเทมเพลต CSV
+            </button>
+            <button type="button" onclick="exportCurrentMenuToCsv()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold px-3 py-2 rounded-lg border border-blue-200">
+              📤 ส่งออกเมนูปัจจุบัน (.csv)
+            </button>
+            <label class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-2 rounded-lg cursor-pointer">
+              📁 อัปโหลดไฟล์ CSV
+              <input type="file" accept=".csv,text/csv" class="hidden" onchange="handleBulkCsvFile(this)">
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700">หรือวางข้อมูล CSV / คัดลอกจาก Google Sheets (คั่นด้วย Tab หรือ Comma):</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="parsePastedBulkData()" class="bg-slate-800 text-white font-semibold px-3 py-1.5 rounded-lg">
+                โหลดเข้าตารางพรีวิว ↓
+              </button>
+              <button type="button" onclick="addBlankBulkRow()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border">
+                + เพิ่มแถวในตาราง
+              </button>
+              <button type="button" onclick="autoTranslateBulkRows()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+                🌐 เติมคำแปลที่ว่างในตาราง
+              </button>
+            </div>
+          </div>
+          <textarea id="bulk-paste-area" rows="3" placeholder="menu_code,category_th,price,name_th,name_en,name_ja,name_zh,name_ko,desc_th,image_url,option_code,group_th,multiple,top_up,has_qty,has_price,choice_th,choice_price" class="w-full border rounded-lg p-2 font-mono text-[11px] bg-slate-50"></textarea>
+        </div>
+
+        <div class="overflow-x-auto max-h-80 border rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 sticky top-0">
+              <tr>
+                <th class="p-1.5 border">Menu Code</th>
+                <th class="p-1.5 border">หมวด (TH)</th>
+                <th class="p-1.5 border">ราคา</th>
+                <th class="p-1.5 border">ชื่อ (TH)*</th>
+                <th class="p-1.5 border">EN</th>
+                <th class="p-1.5 border">JA</th>
+                <th class="p-1.5 border">ZH</th>
+                <th class="p-1.5 border">KO</th>
+                <th class="p-1.5 border">Opt Code</th>
+                <th class="p-1.5 border">กลุ่ม (TH)</th>
+                <th class="p-1.5 border">Multi</th>
+                <th class="p-1.5 border">TopUp</th>
+                <th class="p-1.5 border">Qty</th>
+                <th class="p-1.5 border">Price?</th>
+                <th class="p-1.5 border">ตัวเลือก (TH)</th>
+                <th class="p-1.5 border">ราคา Opt</th>
+                <th class="p-1.5 border">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-preview-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bulk-row-status" class="text-xs text-slate-600">พร้อมนำเข้า: 0 แถว</span>
+          <button type="button" onclick="importBulkTableToFirestore()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow">
+            🚀 บันทึกข้อมูลทั้งหมดจากตารางลงระบบ (Batch Import)
+          </button>
+        </div>
+      </div>
+
       <!-- Menu Items + Unlimited Option Groups (4 parameters each) -->
       <div class="bg-white p-5 rounded-2xl shadow space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold">2. รายการอาหาร &amp; ตัวเลือกเสริม (ไม่จำกัดกลุ่มตัวเลือก)</h2>
+          <h2 class="text-lg font-bold">2. รายการอาหาร &amp; ตัวเลือกเสริม (เพิ่ม/แก้ไขทีละรายการ)</h2>
           <button onclick="autoTranslateItem()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-semibold">
             🌐 แปลชื่อ &amp; คำอธิบายเมนูอัตโนมัติ
           </button>
         </div>
         <input type="hidden" id="edit-item-id">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+          <div>
+            <label class="font-semibold block mb-1">รหัสเมนู (Menu Code)</label>
+            <input id="item-code" type="text" placeholder="เช่น M001 (เว้นว่างให้สร้างอัตโนมัติ)" class="w-full border rounded-lg p-2">
+          </div>
           <div>
             <label class="font-semibold block mb-1">หมวดหมู่*</label>
             <select id="item-cat" class="w-full border rounded-lg p-2"></select>
@@ -250,6 +373,7 @@
           <table class="w-full text-sm text-left border">
             <thead class="bg-slate-100">
               <tr>
+                <th class="p-2 border">รหัส</th>
                 <th class="p-2 border">รูป</th>
                 <th class="p-2 border">ชื่อเมนู</th>
                 <th class="p-2 border">หมวด</th>
@@ -363,9 +487,32 @@
     <!-- ==================== TAB 6: SETTINGS & QR ==================== -->
     <section id="sec-settings" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Store & Tax Settings -->
+        <!-- Store, Staff Language & Tax Settings -->
         <div class="bg-white p-5 rounded-2xl shadow space-y-4 text-sm">
-          <h2 class="text-lg font-bold">ตั้งค่าข้อมูลร้าน ภาษี &amp; ช่องทางบริการ</h2>
+          <h2 class="text-lg font-bold">ตั้งค่าข้อมูลร้าน ภาษาผู้ใช้ ภาษี &amp; ช่องทางบริการ</h2>
+
+          <div class="border rounded-xl p-3 bg-amber-50/70 border-amber-200 space-y-2">
+            <div class="font-bold text-amber-950" data-ki18n="k_staff_pref_title">โปรไฟล์ผู้ใช้ &amp; ภาษาของหน้าครัว (บันทึกแยกตามผู้ใช้ในเครื่อง)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold block mb-1" data-ki18n="k_staff_name_lbl">ชื่อพนักงาน</label>
+                <input id="set-staff-name" class="w-full border rounded-lg p-2 bg-white text-xs">
+              </div>
+              <div>
+                <label class="text-xs font-semibold block mb-1" data-ki18n="k_lang_lbl">ภาษาที่ใช้งาน</label>
+                <select id="set-staff-lang" onchange="setKitchenLanguage(this.value)" class="w-full border rounded-lg p-2 bg-white text-xs">
+                  <option value="th">ไทย (TH)</option>
+                  <option value="en">English (EN)</option>
+                  <option value="ja">日本語 (JA)</option>
+                  <option value="zh">中文 (ZH)</option>
+                  <option value="ko">한국어 (KO)</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="saveKitchenStaffProfile()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg" data-ki18n="k_save_profile">
+              บันทึกโปรไฟล์ &amp; ภาษาผู้ใช้
+            </button>
+          </div>
 
           <div>
             <label class="font-semibold block mb-1">ชื่อร้าน (Restaurant Name)</label>
@@ -551,7 +698,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, where, getDocs
+      onSnapshot, query, where, getDocs, writeBatch, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -566,6 +713,135 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    const SUPPORTED_LANGS = ['th', 'en', 'ja', 'zh', 'ko'];
+    const K_UI_TEXT = {
+      th: {
+        k_signin_badge: 'KITCHEN & STAFF SIGN-IN',
+        k_signin_title: 'เข้าสู่ระบบพนักงานครัว / หน้าร้าน',
+        k_signin_desc: 'ระบบจะจดจำผู้ใช้งานและภาษาที่เลือกไว้อัตโนมัติในครั้งถัดไป',
+        k_staff_name_lbl: 'ชื่อพนักงาน / ตำแหน่ง*',
+        k_lang_lbl: 'ภาษาที่ใช้งาน (UI & Order Language)',
+        k_signin_btn: 'เข้าสู่ระบบและจดจำการตั้งค่า',
+        k_switch_user: 'สลับผู้ใช้',
+        k_unlock_audio: '🔊 เปิดเสียงแจ้งเตือน',
+        k_chat_btn: '💬 แชทลูกค้า',
+        tab_orders: '🍳 รายการออร์เดอร์',
+        tab_manual: '🎙️ รับออร์เดอร์หน้าร้าน/โทร',
+        tab_menu: '📋 จัดการเมนู',
+        tab_stock: '📦 สต็อก & สูตรอาหาร',
+        tab_sales: '📊 ยอดขาย & ใบเสร็จ',
+        tab_settings: '⚙️ ตั้งค่าร้าน & QR',
+        orders_today_title: 'รายการออร์เดอร์วันนี้',
+        st_pending: 'กำลังทำ',
+        st_billing: 'รอชำระเงิน (Billing)',
+        st_paid: 'ชำระแล้ว (Paid)',
+        k_staff_pref_title: 'โปรไฟล์ผู้ใช้ & ภาษาของหน้าครัว (บันทึกแยกตามผู้ใช้ในเครื่อง)',
+        k_save_profile: 'บันทึกโปรไฟล์ & ภาษาผู้ใช้'
+      },
+      en: {
+        k_signin_badge: 'KITCHEN & STAFF SIGN-IN',
+        k_signin_title: 'Kitchen & Front-of-House Sign In',
+        k_signin_desc: 'Your staff profile and preferred language are saved for automatic sign-in next time.',
+        k_staff_name_lbl: 'Staff Name / Role*',
+        k_lang_lbl: 'Active Language (UI & Order Language)',
+        k_signin_btn: 'Sign In & Remember',
+        k_switch_user: 'Switch User',
+        k_unlock_audio: '🔊 Enable Audio',
+        k_chat_btn: '💬 Customer Chat',
+        tab_orders: '🍳 Orders',
+        tab_manual: '🎙️ Manual / Voice Order',
+        tab_menu: '📋 Menu Management',
+        tab_stock: '📦 Stock & Recipes',
+        tab_sales: '📊 Sales & Receipts',
+        tab_settings: '⚙️ Settings & QR',
+        orders_today_title: "Today's Orders",
+        st_pending: 'Preparing',
+        st_billing: 'Billing',
+        st_paid: 'Paid',
+        k_staff_pref_title: 'Staff Profile & Kitchen Language (Saved per user on this device)',
+        k_save_profile: 'Save Profile & Language'
+      },
+      ja: {
+        k_signin_badge: 'KITCHEN & STAFF SIGN-IN',
+        k_signin_title: 'キッチン・スタッフ ログイン',
+        k_signin_desc: '次回から自動ログインできるよう、スタッフ情報と言語設定を保存します。',
+        k_staff_name_lbl: 'スタッフ名 / 担当*',
+        k_lang_lbl: '表示・注文言語',
+        k_signin_btn: 'ログインして保存',
+        k_switch_user: 'ユーザー切替',
+        k_unlock_audio: '🔊 音声通知を有効化',
+        k_chat_btn: '💬 チャット',
+        tab_orders: '🍳 注文一覧',
+        tab_manual: '🎙️ 手動・音声注文',
+        tab_menu: '📋 メニュー管理',
+        tab_stock: '📦 在庫・レシピ',
+        tab_sales: '📊 売上・領収書',
+        tab_settings: '⚙️ 設定・QR',
+        orders_today_title: '本日の注文',
+        st_pending: '調理中',
+        st_billing: '会計待ち (Billing)',
+        st_paid: '支払済 (Paid)',
+        k_staff_pref_title: 'スタッフ設定・キッチン言語（端末内のユーザーごとに保存）',
+        k_save_profile: 'プロフィールと言語を保存'
+      },
+      zh: {
+        k_signin_badge: 'KITCHEN & STAFF SIGN-IN',
+        k_signin_title: '后厨与前台员工登录',
+        k_signin_desc: '系统将记住您的账号与语言偏好，下次自动登录。',
+        k_staff_name_lbl: '员工姓名 / 岗位*',
+        k_lang_lbl: '界面与订单语言',
+        k_signin_btn: '登录并记住设置',
+        k_switch_user: '切换用户',
+        k_unlock_audio: '🔊 开启语音提示',
+        k_chat_btn: '💬 顾客聊天',
+        tab_orders: '🍳 订单列表',
+        tab_manual: '🎙️ 电话/现场点单',
+        tab_menu: '📋 菜单管理',
+        tab_stock: '📦 库存与配方',
+        tab_sales: '📊 销售与收据',
+        tab_settings: '⚙️ 店铺设置与QR',
+        orders_today_title: '今日订单',
+        st_pending: '制作中',
+        st_billing: '结账中 (Billing)',
+        st_paid: '已付款 (Paid)',
+        k_staff_pref_title: '员工资料与后厨语言（按用户保存在本机）',
+        k_save_profile: '保存资料与语言'
+      },
+      ko: {
+        k_signin_badge: 'KITCHEN & STAFF SIGN-IN',
+        k_signin_title: '주방 및 매장 직원 로그인',
+        k_signin_desc: '다음 방문 시 자동 로그인되도록 사용자와 언어를 기억합니다.',
+        k_staff_name_lbl: '직원 이름 / 역할*',
+        k_lang_lbl: '사용 언어 (UI 및 주문 표시)',
+        k_signin_btn: '로그인 및 저장',
+        k_switch_user: '사용자 전환',
+        k_unlock_audio: '🔊 음성 알림 켜기',
+        k_chat_btn: '💬 고객 채팅',
+        tab_orders: '🍳 주문 내역',
+        tab_manual: '🎙️ 매장/전화 주문',
+        tab_menu: '📋 메뉴 관리',
+        tab_stock: '📦 재고 및 레시피',
+        tab_sales: '📊 매출 및 영수증',
+        tab_settings: '⚙️ 설정 및 QR',
+        orders_today_title: '오늘 주문',
+        st_pending: '조리 중',
+        st_billing: '결제 대기 (Billing)',
+        st_paid: '결제 완료 (Paid)',
+        k_staff_pref_title: '직원 프로필 및 주방 언어 (기기 내 사용자별 저장)',
+        k_save_profile: '프로필 및 언어 저장'
+      }
+    };
+
+    function loadKitchenStaff() {
+      try { return JSON.parse(localStorage.getItem('nra_k_user') || 'null'); } catch (e) { return null; }
+    }
+    function loadKitchenLangMap() {
+      try { return JSON.parse(localStorage.getItem('nra_k_user_langs') || '{}'); } catch (e) { return {}; }
+    }
+
+    let staffUser = loadKitchenStaff();
+    let kitchenLang = (staffUser && SUPPORTED_LANGS.includes(staffUser.lang)) ? staffUser.lang : 'th';
 
     let storeSettings = {
       rest_name: 'น้องริวอพอลโล่',
@@ -591,6 +867,7 @@
     let recipes = [];
     let todaysOrders = [];
     let manualCart = [];
+    let bulkRows = [];
     let currentReceiptOrder = null;
     let activeChatTarget = 'ALL';
     let knownOrderIds = new Set();
@@ -608,6 +885,130 @@
     document.getElementById('today-date-label').textContent = getTodayStr();
     document.getElementById('sales-date-picker').value = getTodayStr();
     document.getElementById('sales-month-picker').value = getTodayStr().slice(0, 7);
+
+    // ==================== STAFF SIGN-IN & MULTI-LANGUAGE ====================
+    function refreshStaffUI() {
+      document.documentElement.lang = kitchenLang;
+      document.getElementById('k-top-lang').value = kitchenLang;
+      document.getElementById('k-signin-lang').value = kitchenLang;
+      document.getElementById('set-staff-lang').value = kitchenLang;
+      if (staffUser && staffUser.name) {
+        document.getElementById('set-staff-name').value = staffUser.name;
+        document.getElementById('k-staff-badge').textContent = `${staffUser.name} • ${kitchenLang.toUpperCase()}`;
+      } else {
+        document.getElementById('k-staff-badge').textContent = `Guest • ${kitchenLang.toUpperCase()}`;
+      }
+      const dict = K_UI_TEXT[kitchenLang] || K_UI_TEXT.th;
+      document.querySelectorAll('[data-ki18n]').forEach(el => {
+        const key = el.getAttribute('data-ki18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    window.setKitchenLanguage = (lang) => {
+      kitchenLang = SUPPORTED_LANGS.includes(lang) ? lang : 'th';
+      if (staffUser && staffUser.name) {
+        staffUser.lang = kitchenLang;
+        localStorage.setItem('nra_k_user', JSON.stringify(staffUser));
+        const map = loadKitchenLangMap();
+        map[staffUser.name] = kitchenLang;
+        localStorage.setItem('nra_k_user_langs', JSON.stringify(map));
+      }
+      refreshStaffUI();
+      renderOrdersGrid();
+      if (currentReceiptOrder && !document.getElementById('receipt-modal').classList.contains('hidden')) {
+        window.renderReceiptModal(document.getElementById('full-receipt-customer-fields').classList.contains('hidden') ? 'simple' : 'full');
+      }
+    };
+
+    window.submitKitchenSignIn = () => {
+      const name = (document.getElementById('k-signin-name').value || '').trim();
+      const lang = document.getElementById('k-signin-lang').value || 'th';
+      if (!name) return alert('กรุณากรอกชื่อพนักงาน');
+      const map = loadKitchenLangMap();
+      const chosenLang = map[name] || lang;
+      staffUser = { name, lang: chosenLang, signedInAt: Date.now() };
+      kitchenLang = chosenLang;
+      localStorage.setItem('nra_k_user', JSON.stringify(staffUser));
+      map[name] = chosenLang;
+      localStorage.setItem('nra_k_user_langs', JSON.stringify(map));
+      document.getElementById('k-signin-modal').classList.add('hidden');
+      refreshStaffUI();
+      renderOrdersGrid();
+    };
+
+    window.saveKitchenStaffProfile = () => {
+      const name = (document.getElementById('set-staff-name').value || '').trim();
+      const lang = document.getElementById('set-staff-lang').value || 'th';
+      if (!name) return alert('กรุณากรอกชื่อพนักงาน');
+      staffUser = { ...(staffUser || {}), name, lang, signedInAt: Date.now() };
+      kitchenLang = lang;
+      localStorage.setItem('nra_k_user', JSON.stringify(staffUser));
+      const map = loadKitchenLangMap();
+      map[name] = lang;
+      localStorage.setItem('nra_k_user_langs', JSON.stringify(map));
+      refreshStaffUI();
+      renderOrdersGrid();
+      alert('บันทึกโปรไฟล์และภาษาเรียบร้อย');
+    };
+
+    window.openKitchenAccountModal = () => {
+      document.getElementById('k-signin-name').value = staffUser?.name || '';
+      document.getElementById('k-signin-lang').value = kitchenLang;
+      document.getElementById('k-signin-modal').classList.remove('hidden');
+    };
+
+    // Show sign-in on first time; auto sign-in after 1st time
+    if (!staffUser || !staffUser.name) {
+      document.getElementById('k-signin-modal').classList.remove('hidden');
+    } else {
+      const map = loadKitchenLangMap();
+      if (map[staffUser.name]) kitchenLang = map[staffUser.name];
+    }
+    refreshStaffUI();
+
+    // ==================== CODE-BASED DYNAMIC ORDER & OPTION RESOLUTION ====================
+    function pickLangText(obj, lang, fallback = '') {
+      if (!obj || typeof obj !== 'object') return fallback;
+      return obj[lang] || obj.th || obj.en || obj.ja || obj.zh || obj.ko || Object.values(obj)[0] || fallback;
+    }
+
+    function resolveOrderItemNameInKitchen(entry) {
+      const catItem = menuItems.find(m =>
+        (entry.item_id && m.id === entry.item_id) ||
+        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+      );
+      if (catItem && catItem.names) {
+        return pickLangText(catItem.names, kitchenLang, entry.name_snapshot || entry.name || '');
+      }
+      return entry.name_snapshot || entry.name || '';
+    }
+
+    function resolveOrderItemOptionInKitchen(entry) {
+      const catItem = menuItems.find(m =>
+        (entry.item_id && m.id === entry.item_id) ||
+        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+      );
+      if (catItem && Array.isArray(catItem.option_groups) && Array.isArray(entry.selections) && entry.selections.length > 0) {
+        const parts = [];
+        for (const sel of entry.selections) {
+          const grp = catItem.option_groups[sel.group_idx];
+          const ch = grp && Array.isArray(grp.choices)
+            ? (grp.choices[sel.choice_idx] || (sel.option_code ? grp.choices.find(x => x.option_code === sel.option_code) : null))
+            : null;
+          if (ch) {
+            const lbl = pickLangText(ch.labels, kitchenLang, ch.label || sel.label_snapshot || '');
+            const q = Number(sel.qty || 1);
+            parts.push(`${lbl}${q > 1 ? ` x${q}` : ''}`);
+          } else if (sel.label_snapshot) {
+            const q = Number(sel.qty || 1);
+            parts.push(`${sel.label_snapshot}${q > 1 ? ` x${q}` : ''}`);
+          }
+        }
+        if (parts.length) return parts.join(', ');
+      }
+      return entry.option_snapshot || entry.option || '';
+    }
 
     // Helper for the 4 option group parameters
     function getGroupConfig(grp) {
@@ -701,6 +1102,7 @@
       renderMenuItemsTable();
       renderManualMenuPicker();
       renderRecipeDropdowns();
+      renderOrdersGrid();
     });
 
     onSnapshot(collection(db, 'materials'), (snap) => {
@@ -794,6 +1196,8 @@
           const steps = item.steps || Array(stepCount).fill(false);
           const allChecked = steps.slice(0, stepCount).every(Boolean);
           const locked = isPaid || allChecked;
+          const displayName = resolveOrderItemNameInKitchen(item);
+          const displayOption = resolveOrderItemOptionInKitchen(item);
 
           const checkboxes = Array.from({ length: stepCount }, (_, sIdx) => `
             <input type="checkbox" ${steps[sIdx] ? 'checked' : ''} ${locked ? 'disabled' : ''}
@@ -806,9 +1210,9 @@
               <div class="flex justify-between items-start gap-2">
                 <div>
                   <div class="font-semibold text-sm ${allChecked ? 'line-through text-slate-400' : ''}">
-                    ${item.name} <span class="text-amber-700">x${item.qty}</span>
+                    ${displayName} <span class="text-amber-700">x${item.qty}</span>
                   </div>
-                  ${item.option ? `<div class="text-xs text-slate-500">+ ${item.option}</div>` : ''}
+                  ${displayOption ? `<div class="text-xs text-slate-500">+ ${displayOption}</div>` : ''}
                 </div>
                 <div class="text-xs font-bold">${(item.price * item.qty).toFixed(2)} ฿</div>
               </div>
@@ -828,7 +1232,7 @@
             <div>
               <div class="flex justify-between items-start gap-2 border-b pb-2">
                 <div>
-                  <div class="font-bold text-base">${modeBadge}</div>
+                  <div class="font-bold text-base">${o.order_no ? `<span class="text-amber-700 mr-1">${o.order_no}</span>` : ''}${modeBadge}</div>
                   <div class="text-xs text-slate-600">${o.customer_name || 'ลูกค้า'} (${o.tel || '-'})</div>
                   ${o.delivery_address ? `<div class="text-xs text-blue-700 mt-0.5">📍 ${o.delivery_address}</div>` : ''}
                   ${o.kitchen_note ? `<div class="text-xs bg-amber-100 text-amber-950 font-semibold px-2 py-1 rounded mt-1">📝 หมายเหตุ: ${o.kitchen_note}</div>` : ''}
@@ -920,6 +1324,18 @@
       return { subtotal, sc_amount: scAmount, vat_amount: vatAmount, total };
     }
 
+    async function allocateDailyOrderNumber(dateStr) {
+      const counterRef = doc(db, 'order_counters', dateStr);
+      const nextSeq = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(counterRef);
+        const current = snap.exists() ? Number(snap.data().seq || 0) : 0;
+        const updated = current + 1;
+        tx.set(counterRef, { date: dateStr, seq: updated }, { merge: true });
+        return updated;
+      });
+      return `#${String(nextSeq).padStart(3, '0')}`;
+    }
+
     // ==================== MANUAL ORDER ENTRY + 4-PARAMETER OPTION MODAL ====================
     window.toggleManualModeFields = () => {
       const mode = document.getElementById('man-mode').value;
@@ -934,7 +1350,7 @@
         return `
           <div class="py-2 flex justify-between items-center">
             <div>
-              <div class="font-semibold">${m.names?.th || m.names?.en || ''}</div>
+              <div class="font-semibold">${m.menu_code ? `<span class="text-xs text-slate-400 mr-1">${m.menu_code}</span>` : ''}${m.names?.th || m.names?.en || ''}</div>
               <div class="text-xs text-slate-500">${m.price} ฿ ${grpCount > 0 ? `• ${grpCount} กลุ่มตัวเลือก` : ''}</div>
             </div>
             <button onclick="openManualItemModal('${m.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-lg">+ เพิ่ม</button>
@@ -944,15 +1360,15 @@
     }
 
     function calculateManModalSelection() {
-      if (!manModalItem) return { unitPrice: 0, selectedLabels: [] };
+      if (!manModalItem) return { unitPrice: 0, selections: [] };
       const groups = manModalItem.option_groups || [];
       const checkedInputs = [...document.querySelectorAll('#man-modal-options input:checked')];
 
-      let basePrice = Number(manModalItem.price || 0);
+      const basePrice = Number(manModalItem.price || 0);
       let hasNonTopUpPricedSelection = false;
       let nonTopUpTotal = 0;
       let topUpTotal = 0;
-      const selectedLabels = [];
+      const selections = [];
 
       checkedInputs.forEach(inp => {
         const gIdx = Number(inp.getAttribute('data-gidx'));
@@ -965,9 +1381,15 @@
         const key = `${gIdx}_${cIdx}`;
         const optQty = cfg.hasQty ? Math.max(1, Number(manModalChoiceQtys[key] || 1)) : 1;
         const choicePrice = cfg.hasPrice ? Number(ch.price || 0) : 0;
-
         const chLabel = ch.labels?.th || ch.labels?.en || ch.label || '';
-        selectedLabels.push(`${chLabel}${cfg.hasQty && optQty > 1 ? ` x${optQty}` : ''}`);
+
+        selections.push({
+          group_idx: gIdx,
+          choice_idx: cIdx,
+          option_code: ch.option_code || `OPT_${gIdx + 1}_${cIdx + 1}`,
+          qty: optQty,
+          label_snapshot: chLabel
+        });
 
         if (cfg.hasPrice) {
           if (cfg.isTopUp) {
@@ -980,7 +1402,7 @@
       });
 
       const effectiveBase = hasNonTopUpPricedSelection ? nonTopUpTotal : basePrice;
-      return { unitPrice: effectiveBase + topUpTotal, selectedLabels };
+      return { unitPrice: effectiveBase + topUpTotal, selections };
     }
 
     function updateManModalOptionUI() {
@@ -1018,9 +1440,8 @@
       const m = menuItems.find(x => x.id === itemId);
       if (!m) return;
 
-      // If no option groups, add directly
       if (!m.option_groups || m.option_groups.length === 0) {
-        addToManualCart(m.id, '', Number(m.price || 0), 1);
+        addToManualCart(m.id, [], Number(m.price || 0), 1);
         return;
       }
 
@@ -1050,7 +1471,6 @@
             ${(grp.choices || []).map((ch, cIdx) => {
               const key = `${gIdx}_${cIdx}`;
               manModalChoiceQtys[key] = 1;
-              const defaultChecked = (!cfg.isMultiple && cfg.isTopUp && cIdx === 0) ? 'checked' : '';
               const chLabel = ch.labels?.th || ch.labels?.en || ch.label || '';
               const priceLabel = cfg.hasPrice
                 ? (cfg.isTopUp ? `+${Number(ch.price || 0).toFixed(0)} ฿` : `${Number(ch.price || 0).toFixed(0)} ฿`)
@@ -1067,7 +1487,7 @@
               return `
                 <label class="flex justify-between items-center bg-white border rounded-lg p-2 cursor-pointer gap-2">
                   <span class="flex items-center gap-2">
-                    <input type="${inputType}" name="man-opt-grp-${gIdx}" data-gidx="${gIdx}" data-cidx="${cIdx}" onchange="onManOptChange()" ${defaultChecked}>
+                    <input type="${inputType}" name="man-opt-grp-${gIdx}" data-gidx="${gIdx}" data-cidx="${cIdx}" onchange="onManOptChange()">
                     <span>${chLabel}</span>
                   </span>
                   <span class="flex items-center gap-2">
@@ -1094,28 +1514,28 @@
 
     window.confirmManModalAdd = () => {
       if (!manModalItem) return;
-      const { unitPrice, selectedLabels } = calculateManModalSelection();
-      addToManualCart(manModalItem.id, selectedLabels.join(', '), unitPrice, manModalQty);
+      const { unitPrice, selections } = calculateManModalSelection();
+      addToManualCart(manModalItem.id, selections, unitPrice, manModalQty);
       window.closeManualItemModal();
     };
 
-    function addToManualCart(itemId, optionText, unitPrice, qty = 1) {
+    function addToManualCart(itemId, selections, unitPrice, qty = 1) {
       const m = menuItems.find(x => x.id === itemId);
       if (!m) return;
-      const existing = manualCart.find(c => c.item_id === itemId && (c.option || '') === (optionText || ''));
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        manualCart.push({
-          item_id: m.id,
-          name: m.names?.th || m.names?.en || '',
-          option: optionText || '',
-          price: Number(unitPrice),
-          qty: qty,
-          steps: Array(Number(storeSettings.prep_steps || 3)).fill(false),
-          served: false
-        });
-      }
+      const optionText = (selections || []).map(s => `${s.label_snapshot}${s.qty > 1 ? ` x${s.qty}` : ''}`).join(', ');
+      manualCart.push({
+        item_id: m.id,
+        menu_code: m.menu_code || '',
+        name_snapshot: m.names?.th || m.names?.en || '',
+        option_snapshot: optionText,
+        selections: selections || [],
+        name: m.names?.th || m.names?.en || '',
+        option: optionText,
+        price: Number(unitPrice),
+        qty: qty,
+        steps: Array(Number(storeSettings.prep_steps || 3)).fill(false),
+        served: false
+      });
       renderManualCart();
     }
 
@@ -1146,9 +1566,12 @@
       const addr = document.getElementById('man-addr').value.trim();
       const kitchenNote = document.getElementById('man-kitchen-note').value.trim();
       const totals = calculateOrderTotals(manualCart);
+      const todayStr = getTodayStr();
+      const orderNo = await allocateDailyOrderNumber(todayStr);
 
       await addDoc(collection(db, 'orders'), {
-        order_date: getTodayStr(),
+        order_no: orderNo,
+        order_date: todayStr,
         created_at: Date.now(),
         user_id: `${name}_${tel}`,
         customer_name: name,
@@ -1214,9 +1637,290 @@
           if (score > bestScore) { bestScore = score; bestItem = m; }
         });
         if (bestItem && bestScore >= 0.45) {
-          addToManualCart(bestItem.id, '', Number(bestItem.price || 0), qty);
+          addToManualCart(bestItem.id, [], Number(bestItem.price || 0), qty);
         }
       });
+    };
+
+    // ==================== BULK CSV / GOOGLE SHEETS TABLE & BATCH IMPORT ====================
+    const CSV_HEADERS = [
+      'menu_code', 'category_th', 'price', 'name_th', 'name_en', 'name_ja', 'name_zh', 'name_ko',
+      'desc_th', 'image_url', 'option_code', 'group_th', 'multiple', 'top_up', 'has_qty', 'has_price',
+      'choice_th', 'choice_price'
+    ];
+
+    function csvEscape(v) {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function parseDelimitedText(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+      const delim = lines[0].includes('\t') ? '\t' : ',';
+      const splitLine = (line) => {
+        const out = [];
+        let cur = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === delim && !inQuotes) {
+            out.push(cur.trim()); cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+
+      const firstCells = splitLine(lines[0]).map(c => c.toLowerCase());
+      const hasHeader = firstCells.includes('name_th') || firstCells.includes('menu_code');
+      const dataLines = hasHeader ? lines.slice(1) : lines;
+
+      return dataLines.map((line, idx) => {
+        const c = splitLine(line);
+        return {
+          menu_code: c[0] || `M${String(idx + 1).padStart(3, '0')}`,
+          category_th: c[1] || '',
+          price: Number(c[2] || 0),
+          name_th: c[3] || '',
+          name_en: c[4] || '',
+          name_ja: c[5] || '',
+          name_zh: c[6] || '',
+          name_ko: c[7] || '',
+          desc_th: c[8] || '',
+          image_url: c[9] || '',
+          option_code: c[10] || '',
+          group_th: c[11] || '',
+          multiple: c[12] || 'no',
+          top_up: c[13] || 'yes',
+          has_qty: c[14] || 'no',
+          has_price: c[15] || 'yes',
+          choice_th: c[16] || '',
+          choice_price: Number(c[17] || 0)
+        };
+      });
+    }
+
+    function renderBulkPreviewTable() {
+      const tbody = document.getElementById('bulk-preview-tbody');
+      document.getElementById('bulk-row-status').textContent = `พร้อมนำเข้า: ${bulkRows.length} แถว`;
+      tbody.innerHTML = bulkRows.map((r, i) => `
+        <tr>
+          <td class="p-1 border"><input value="${r.menu_code}" onchange="bulkRows[${i}].menu_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.category_th}" onchange="bulkRows[${i}].category_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${r.price}" onchange="bulkRows[${i}].price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.name_th}" onchange="bulkRows[${i}].name_th=this.value" class="w-28 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.name_en}" onchange="bulkRows[${i}].name_en=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.name_ja}" onchange="bulkRows[${i}].name_ja=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.name_zh}" onchange="bulkRows[${i}].name_zh=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.name_ko}" onchange="bulkRows[${i}].name_ko=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.option_code}" onchange="bulkRows[${i}].option_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.group_th}" onchange="bulkRows[${i}].group_th=this.value" class="w-20 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.multiple}" onchange="bulkRows[${i}].multiple=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.top_up}" onchange="bulkRows[${i}].top_up=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.has_qty}" onchange="bulkRows[${i}].has_qty=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.has_price}" onchange="bulkRows[${i}].has_price=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${r.choice_th}" onchange="bulkRows[${i}].choice_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${r.choice_price}" onchange="bulkRows[${i}].choice_price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border text-center"><button type="button" onclick="bulkRows.splice(${i},1); renderBulkPreviewTable()" class="text-red-500 font-bold">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    window.downloadMenuCsvTemplate = () => {
+      const sample = [
+        CSV_HEADERS.join(','),
+        ['M001', 'อาหารจานเดียว', 60, 'ผัดกระเพราหมูสับ', 'Stir-fried Minced Pork with Basil', '豚ひき肉のガパオ炒め', '泰式罗勒炒猪肉碎', '돼지고기 바질 볶음', 'ผัดกระเพราหอมใบกระเพรา', '', 'OPT01', 'ความเผ็ด', 'no', 'yes', 'no', 'no', 'เผ็ดมาก', 0].map(csvEscape).join(',')
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'menu_import_template.csv';
+      a.click();
+    };
+
+    window.exportCurrentMenuToCsv = () => {
+      const rows = [CSV_HEADERS.join(',')];
+      menuItems.forEach((m, idx) => {
+        const cat = categories.find(c => c.id === m.cat_id)?.name_th || '';
+        const code = m.menu_code || `M${String(idx + 1).padStart(3, '0')}`;
+        const groups = m.option_groups || [];
+        if (!groups.length) {
+          rows.push([
+            code, cat, m.price || 0, m.names?.th || '', m.names?.en || '', m.names?.ja || '', m.names?.zh || '', m.names?.ko || '',
+            m.descriptions?.th || '', m.image_url || '', '', '', 'no', 'yes', 'no', 'yes', '', 0
+          ].map(csvEscape).join(','));
+        } else {
+          groups.forEach((g, gIdx) => {
+            const cfg = getGroupConfig(g);
+            (g.choices || []).forEach((ch, cIdx) => {
+              rows.push([
+                code, cat, m.price || 0, m.names?.th || '', m.names?.en || '', m.names?.ja || '', m.names?.zh || '', m.names?.ko || '',
+                m.descriptions?.th || '', m.image_url || '', ch.option_code || `OPT${gIdx + 1}_${cIdx + 1}`,
+                g.titles?.th || g.title || '', cfg.isMultiple ? 'yes' : 'no', cfg.isTopUp ? 'yes' : 'no',
+                cfg.hasQty ? 'yes' : 'no', cfg.hasPrice ? 'yes' : 'no', ch.labels?.th || ch.label || '', ch.price || 0
+              ].map(csvEscape).join(','));
+            });
+          });
+        }
+      });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `menu_export_${getTodayStr()}.csv`;
+      a.click();
+    };
+
+    window.handleBulkCsvFile = (input) => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        bulkRows = parseDelimitedText(String(e.target.result || ''));
+        renderBulkPreviewTable();
+      };
+      reader.readAsText(file, 'UTF-8');
+    };
+
+    window.parsePastedBulkData = () => {
+      const raw = document.getElementById('bulk-paste-area').value || '';
+      bulkRows = parseDelimitedText(raw);
+      renderBulkPreviewTable();
+    };
+
+    window.addBlankBulkRow = () => {
+      bulkRows.push({
+        menu_code: `M${String(menuItems.length + bulkRows.length + 1).padStart(3, '0')}`,
+        category_th: categories[0]?.name_th || '',
+        price: 0, name_th: '', name_en: '', name_ja: '', name_zh: '', name_ko: '',
+        desc_th: '', image_url: '', option_code: '', group_th: '',
+        multiple: 'no', top_up: 'yes', has_qty: 'no', has_price: 'yes',
+        choice_th: '', choice_price: 0
+      });
+      renderBulkPreviewTable();
+    };
+
+    window.autoTranslateBulkRows = async () => {
+      for (const r of bulkRows) {
+        if (!r.name_th) continue;
+        if (!r.name_en) r.name_en = await translateText(r.name_th, 'en');
+        if (!r.name_ja) r.name_ja = await translateText(r.name_th, 'ja');
+        if (!r.name_zh) r.name_zh = await translateText(r.name_th, 'zh-CN');
+        if (!r.name_ko) r.name_ko = await translateText(r.name_th, 'ko');
+      }
+      renderBulkPreviewTable();
+    };
+
+    const toBoolFlag = (val, defaultVal) => {
+      const s = String(val ?? '').trim().toLowerCase();
+      if (!s) return defaultVal;
+      return ['yes', 'true', '1', 'y'].includes(s);
+    };
+
+    window.importBulkTableToFirestore = async () => {
+      const validRows = bulkRows.filter(r => r.name_th && r.name_th.trim());
+      if (!validRows.length) return alert('ไม่มีแถวที่มีชื่อเมนู (ไทย) สำหรับนำเข้า');
+
+      // Ensure categories exist
+      const catMap = new Map(categories.map(c => [c.name_th.trim(), c.id]));
+      for (const r of validRows) {
+        const cName = (r.category_th || '').trim();
+        if (cName && !catMap.has(cName)) {
+          const ref = await addDoc(collection(db, 'menu_categories'), {
+            name_th: cName, name_en: cName, name_ja: cName, name_zh: cName, name_ko: cName, image_url: ''
+          });
+          catMap.set(cName, ref.id);
+        }
+      }
+
+      // Group rows by menu_code (or name_th if menu_code omitted)
+      const grouped = new Map();
+      validRows.forEach((r, idx) => {
+        const key = (r.menu_code || `M${String(idx + 1).padStart(3, '0')}`).trim();
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            menu_code: key,
+            category_th: (r.category_th || '').trim(),
+            price: Number(r.price || 0),
+            image_url: (r.image_url || '').trim(),
+            names: {
+              th: r.name_th.trim(),
+              en: (r.name_en || r.name_th).trim(),
+              ja: (r.name_ja || r.name_th).trim(),
+              zh: (r.name_zh || r.name_th).trim(),
+              ko: (r.name_ko || r.name_th).trim()
+            },
+            descriptions: {
+              th: (r.desc_th || '').trim(),
+              en: '', ja: '', zh: '', ko: ''
+            },
+            optionGroupsMap: new Map()
+          });
+        }
+        const entry = grouped.get(key);
+        if (r.group_th && r.group_th.trim()) {
+          const gKey = r.group_th.trim();
+          if (!entry.optionGroupsMap.has(gKey)) {
+            entry.optionGroupsMap.set(gKey, {
+              titles: { th: gKey, en: gKey, ja: gKey, zh: gKey, ko: gKey },
+              multiple: toBoolFlag(r.multiple, false),
+              top_up: toBoolFlag(r.top_up, true),
+              has_qty: toBoolFlag(r.has_qty, false),
+              has_price: toBoolFlag(r.has_price, true),
+              choices: []
+            });
+          }
+          if (r.choice_th && r.choice_th.trim()) {
+            const grpObj = entry.optionGroupsMap.get(gKey);
+            grpObj.choices.push({
+              option_code: (r.option_code || `OPT_${grpObj.choices.length + 1}`).trim(),
+              labels: {
+                th: r.choice_th.trim(),
+                en: r.choice_th.trim(),
+                ja: r.choice_th.trim(),
+                zh: r.choice_th.trim(),
+                ko: r.choice_th.trim()
+              },
+              price: grpObj.has_price ? Number(r.choice_price || 0) : 0
+            });
+          }
+        }
+      });
+
+      const itemsToSave = [...grouped.values()].map(g => {
+        const existingItem = menuItems.find(m => m.menu_code && m.menu_code === g.menu_code);
+        return {
+          existingId: existingItem?.id || null,
+          data: {
+            menu_code: g.menu_code,
+            cat_id: catMap.get(g.category_th) || categories[0]?.id || '',
+            price: g.price,
+            image_url: g.image_url,
+            names: g.names,
+            descriptions: g.descriptions,
+            option_groups: [...g.optionGroupsMap.values()],
+            is_active: true
+          }
+        };
+      });
+
+      const CHUNK_SIZE = 350;
+      for (let i = 0; i < itemsToSave.length; i += CHUNK_SIZE) {
+        const batch = writeBatch(db);
+        itemsToSave.slice(i, i + CHUNK_SIZE).forEach(it => {
+          const ref = it.existingId ? doc(db, 'menu_items', it.existingId) : doc(collection(db, 'menu_items'));
+          batch.set(ref, it.data, { merge: true });
+        });
+        await batch.commit();
+      }
+
+      bulkRows = [];
+      renderBulkPreviewTable();
+      alert(`นำเข้า/อัปเดตเมนูเรียบร้อย ${itemsToSave.length} รายการ`);
     };
 
     // ==================== MENU MANAGEMENT + UNLIMITED OPTION GROUPS ====================
@@ -1286,8 +1990,6 @@
       if (confirm('ลบหมวดหมู่นี้?')) await deleteDoc(doc(db, 'menu_categories', id));
     };
 
-    // Unlimited Option Groups Builder with 4 parameters per group:
-    // 1. multiple (boolean), 2. top_up (boolean), 3. has_qty (boolean), 4. has_price (boolean)
     window.addOptionGroupBuilder = (existingGroup = null) => {
       const container = document.getElementById('option-groups-builder');
       const gId = `optgrp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -1319,7 +2021,6 @@
           </div>
         </div>
 
-        <!-- Group Title (5 languages) -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
           <input class="grp-title-th border rounded p-1.5" placeholder="ชื่อกลุ่ม (ไทย)* เช่น เนื้อสัตว์" value="${titleTh}">
           <input class="grp-title-en border rounded p-1.5" placeholder="Title (EN)" value="${titleEn}">
@@ -1328,7 +2029,6 @@
           <input class="grp-title-ko border rounded p-1.5" placeholder="그룹명 (KO)" value="${titleKo}">
         </div>
 
-        <!-- 4 Setting Parameters -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border rounded-lg p-2 text-xs">
           <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
             <input type="checkbox" class="grp-multiple accent-amber-500 w-4 h-4" ${isMultiple ? 'checked' : ''}>
@@ -1348,7 +2048,6 @@
           </label>
         </div>
 
-        <!-- Choices list -->
         <div class="grp-choices space-y-1.5"></div>
         <button type="button" onclick="addOptionChoiceRow('${gId}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg">
           + เพิ่มตัวเลือกในกลุ่มนี้
@@ -1367,6 +2066,7 @@
       const hasPrice = grpEl.querySelector('.grp-hasprice')?.checked !== false;
       const list = grpEl.querySelector('.grp-choices');
 
+      const optCode = ch?.option_code || `OPT${list.children.length + 1}`;
       const lTh = ch?.labels?.th || ch?.label || '';
       const lEn = ch?.labels?.en || '';
       const lJa = ch?.labels?.ja || '';
@@ -1375,8 +2075,9 @@
       const priceVal = ch?.price ?? 0;
 
       const row = document.createElement('div');
-      row.className = 'opt-choice-row grid grid-cols-2 sm:grid-cols-7 gap-1.5 items-center text-xs bg-slate-50/70 p-1.5 rounded-lg border';
+      row.className = 'opt-choice-row grid grid-cols-2 sm:grid-cols-8 gap-1.5 items-center text-xs bg-slate-50/70 p-1.5 rounded-lg border';
       row.innerHTML = `
+        <input class="ch-code border rounded p-1.5 bg-white" placeholder="รหัส (OPT01)" value="${optCode}">
         <input class="ch-th border rounded p-1.5 bg-white" placeholder="ตัวเลือก (ไทย)*" value="${lTh}">
         <input class="ch-en border rounded p-1.5 bg-white" placeholder="EN" value="${lEn}">
         <input class="ch-ja border rounded p-1.5 bg-white" placeholder="JA" value="${lJa}">
@@ -1421,17 +2122,18 @@
 
     function collectOptionGroupsFromBuilder() {
       const cards = [...document.querySelectorAll('#option-groups-builder .opt-group-card')];
-      return cards.map(card => {
+      return cards.map((card, gIdx) => {
         const tTh = card.querySelector('.grp-title-th').value.trim();
         const multiple = card.querySelector('.grp-multiple').checked;
         const top_up = card.querySelector('.grp-topup').checked;
         const has_qty = card.querySelector('.grp-hasqty').checked;
         const has_price = card.querySelector('.grp-hasprice').checked;
 
-        const choices = [...card.querySelectorAll('.opt-choice-row')].map(row => {
+        const choices = [...card.querySelectorAll('.opt-choice-row')].map((row, cIdx) => {
           const cTh = row.querySelector('.ch-th').value.trim();
           if (!cTh) return null;
           return {
+            option_code: row.querySelector('.ch-code')?.value.trim() || `OPT${gIdx + 1}_${cIdx + 1}`,
             labels: {
               th: cTh,
               en: row.querySelector('.ch-en').value.trim() || cTh,
@@ -1461,9 +2163,6 @@
       }).filter(Boolean);
     }
 
-
-
-  // ย่อขนาดรูปภาพอัตโนมัติไม่ให้เกินลิมิต 1MB ของ Firestore
     window.uploadMenuImageFile = (input) => {
       if (!input.files || !input.files[0]) return;
       const reader = new FileReader();
@@ -1471,7 +2170,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxSide = 800;
+          const maxSide = 700;
           let w = img.width, h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
@@ -1480,7 +2179,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          document.getElementById('item-img').value = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('item-img').value = canvas.toDataURL('image/jpeg', 0.75);
         };
         img.src = e.target.result;
       };
@@ -1492,9 +2191,16 @@
       const price = Number(document.getElementById('item-price').value || 0);
       if (!nameTh) return alert('กรุณากรอกชื่อเมนูภาษาไทย');
 
+      const editId = document.getElementById('edit-item-id').value;
+      const existing = menuItems.find(x => x.id === editId);
+      const menuCode = document.getElementById('item-code').value.trim()
+        || existing?.menu_code
+        || `M${String(menuItems.length + 1).padStart(3, '0')}`;
+
       const option_groups = collectOptionGroupsFromBuilder();
 
       const payload = {
+        menu_code: menuCode,
         cat_id: document.getElementById('item-cat').value,
         price,
         image_url: document.getElementById('item-img').value.trim(),
@@ -1517,7 +2223,6 @@
       };
 
       try {
-        const editId = document.getElementById('edit-item-id').value;
         if (editId) {
           await updateDoc(doc(db, 'menu_items', editId), payload);
         } else {
@@ -1529,17 +2234,10 @@
         console.error('Save menu error:', err);
         alert('บันทึกเมนูไม่สำเร็จ: ' + (err.message || err));
       }
-    };  
-
-
-
-
-
-
-
+    };
 
     window.resetMenuItemForm = () => {
-      ['edit-item-id', 'item-price', 'item-img', 'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
+      ['edit-item-id', 'item-code', 'item-price', 'item-img', 'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
        'item-desc-th', 'item-desc-en', 'item-desc-ja', 'item-desc-zh', 'item-desc-ko'].forEach(id => {
         document.getElementById(id).value = '';
       });
@@ -1550,6 +2248,7 @@
       const m = menuItems.find(x => x.id === id);
       if (!m) return;
       document.getElementById('edit-item-id').value = m.id;
+      document.getElementById('item-code').value = m.menu_code || '';
       document.getElementById('item-cat').value = m.cat_id || '';
       document.getElementById('item-price').value = m.price || 0;
       document.getElementById('item-img').value = m.image_url || '';
@@ -1588,6 +2287,7 @@
         }).join(', ');
         return `
           <tr class="border-b">
+            <td class="p-2 border font-mono text-xs">${m.menu_code || '-'}</td>
             <td class="p-2 border">${m.image_url ? `<img src="${m.image_url}" class="w-12 h-12 object-cover rounded">` : '-'}</td>
             <td class="p-2 border font-semibold">${m.names?.th || ''}</td>
             <td class="p-2 border">${cat?.name_th || '-'}</td>
@@ -1721,7 +2421,7 @@
       document.getElementById('paid-orders-tbody').innerHTML = dailyPaidOrders.map(o => `
         <tr class="border-b">
           <td class="p-2 border">${new Date(o.paid_at || o.created_at).toLocaleTimeString('th-TH')}</td>
-          <td class="p-2 border">${o.customer_name || ''} ${o.table_no ? `(โต๊ะ ${o.table_no})` : ''}</td>
+          <td class="p-2 border">${o.order_no ? `<strong class="mr-1">${o.order_no}</strong>` : ''}${o.customer_name || ''} ${o.table_no ? `(โต๊ะ ${o.table_no})` : ''}</td>
           <td class="p-2 border uppercase">${o.payment_method || 'CASH'}</td>
           <td class="p-2 border text-right font-bold">${Number(o.total || 0).toFixed(2)} ฿</td>
           <td class="p-2 border text-center">
@@ -1767,6 +2467,7 @@
           <div>${storeSettings.address || ''}</div>
           <div>โทร: ${storeSettings.tel || '-'}</div>
           ${showStoreTaxId ? `<div class="font-bold">TAX ID: ${storeSettings.tax_id}</div>` : ''}
+          ${o.order_no ? `<div class="font-bold">Order: ${o.order_no}</div>` : ''}
           <div class="mt-1 font-bold">${isFull ? 'ใบกำกับภาษี / ใบเสร็จรับเงินเต็มรูปแบบ' : 'ใบเสร็จรับเงินอย่างย่อ (Simple Receipt)'}</div>
         </div>
         ${isFull ? `
@@ -1778,7 +2479,11 @@
         ` : ''}
         <div class="mb-2">วันที่: ${new Date(o.paid_at || o.created_at).toLocaleString('th-TH')}</div>
         <div class="border-b pb-2 mb-2 space-y-1">
-          ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+          ${(o.items || []).map(i => {
+            const iName = resolveOrderItemNameInKitchen(i);
+            const iOpt = resolveOrderItemOptionInKitchen(i);
+            return `<div><div class="flex justify-between"><span>${iName} x${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>${iOpt ? `<div class="text-[11px] opacity-75">+ ${iOpt}</div>` : ''}</div>`;
+          }).join('')}
         </div>
         <div class="space-y-1">
           <div class="flex justify-between"><span>Subtotal</span><span>${Number(o.subtotal || 0).toFixed(2)}</span></div>
