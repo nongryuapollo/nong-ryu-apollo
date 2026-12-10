@@ -1384,37 +1384,189 @@
       return '#' + String(nextSeq).padStart(3, '0');
     }
 
-    window.submitCustomerOrder = async () => {
-      if (!cart.length) return;
-      const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
-      const addr = getSelectedAddress();
-      const totals = calcBreakdown(cart);
-      const kitchenNote = (document.getElementById('cart-kitchen-note').value || '').trim();
-      const todayStr = getTodayStr();
-      const orderNo = await allocateDailyOrderNumber(todayStr);
+ 
+//--------separater--------//
 
-      await addDoc(collection(db, 'orders'), {
-        order_no: orderNo,
-        order_date: todayStr,
-        created_at: Date.now(),
-        user_id: user.userId || (user.name + '_' + user.tel),
-        customer_name: user.name || '',
-        tel: user.tel || '',
-        mode: user.mode || selectedMode,
-        table_no: user.tableNo || '',
-        delivery_address: (user.mode || selectedMode) === 'delivery' ? ((addr && addr.address) || '') : '',
-        kitchen_note: kitchenNote,
-        items: cart.map(c => ({ ...c })),
-        ...totals,
-        status: 'pending'
+
+// ==================== CART PERSISTENCE (PER USER ON REFRESH / RE-LOGIN) ====================
+function getCartStorageKey() {
+  const u = (typeof currentUser !== 'undefined' && currentUser)
+    ? `${currentUser.name || ''}_${currentUser.tel || ''}`.trim()
+    : '';
+  return `nra_c_cart_${u || 'guest'}`;
+}
+
+
+//--------separater--------//
+
+
+function saveCartToStorage() {
+  try {
+    localStorage.setItem(getCartStorageKey(), JSON.stringify(cart || []));
+  } catch (e) {
+    console.warn('Cart save warning:', e);
+  }
+}
+
+
+//--------separater--------//
+
+
+function loadCartFromStorage() {
+  try {
+    const raw = localStorage.getItem(getCartStorageKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+
+
+//--------separater--------//
+
+
+
+// Call syncCartAfterAuth() right after sign-in / auto-login / language or UI refresh
+function syncCartAfterAuth() {
+  cart = loadCartFromStorage();
+  if (typeof renderCart === 'function') renderCart();
+  if (typeof updateCartBadge === 'function') updateCartBadge();
+}
+
+
+
+//--------separater--------//
+
+// Wrap cart mutations so every add / qty change / item removal persists automatically
+const _origRenderCart = typeof renderCart === 'function' ? renderCart : null;
+if (_origRenderCart) {
+  renderCart = function (...args) {
+    saveCartToStorage();
+    return _origRenderCart.apply(this, args);
+  };
+}
+
+
+
+//--------separater--------//
+
+// ==================== SAFE ORDER SUBMISSION HANDLER ====================
+window.submitCustomerOrder = async function () {
+  const btn = document.getElementById('btn-confirm-order') || document.activeElement;
+  if (!Array.isArray(cart) || cart.length === 0) {
+    alert('ตะกร้าว่างเปล่า กรุณาเลือกเมนูก่อนครับ');
+    return;
+  }
+
+  try {
+    if (btn && btn.tagName === 'BUTTON') {
+      btn.disabled = true;
+      btn.dataset.origText = btn.textContent;
+      btn.textContent = 'กำลังส่งออร์เดอร์...';
+    }
+
+    const dateStr = typeof getTodayStr === 'function'
+      ? getTodayStr()
+      : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+    // Allocate daily #001 order number with fallback if counter doc isn't permitted yet
+    let orderNo = '';
+    try {
+      const counterRef = doc(db, 'order_counters', dateStr);
+      const seq = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(counterRef);
+        const next = (snap.exists() ? Number(snap.data().seq || 0) : 0) + 1;
+        tx.set(counterRef, { date: dateStr, seq: next }, { merge: true });
+        return next;
       });
+      orderNo = `#${String(seq).padStart(3, '0')}`;
+    } catch (counterErr) {
+      console.warn('Counter fallback used:', counterErr);
+      orderNo = `#${String(Math.floor(Math.random() * 900) + 100)}`;
+    }
 
-      cart = [];
-      document.getElementById('cart-kitchen-note').value = '';
-      renderCart();
-      switchShopTab('orders');
-    };
+    const subtotal = cart.reduce((sum, it) => sum + (Number(it.price || 0) * Number(it.qty || 1)), 0);
+    const scRate = (typeof storeSettings !== 'undefined' && storeSettings.sc_enabled === 'yes') ? Number(storeSettings.sc_rate || 0) : 0;
+    const vatRate = (typeof storeSettings !== 'undefined' && storeSettings.vat_enabled === 'yes') ? Number(storeSettings.vat_rate || 0) : 0;
+    const sc_amount = subtotal * (scRate / 100);
+    const vat_amount = (subtotal + sc_amount) * (vatRate / 100);
+    const total = subtotal + sc_amount + vat_amount;
 
+    const modeVal = (typeof currentMode !== 'undefined' && currentMode)
+      ? currentMode
+      : (document.getElementById('order-mode')?.value || 'dine_in');
+    const tableVal = (typeof currentTable !== 'undefined' && currentTable)
+      ? currentTable
+      : (document.getElementById('table-no-input')?.value?.trim() || '');
+    const custName = currentUser?.name || document.getElementById('cust-name')?.value?.trim() || 'ลูกค้า';
+    const custTel = currentUser?.tel || document.getElementById('cust-tel')?.value?.trim() || '-';
+    const deliveryAddr = document.getElementById('delivery-address-input')?.value?.trim()
+      || currentUser?.address || '';
+    const kitchenNote = document.getElementById('kitchen-note-input')?.value?.trim() || '';
+    const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cash';
+    const prepSteps = Number((typeof storeSettings !== 'undefined' && storeSettings.prep_steps) || 3);
+
+    const normalizedItems = cart.map((it) => ({
+      ...it,
+      price: Number(it.price || 0),
+      qty: Number(it.qty || 1),
+      steps: Array.isArray(it.steps) && it.steps.length ? it.steps : Array(prepSteps).fill(false),
+      served: false
+    }));
+
+    await addDoc(collection(db, 'orders'), {
+      order_no: orderNo,
+      order_date: dateStr,
+      created_at: Date.now(),
+      user_id: `${custName}_${custTel}`,
+      customer_name: custName,
+      tel: custTel,
+      mode: modeVal,
+      table_no: modeVal === 'dine_in' ? tableVal : '',
+      delivery_address: modeVal === 'delivery' ? deliveryAddr : '',
+      kitchen_note: kitchenNote,
+      payment_method: paymentMethod,
+      items: normalizedItems,
+      subtotal,
+      sc_amount,
+      vat_amount,
+      total,
+      status: 'pending'
+    });
+
+    // Clear cart & persisted storage after successful order
+    cart = [];
+    saveCartToStorage();
+    if (typeof renderCart === 'function') renderCart();
+    if (typeof updateCartBadge === 'function') updateCartBadge();
+    if (document.getElementById('kitchen-note-input')) {
+      document.getElementById('kitchen-note-input').value = '';
+    }
+
+    alert(`ส่งออร์เดอร์เรียบร้อยแล้วครับ (${orderNo})`);
+  } catch (err) {
+    console.error('Submit order error:', err);
+    alert(`ส่งออร์เดอร์ไม่สำเร็จ: ${err.message || err}`);
+  } finally {
+    if (btn && btn.tagName === 'BUTTON') {
+      btn.disabled = false;
+      if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
+    }
+  }
+};
+
+// Restore cart on initial load
+syncCartAfterAuth();
+
+
+
+
+
+
+//--------separater--------//
+  
     window.processPayment = async (method) => {
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
       for (const o of activeOrders) {
