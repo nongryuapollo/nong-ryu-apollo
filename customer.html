@@ -272,10 +272,17 @@
   <!-- MODAL: ORDER RECEIPT -->
   <div id="c-receipt-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-yellow-200 space-y-3 max-h-[90vh] overflow-y-auto text-sm">
-      <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
-        <h3 id="c-rec-heading" class="font-bold text-lg" data-i18n="receipt_title">ใบเสร็จรับเงิน</h3>
-        <button type="button" onclick="closeCustomerReceiptModal()" class="text-amber-700 text-2xl">&times;</button>
+
+
+<div class="flex justify-between items-center gap-2 border-b border-yellow-100 pb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 id="c-rec-heading" class="font-bold text-lg shrink-0" data-i18n="receipt_title">ใบเสร็จรับเงิน</h3>
+          <span id="c-receipt-mode-detail" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 truncate"></span>
+        </div>
+        <button type="button" onclick="closeCustomerReceiptModal()" class="text-amber-700 text-2xl shrink-0">&times;</button>
       </div>
+
+
 
       <div id="c-receipt-body" class="border border-yellow-200 rounded-xl p-3.5 bg-yellow-50/50 font-mono text-xs space-y-1"></div>
 
@@ -1286,27 +1293,72 @@ function renderHistoryOrders() {
 //--------separater--------//
 
 
-   function openCustomerReceiptModal(orderId) {
-      const o = historyOrders.find(x => x.id === orderId);
+function formatOrderModeDetail(o, dict = {}) {
+      let savedUser = {};
+      try {
+        savedUser = JSON.parse(localStorage.getItem('nra_user') || '{}');
+      } catch (e) {}
+      const cust = typeof getActiveCustomer === 'function' ? getActiveCustomer() : {};
+
+      const rawMode = String(o.mode || o.order_mode || '').toLowerCase().trim();
+      const addr = String(
+        o.delivery_address
+        || o.address
+        || o.deliveryAddress
+        || savedUser.address
+        || savedUser.delivery_address
+        || cust.address
+        || cust.delivery_address
+        || ''
+      ).trim();
+
+      if (rawMode === 'delivery' || (!rawMode && addr && !o.table_no)) {
+        const deliveryLabel = dict.delivery || 'Delivery';
+        return addr ? `${deliveryLabel} • ${addr}` : deliveryLabel;
+      }
+
+      if (rawMode === 'pickup' || rawMode === 'pick_up' || rawMode === 'pick-up') {
+        const pickupLabel = dict.pickup || 'Pick-up';
+        return o.customer_name ? `${pickupLabel} • ${o.customer_name}` : pickupLabel;
+      }
+
+      if (rawMode === 'dine_in' || rawMode === 'dine-in' || o.table_no) {
+        const tableLabel = o.table_no ? `Table ${o.table_no}` : (dict.dine_in || 'Dine-in');
+        return o.customer_name ? `${tableLabel} • ${o.customer_name}` : tableLabel;
+      }
+
+      return o.customer_name || '';
+    }
+
+    function openCustomerReceiptModal(orderId) {
+      const o = historyOrders.find(x => String(x.id) === String(orderId));
       if (!o) return;
       selectedReceiptOrder = o;
 
       const isBilling = o.status === 'billing';
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
-      const modalTitleEl = document.querySelector('#c-receipt-modal h2, #c-receipt-modal h3');
+
+      const modalTitleEl = document.getElementById('c-rec-heading')
+        || document.querySelector('#c-receipt-modal h2, #c-receipt-modal h3');
       if (modalTitleEl) {
         modalTitleEl.textContent = isBilling
           ? (dict.bill_title || 'Bill')
           : (dict.receipt_title || 'Receipt');
       }
 
+      const modeDetailEl = document.getElementById('c-receipt-mode-detail');
+      if (modeDetailEl) {
+        const detailText = formatOrderModeDetail(o, dict);
+        modeDetailEl.textContent = detailText;
+        modeDetailEl.classList.toggle('hidden', !detailText);
+      }
+
       document.getElementById('c-receipt-body').innerHTML = buildReceiptHTML(o, false);
       document.getElementById('c-full-receipt-box').classList.add('hidden');
-      const canGetFull = appSettings.vat_enabled === 'yes' && isWithin7DaysOfOrder(o);
+      const canGetFull = !isBilling && appSettings.vat_enabled === 'yes' && isWithin7DaysOfOrder(o);
       document.getElementById('btn-get-full-receipt').classList.toggle('hidden', !canGetFull);
       document.getElementById('c-receipt-modal').classList.remove('hidden');
     }
-
 
 
 //--------separater--------//
@@ -1511,6 +1563,7 @@ function renderHistoryOrders() {
     }
 
     // ==================== REUSE ORDER NUMBER WHILE ORDER IS STILL PENDING ====================
+
     window.submitCustomerOrder = async function () {
       const btn = document.getElementById('btn-confirm-order') || document.activeElement;
       if (!Array.isArray(cart) || cart.length === 0) {
@@ -1540,11 +1593,27 @@ function renderHistoryOrders() {
             : (document.getElementById('table-no-input')?.value?.trim() || cust.tableNo || '')
         ).trim();
 
-        const custName = (document.getElementById('cust-name')?.value?.trim() || cust.name || 'ลูกค้า');
-        const custTel = (document.getElementById('cust-tel')?.value?.trim() || cust.tel || '-');
-        const userId = cust.userId || `${custName}_${custTel}`;
-        const deliveryAddr = document.getElementById('delivery-address-input')?.value?.trim()
-          || cust.address || '';
+
+
+let savedUser = {};
+        try {
+          savedUser = JSON.parse(localStorage.getItem('nra_user') || '{}');
+        } catch (e) {}
+
+        const custName = (document.getElementById('cust-name')?.value?.trim() || cust.name || savedUser.name || 'ลูกค้า');
+        const custTel = (document.getElementById('cust-tel')?.value?.trim() || cust.tel || savedUser.tel || '-');
+        const userId = cust.userId || savedUser.userId || `${custName}_${custTel}`;
+        const deliveryAddr = (
+          document.getElementById('delivery-address-input')?.value?.trim()
+          || savedUser.address
+          || savedUser.delivery_address
+          || cust.address
+          || cust.delivery_address
+          || ''
+        ).trim();
+
+
+
         const kitchenNote = document.getElementById('kitchen-note-input')?.value?.trim() || '';
         const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cash';
         const prepSteps = Number((typeof appSettings !== 'undefined' && appSettings.prep_steps) || 3);
