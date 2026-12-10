@@ -545,6 +545,33 @@
 //--------separater--------//
 
 
+function getSelectedDeliveryAddress() {
+      let list = [];
+      let idx = 0;
+      try {
+        list = JSON.parse(localStorage.getItem('nra_addresses') || '[]');
+      } catch (e) {}
+      try {
+        const rawIdx = localStorage.getItem('nra_selected_addr_idx');
+        if (rawIdx !== null && rawIdx !== '') {
+          idx = Number(rawIdx);
+        }
+      } catch (e) {}
+
+      if (Array.isArray(list) && list.length > 0) {
+        const chosen = list[idx] || list[0];
+        if (chosen) {
+          const addrText = String(chosen.address || '').trim();
+          const nickText = String(chosen.nickname || '').trim();
+          return addrText || nickText || '';
+        }
+      }
+      return '';
+    }
+
+
+//--------separater--------//
+
     function refreshSelectedAddressBox() {
       const disp = document.getElementById('selected-address-display');
       const inlineList = document.getElementById('inline-multi-address-list');
@@ -1293,26 +1320,24 @@ function renderHistoryOrders() {
 //--------separater--------//
 
 
-function formatOrderModeDetail(o, dict = {}) {
+function formatOrderModeDetail(o = {}, dict = {}) {
       let savedUser = {};
       try {
         savedUser = JSON.parse(localStorage.getItem('nra_user') || '{}');
       } catch (e) {}
-      const cust = typeof getActiveCustomer === 'function' ? getActiveCustomer() : {};
 
-      const rawMode = String(o.mode || o.order_mode || '').toLowerCase().trim();
+      const rawMode = String(o.mode || o.order_mode || savedUser.mode || '').toLowerCase().trim();
       const addr = String(
         o.delivery_address
         || o.address
         || o.deliveryAddress
+        || getSelectedDeliveryAddress()
         || savedUser.address
         || savedUser.delivery_address
-        || cust.address
-        || cust.delivery_address
         || ''
       ).trim();
 
-      if (rawMode === 'delivery' || (!rawMode && addr && !o.table_no)) {
+      if (rawMode === 'delivery') {
         const deliveryLabel = dict.delivery || 'Delivery';
         return addr ? `${deliveryLabel} • ${addr}` : deliveryLabel;
       }
@@ -1329,6 +1354,11 @@ function formatOrderModeDetail(o, dict = {}) {
 
       return o.customer_name || '';
     }
+
+
+
+//--------separater--------//
+
 
     function openCustomerReceiptModal(orderId) {
       const o = historyOrders.find(x => String(x.id) === String(orderId));
@@ -1603,8 +1633,10 @@ let savedUser = {};
         const custName = (document.getElementById('cust-name')?.value?.trim() || cust.name || savedUser.name || 'ลูกค้า');
         const custTel = (document.getElementById('cust-tel')?.value?.trim() || cust.tel || savedUser.tel || '-');
         const userId = cust.userId || savedUser.userId || `${custName}_${custTel}`;
+
         const deliveryAddr = (
           document.getElementById('delivery-address-input')?.value?.trim()
+          || getSelectedDeliveryAddress()
           || savedUser.address
           || savedUser.delivery_address
           || cust.address
