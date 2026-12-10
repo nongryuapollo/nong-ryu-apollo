@@ -194,30 +194,49 @@
         <div id="menu-content" class="space-y-6"></div>
       </div>
 
+
+
       <!-- 2B. CART VIEW -->
-      <div id="view-cart" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4">
-        <h3 class="font-bold text-lg border-b border-yellow-100 pb-2 text-amber-950" data-i18n="cart_title">ตะกร้าสินค้า</h3>
-        <div id="cart-items-list" class="divide-y divide-yellow-100 text-sm"></div>
+
+      <div id="view-cart" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 px-4 space-y-1">
+
+
+        <h3 class="font-normal text-[10px] border-b border-yellow-100 pb-1 pt-1 text-amber-950" data-i18n="cart_title">ตะกร้าสินค้า</h3>
+
+        <div id="cart-items-list" class="divide-y divide-yellow-100 text-[11px]"></div>
+
+
         <div>
-          <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="kitchen_note_lbl">หมายเหตุถึงครัว (Note to Kitchen)</label>
-          <input id="cart-kitchen-note" placeholder="..." class="border border-yellow-300 rounded-xl p-2.5 w-full text-sm bg-yellow-50/30">
+          <label class="block text-xs font-normal text-amber-900 mb-1" data-i18n="kitchen_note_lbl">หมายเหตุถึงครัว</label>
+          <input id="cart-kitchen-note" placeholder="..." class="border border-yellow-300 rounded-lg p-2.5 w-full text-sm bg-yellow-50/30">
         </div>
-        <div id="cart-summary" class="border-t border-yellow-200 pt-3 space-y-1 text-sm"></div>
-        <button type="button" onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold py-3 rounded-xl shadow-sm disabled:opacity-40" data-i18n="submit_order">
+
+
+        <div id="cart-summary" class="border-t border-yellow-200 pt-3 space-y-1 text-[11px]"></div>
+
+        <button type="button" onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold text-[12px] py-1 rounded-xl shadow-sm disabled:opacity-40" data-i18n="submit_order">
           ยืนยันส่งออร์เดอร์
         </button>
       </div>
 
+
       <!-- 2C. ACTIVE ORDER LIST VIEW -->
-      <div id="view-orders" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4">
-        <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
-          <h3 class="font-bold text-lg text-amber-950" data-i18n="active_orders_title">รายการออร์เดอร์ที่กำลังดำเนินการ</h3>
-          <button type="button" onclick="openPaymentModal()" id="pay-btn" class="hidden bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-4 py-2 rounded-xl text-sm shadow-sm" data-i18n="pay_now">
+
+      <div id="view-orders" class="hidden bg-white rounded-2xl shadow-sm border border-yellow-200 px-4 py-1 space-y-1">
+
+        <div class="flex justify-between items-center border-b border-yellow-100 pb-1 bt-1">
+
+          <h3 class="font-normal text-[10px] text-amber-950" data-i18n="active_orders_title">รายการที่สั่ง</h3>
+
+          <button type="button" onclick="openPaymentModal()" id="pay-btn" class="hidden bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-bold px-2 py-1 rounded-xl text-[11px] shadow-sm" data-i18n="pay_now">
             ชำระเงิน
           </button>
         </div>
-        <div id="active-orders-list" class="space-y-3 text-sm"></div>
-        <div id="active-orders-grand-total" class="border-t border-yellow-200 pt-3 font-bold text-base flex justify-between text-amber-950"></div>
+
+
+        <div id="active-orders-list" class="space-y-3 text-[11px]"></div>
+
+        <div id="active-orders-grand-total" class="border-t border-yellow-200 pt-3 font-bold text-[11px] flex justify-between text-amber-950"></div>
       </div>
 
       <!-- 2D. ORDER HISTORY VIEW -->
@@ -237,7 +256,9 @@
 
   <div class="fixed bottom-5 right-5 flex flex-col gap-3 z-40">
  
-   <button type="button" id="bell-fab" onclick="ringTableBell()" class="hidden bg-blue-600 hover:bg-yellow-500 text-amber-950 border border-blue-100/40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">🔔</button>
+   <button type="button" id="bell-fab" onclick="ringTableBell()" class="hidden bg-blue-600 hover:bg-yellow-500 text-amber-950 border border-blue-100/40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">🔔
+
+</button>
 
     <button type="button" id="chat-fab" onclick="openCustomerChat()" class="hidden relative bg-green-400 hover:bg-amber-400 text-amber-950 border border-green-200/40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl">
       💬
@@ -407,7 +428,7 @@
         start_ordering: 'เริ่มดูเมนูและสั่งอาหาร →', tab_menu: 'เมนูอาหาร', tab_cart: 'ตะกร้า',
         tab_orders: 'รายการที่สั่ง', tab_history: 'ประวัติการสั่ง', view_style: 'รูปแบบการแสดงผล:',
         full_page_menu: '⊞', thumb_list: '☰', cart_title: 'ตะกร้าสินค้า',
-        kitchen_note_lbl: 'หมายเหตุถึงครัว (Note to Kitchen)', submit_order: 'ยืนยันส่งออร์เดอร์',
+        kitchen_note_lbl: 'ข้อความถึงครัว (Note to Kitchen)', submit_order: 'ยืนยันส่งออร์เดอร์',
         active_orders_title: 'รายการออร์เดอร์ที่กำลังดำเนินการ', pay_now: 'ชำระเงิน',
         history_title: 'ประวัติการสั่งซื้อ', quantity: 'จำนวน', add_to_cart: 'เพิ่มลงตะกร้า',
         addr_list_title: 'รายการที่อยู่จัดส่ง', add_new_addr: '+ เพิ่มที่อยู่ใหม่',
@@ -1834,7 +1855,9 @@ let savedUser = {};
       } catch (e) {}
     }
 
-    window.ringTableBell = async () => {
+ //--------separater--------//  
+
+ window.ringTableBell = async () => {
       const user = JSON.parse(localStorage.getItem('nra_user') || '{}');
       if (!user.tableNo) return;
       await addDoc(collection(db, 'messages_bells'), {
@@ -1844,12 +1867,25 @@ let savedUser = {};
       alert('🔔 Table ' + user.tableNo);
     };
 
-    window.openCustomerChat = async () => {
+   
+//--------separater--------//
+
+ window.openCustomerChat = async () => {
       document.getElementById('c-chat-modal').classList.remove('hidden');
       const snap = await getDocs(query(collection(db, 'messages_bells'), where('type', '==', 'chat'), where('sender', '==', 'K')));
       snap.forEach(d => updateDoc(doc(db, 'messages_bells', d.id), { c_read: true }));
     };
+
+
+//--------separater--------//
+
+
+
     window.closeCustomerChat = () => document.getElementById('c-chat-modal').classList.add('hidden');
+
+
+//--------separater--------//
+
 
     window.sendCustomerChatText = async () => {
       const input = document.getElementById('c-chat-input');
@@ -1863,6 +1899,10 @@ let savedUser = {};
       });
       input.value = '';
     };
+
+
+//--------separater--------//
+
 
     window.sendCustomerChatImage = async (el) => {
       if (!el.files || !el.files[0]) return;
@@ -1879,6 +1919,12 @@ let savedUser = {};
     };
 
     let cRecorder, cChunks = [];
+
+
+//--------separater--------//
+
+
+
     window.startCustomerVoice = async () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       cRecorder = new MediaRecorder(stream);
@@ -1899,7 +1945,16 @@ let savedUser = {};
       };
       cRecorder.start();
     };
+
+
+//--------separater--------//
+
+
     window.stopCustomerVoice = () => { if (cRecorder && cRecorder.state !== 'inactive') cRecorder.stop(); };
+
+
+
+//--------separater--------//
 
 
 renderActiveOrdersFn = () => {
@@ -1925,7 +1980,7 @@ renderActiveOrdersFn = () => {
           const vatLabel = vatRateNum > 0 ? `VAT (${vatRateNum}%)` : 'VAT';
 
           return '<div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/40">' +
-            '<div class="flex justify-between text-xs text-amber-800 mb-1">' +
+            '<div class="flex justify-between text-[11px] text-amber-800 mb-1">' +
             '<span>' + (o.order_no ? '<strong class="text-amber-950 mr-1">' + o.order_no + '</strong>' : '') + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
             '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
             (o.items || []).map(it => {
@@ -1934,7 +1989,7 @@ renderActiveOrdersFn = () => {
               return '<div class="flex justify-between py-0.5"><span>' + itName + ' x' + it.qty + (itOpt ? ' (' + itOpt + ')' : '') + '</span><span>฿' + (Number(it.price || 0) * Number(it.qty || 1)).toFixed(2) + '</span></div>';
             }).join('') +
             (o.kitchen_note ? '<div class="text-xs text-amber-900 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
-            '<div class="border-t border-yellow-200 mt-1.5 pt-1.5 space-y-0.5 text-sm">' +
+            '<div class="border-t border-yellow-200 mt-1.5 pt-1.5 space-y-0.5 text-[11px]">' +
             (hasCharges
               ? '<div class="flex justify-between text-amber-900/80"><span>Subtotal</span><span>฿' + subtotal.toFixed(2) + '</span></div>' +
                 (scAmount > 0
