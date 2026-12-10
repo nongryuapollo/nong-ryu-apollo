@@ -145,21 +145,21 @@
 
     <section id="sec-shop" class="hidden space-y-1">
 
-      <div class="flex gap-1 overflow-x-auto pb-1 text-[11px]">
+      <div class="flex gap-0.5 overflow-x-auto pb-1 pt-1 text-[10px] bg-gray-100">
 
-        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-4 py-1 rounded-lg font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
+        <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-1 py-1 rounded-lg font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
           เมนูอาหาร
         </button>
 
-        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
+        <button type="button" onclick="switchShopTab('cart')" id="stab-cart" class="stab px-1 py-1 rounded-lg font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_cart">ตะกร้า</span> (<span id="cart-count">0</span>)
         </button>
 
-        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
+        <button type="button" onclick="switchShopTab('orders')" id="stab-orders" class="stab px-1 py-1 rounded-lg font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap">
           <span data-i18n="tab_orders">รายการที่สั่ง</span> (<span id="active-order-count">0</span>)
         </button>
 
-        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-4 py-1 rounded-xl font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap" data-i18n="tab_history">
+        <button type="button" onclick="switchShopTab('history')" id="stab-history" class="stab px-1 py-1 rounded-lg font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap" data-i18n="tab_history">
           ประวัติการสั่ง
         </button>
       </div>
@@ -1300,10 +1300,11 @@ function renderHistoryOrders() {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('stab-' + t);
         btn.className = t === tab
-          ? 'stab px-4 py-2 rounded-xl font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap'
-          : 'stab px-4 py-2 rounded-xl font-semibold bg-white border border-yellow-200 text-amber-950 whitespace-nowrap';
+          ? 'stab px-1 py-1 rounded-lg font-semibold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap'
+          : 'stab px-1 py-1 rounded-lg font-normal bg-white border border-yellow-200 text-amber-950 whitespace-nowrap';
       });
     }
+
 
 
 
