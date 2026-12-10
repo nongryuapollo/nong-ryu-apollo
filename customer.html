@@ -356,6 +356,8 @@
 
     const SUPPORTED_LANGS = ['th', 'en', 'ja', 'zh', 'ko'];
     const UI_TEXT = {
+
+
       th: {
         change_mode: 'โหมด/บัญชี', signin_title: 'เข้าสู่ระบบ & เลือกรูปแบบการสั่ง',
         name_label: 'ชื่อ (Name)*', tel_label: 'เบอร์โทรศัพท์ (Tel)*', order_mode_label: 'เลือกรูปแบบการสั่ง',
@@ -376,8 +378,11 @@
         only_remain: (n) => 'เหลือเพียง ' + n + ' ที่',
         receipt_title: 'ใบเสร็จรับเงิน', simple_receipt: 'ใบเสร็จอย่างย่อ', full_receipt: 'ใบเสร็จเต็มรูปแบบ',
         get_full_receipt: 'Get Full Receipt', full_receipt_form_title: 'กรอกข้อมูลเพื่อออกใบเสร็จเต็มรูปแบบ',
+	tap_for_bill: 'แตะเพื่อดูบิล', bill_title: 'บิล',
         show_full_receipt: 'แสดงใบเสร็จเต็มรูปแบบ', tap_for_receipt: 'แตะเพื่อดูใบเสร็จ'
       },
+
+
       en: {
         change_mode: 'Mode/Account', signin_title: 'Sign In & Select Order Mode',
         name_label: 'Name*', tel_label: 'Telephone*', order_mode_label: 'Select Order Mode',
@@ -398,8 +403,12 @@
         only_remain: (n) => 'Only ' + n + ' remain',
         receipt_title: 'Receipt', simple_receipt: 'Simple Receipt', full_receipt: 'Full Receipt',
         get_full_receipt: 'Get Full Receipt', full_receipt_form_title: 'Customer Details for Full Receipt',
+	tap_for_bill: 'tap to view bill',bill_title: 'Bill',
         show_full_receipt: 'Show Full Receipt', tap_for_receipt: 'Tap to view receipt'
       },
+
+
+
       ja: {
         change_mode: 'モード/アカウント', signin_title: 'ログインと注文方法の選択',
         name_label: 'お名前*', tel_label: '電話番号*', order_mode_label: '注文方法を選択',
@@ -420,8 +429,12 @@
         only_remain: (n) => '残りあと ' + n + ' 点',
         receipt_title: '領収書', simple_receipt: '簡易領収書', full_receipt: '正式領収書',
         get_full_receipt: 'Get Full Receipt', full_receipt_form_title: '正式領収書のお客様情報',
+	tap_for_bill: 'タップして請求書を表示', bill_title: '請求書',
         show_full_receipt: '正式領収書を表示', tap_for_receipt: 'タップして領収書を表示'
       },
+
+
+
       zh: {
         change_mode: '模式/账号', signin_title: '登录并选择点餐方式',
         name_label: '姓名*', tel_label: '电话*', order_mode_label: '选择点餐方式',
@@ -442,8 +455,12 @@
         only_remain: (n) => '仅剩 ' + n + ' 份',
         receipt_title: '收据', simple_receipt: '简版收据', full_receipt: '完整收据',
         get_full_receipt: 'Get Full Receipt', full_receipt_form_title: '完整收据客户信息',
+	tap_for_bill: '点击查看账单',bill_title: '账单',
+
         show_full_receipt: '显示完整收据', tap_for_receipt: '点击查看收据'
       },
+
+
       ko: {
         change_mode: '모드/계정', signin_title: '로그인 및 주문 방식 선택',
         name_label: '이름*', tel_label: '전화번호*', order_mode_label: '주문 방식 선택',
@@ -464,9 +481,13 @@
         only_remain: (n) => n + '개 남음',
         receipt_title: '영수증', simple_receipt: '간이 영수증', full_receipt: '정식 영수증',
         get_full_receipt: 'Get Full Receipt', full_receipt_form_title: '정식 영수증 고객 정보',
+	tap_for_bill: '빌 보기 탭하기', bill_title: '빌',
+
         show_full_receipt: '정식 영수증 보기', tap_for_receipt: '영수증 보려면 탭하세요'
       }
     };
+
+
 
     const deviceLangRaw = (navigator.language || 'th').slice(0, 2).toLowerCase();
     let currentLang = SUPPORTED_LANGS.includes(deviceLangRaw) ? deviceLangRaw : 'th';
@@ -759,18 +780,23 @@
 
 
 
-    function renderHistoryOrders() {
+function renderHistoryOrders() {
       const box = document.getElementById('history-list');
       if (!box) return;
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
       box.innerHTML = historyOrders.length
-        ? historyOrders.map(o =>
-          '<div onclick="openCustomerReceiptModal(\'' + o.id + '\')" class="py-3 px-2 rounded-xl hover:bg-yellow-50 cursor-pointer flex justify-between items-center"><div>' +
-          '<div class="font-semibold">' + (o.order_no ? '<span class="text-amber-800 font-bold mr-1.5">' + o.order_no + '</span>' : '') + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
-          '<div class="text-xs text-amber-800/80">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-amber-900 font-semibold">' + dict.tap_for_receipt + '</span></div></div><div>' +
-          (o.status === 'billing' ? '<span class="text-red-600 font-bold text-sm">Billing</span>' : '<span class="text-emerald-700 font-semibold text-xs">Paid</span>') +
-          '</div></div>'
-        ).join('')
+        ? historyOrders.map(o => {
+          const isBilling = o.status === 'billing';
+          const hintLabel = isBilling
+            ? (dict.tap_for_bill || 'tap to view bill')
+            : dict.tap_for_receipt;
+
+          return '<div onclick="openCustomerReceiptModal(\'' + o.id + '\')" class="py-3 px-2 rounded-xl hover:bg-yellow-50 cursor-pointer flex justify-between items-center"><div>' +
+            '<div class="font-semibold">' + (o.order_no ? '<span class="text-amber-800 font-bold mr-1.5">' + o.order_no + '</span>' : '') + new Date(o.created_at || Date.now()).toLocaleString() + '</div>' +
+            '<div class="text-xs text-amber-800/80">฿' + Number(o.total || 0).toFixed(2) + ' • <span class="underline text-amber-900 font-semibold">' + hintLabel + '</span></div></div><div>' +
+            (isBilling ? '<span class="text-red-600 font-bold text-sm">Billing</span>' : '<span class="text-emerald-700 font-semibold text-xs">Paid</span>') +
+            '</div></div>';
+        }).join('')
         : '<div class="text-center text-amber-700/60 py-6">No history yet</div>';
     }
 
@@ -1226,17 +1252,22 @@
 //--------separater--------//
 
 
-    function buildReceiptHTML(o, isFull, custInfo = {}) {
+  function buildReceiptHTML(o, isFull, custInfo = {}) {
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+      const isBilling = o.status === 'billing';
       const showStoreTaxId = appSettings.vat_enabled === 'yes' && appSettings.tax_id;
+      const docLabel = isBilling
+        ? (dict.bill_title || 'Bill')
+        : (isFull ? dict.full_receipt : dict.simple_receipt);
+
       return '<div class="text-center border-b pb-2 mb-2">' +
         (appSettings.logo_url ? '<img src="' + appSettings.logo_url + '" class="h-10 mx-auto mb-1 object-contain">' : '') +
         '<div class="font-bold text-sm">' + (appSettings.rest_name || 'น้องริวอพอลโล่') + '</div>' +
         '<div>' + (appSettings.address || '') + '</div><div>' + (appSettings.tel || '-') + '</div>' +
         (showStoreTaxId ? '<div class="font-bold">TAX ID: ' + appSettings.tax_id + '</div>' : '') +
         (o.order_no ? '<div class="font-bold">Order: ' + o.order_no + '</div>' : '') +
-        '<div class="mt-1 font-bold">' + (isFull ? dict.full_receipt : dict.simple_receipt) + '</div></div>' +
-        (isFull ? '<div class="border-b pb-2 mb-2 space-y-0.5"><div>Name: ' + (custInfo.name || o.customer_name || '-') + '</div><div>TAX ID: ' + (custInfo.taxId || '-') + '</div><div>Address: ' + (custInfo.address || o.delivery_address || '-') + '</div></div>' : '') +
+        '<div class="mt-1 font-bold">' + docLabel + '</div></div>' +
+        (!isBilling && isFull ? '<div class="border-b pb-2 mb-2 space-y-0.5"><div>Name: ' + (custInfo.name || o.customer_name || '-') + '</div><div>TAX ID: ' + (custInfo.taxId || '-') + '</div><div>Address: ' + (custInfo.address || o.delivery_address || '-') + '</div></div>' : '') +
         '<div class="mb-2">' + new Date(o.paid_at || o.created_at || Date.now()).toLocaleString() + '</div>' +
         '<div class="border-b pb-2 mb-2 space-y-1">' +
         (o.items || []).map(i => {
@@ -1252,14 +1283,23 @@
     }
 
 
-
 //--------separater--------//
 
 
-    function openCustomerReceiptModal(orderId) {
+   function openCustomerReceiptModal(orderId) {
       const o = historyOrders.find(x => x.id === orderId);
       if (!o) return;
       selectedReceiptOrder = o;
+
+      const isBilling = o.status === 'billing';
+      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+      const modalTitleEl = document.querySelector('#c-receipt-modal h2, #c-receipt-modal h3');
+      if (modalTitleEl) {
+        modalTitleEl.textContent = isBilling
+          ? (dict.bill_title || 'Bill')
+          : (dict.receipt_title || 'Receipt');
+      }
+
       document.getElementById('c-receipt-body').innerHTML = buildReceiptHTML(o, false);
       document.getElementById('c-full-receipt-box').classList.add('hidden');
       const canGetFull = appSettings.vat_enabled === 'yes' && isWithin7DaysOfOrder(o);
@@ -1372,193 +1412,248 @@
 //--------separater--------//
 
 
+// ==================== SAFE CUSTOMER & CART HELPERS ====================
+    function getActiveCustomer() {
+      if (typeof customerUser !== 'undefined' && customerUser && (customerUser.name || customerUser.tel)) {
+        return customerUser;
+      }
+      for (const key of ['nra_user', 'nra_c_user', 'customer_user', 'nra_customer']) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.name || parsed.tel)) return parsed;
+          }
+        } catch (e) {}
+      }
+      return { name: 'ลูกค้า', tel: '-', address: '' };
+    }
+
+    function getCartStorageKey() {
+      const cust = getActiveCustomer();
+      const userKey = `${cust.name || ''}_${cust.tel || ''}`.trim();
+      return `nra_c_cart_${userKey || 'guest'}`;
+    }
+
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem(getCartStorageKey(), JSON.stringify(Array.isArray(cart) ? cart : []));
+      } catch (e) {
+        console.warn('Cart save warning:', e);
+      }
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const raw = localStorage.getItem(getCartStorageKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function syncCartAfterAuth() {
+      if (typeof cart === 'undefined') return;
+      cart = loadCartFromStorage();
+      if (typeof renderCart === 'function') renderCart();
+      if (typeof updateCartBadge === 'function') updateCartBadge();
+    }
+
+    const _origRenderCart = typeof renderCart === 'function' ? renderCart : null;
+    if (_origRenderCart) {
+      renderCart = function (...args) {
+        const res = _origRenderCart.apply(this, args);
+        saveCartToStorage();
+        return res;
+      };
+    }
+
+    // ==================== ORDER & ITEM NUMBER ALLOCATORS ====================
     async function allocateDailyOrderNumber(dateStr) {
-      const counterRef = doc(db, 'order_counters', dateStr);
-      const nextSeq = await runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const current = snap.exists() ? Number(snap.data().seq || 0) : 0;
-        const updated = current + 1;
-        tx.set(counterRef, { date: dateStr, seq: updated }, { merge: true });
-        return updated;
-      });
-      return '#' + String(nextSeq).padStart(3, '0');
+      try {
+        const counterRef = doc(db, 'order_counters', dateStr);
+        const nextSeq = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(counterRef);
+          const current = snap.exists() ? Number(snap.data().seq || 0) : 0;
+          const updated = current + 1;
+          tx.set(counterRef, { date: dateStr, seq: updated }, { merge: true });
+          return updated;
+        });
+        return '#' + String(nextSeq).padStart(3, '0');
+      } catch (err) {
+        console.warn('Order counter fallback used:', err);
+        return '#' + String(Math.floor(Math.random() * 900) + 100);
+      }
     }
 
- 
-//--------separater--------//
+    async function allocateItemNumbers(dateStr, count) {
+      const safeCount = Math.max(1, Number(count || 1));
+      try {
+        const counterRef = doc(db, 'item_counters', dateStr);
+        return await runTransaction(db, async (tx) => {
+          const snap = await tx.get(counterRef);
+          const startSeq = snap.exists() ? Number(snap.data().seq || 0) : 0;
+          const endSeq = startSeq + safeCount;
+          tx.set(counterRef, { date: dateStr, seq: endSeq }, { merge: true });
 
-
-// ==================== CART PERSISTENCE (PER USER ON REFRESH / RE-LOGIN) ====================
-function getCartStorageKey() {
-  const u = (typeof currentUser !== 'undefined' && currentUser)
-    ? `${currentUser.name || ''}_${currentUser.tel || ''}`.trim()
-    : '';
-  return `nra_c_cart_${u || 'guest'}`;
-}
-
-
-//--------separater--------//
-
-
-function saveCartToStorage() {
-  try {
-    localStorage.setItem(getCartStorageKey(), JSON.stringify(cart || []));
-  } catch (e) {
-    console.warn('Cart save warning:', e);
-  }
-}
-
-
-//--------separater--------//
-
-
-function loadCartFromStorage() {
-  try {
-    const raw = localStorage.getItem(getCartStorageKey());
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-
-
-//--------separater--------//
-
-
-
-// Call syncCartAfterAuth() right after sign-in / auto-login / language or UI refresh
-function syncCartAfterAuth() {
-  cart = loadCartFromStorage();
-  if (typeof renderCart === 'function') renderCart();
-  if (typeof updateCartBadge === 'function') updateCartBadge();
-}
-
-
-
-//--------separater--------//
-
-// Wrap cart mutations so every add / qty change / item removal persists automatically
-const _origRenderCart = typeof renderCart === 'function' ? renderCart : null;
-if (_origRenderCart) {
-  renderCart = function (...args) {
-    saveCartToStorage();
-    return _origRenderCart.apply(this, args);
-  };
-}
-
-
-
-//--------separater--------//
-
-// ==================== SAFE ORDER SUBMISSION HANDLER ====================
-window.submitCustomerOrder = async function () {
-  const btn = document.getElementById('btn-confirm-order') || document.activeElement;
-  if (!Array.isArray(cart) || cart.length === 0) {
-    alert('ตะกร้าว่างเปล่า กรุณาเลือกเมนูก่อนครับ');
-    return;
-  }
-
-  try {
-    if (btn && btn.tagName === 'BUTTON') {
-      btn.disabled = true;
-      btn.dataset.origText = btn.textContent;
-      btn.textContent = 'กำลังส่งออร์เดอร์...';
+          const numbers = [];
+          for (let n = startSeq + 1; n <= endSeq; n++) {
+            numbers.push(n);
+          }
+          return numbers;
+        });
+      } catch (err) {
+        console.warn('Item counter fallback used:', err);
+        const base = Number(String(Date.now()).slice(-4));
+        return Array.from({ length: safeCount }, (_, i) => base + i);
+      }
     }
 
-    const dateStr = typeof getTodayStr === 'function'
-      ? getTodayStr()
-      : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+    // ==================== REUSE ORDER NUMBER WHILE ORDER IS STILL PENDING ====================
+    window.submitCustomerOrder = async function () {
+      const btn = document.getElementById('btn-confirm-order') || document.activeElement;
+      if (!Array.isArray(cart) || cart.length === 0) {
+        alert('ตะกร้าว่างเปล่า กรุณาเลือกเมนูก่อนครับ');
+        return;
+      }
 
-    // Allocate daily #001 order number with fallback if counter doc isn't permitted yet
-    let orderNo = '';
-    try {
-      const counterRef = doc(db, 'order_counters', dateStr);
-      const seq = await runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const next = (snap.exists() ? Number(snap.data().seq || 0) : 0) + 1;
-        tx.set(counterRef, { date: dateStr, seq: next }, { merge: true });
-        return next;
-      });
-      orderNo = `#${String(seq).padStart(3, '0')}`;
-    } catch (counterErr) {
-      console.warn('Counter fallback used:', counterErr);
-      orderNo = `#${String(Math.floor(Math.random() * 900) + 100)}`;
-    }
+      try {
+        if (btn && btn.tagName === 'BUTTON') {
+          btn.disabled = true;
+          btn.dataset.origText = btn.textContent;
+          btn.textContent = 'กำลังส่งออร์เดอร์...';
+        }
 
-    const subtotal = cart.reduce((sum, it) => sum + (Number(it.price || 0) * Number(it.qty || 1)), 0);
-    const scRate = (typeof storeSettings !== 'undefined' && storeSettings.sc_enabled === 'yes') ? Number(storeSettings.sc_rate || 0) : 0;
-    const vatRate = (typeof storeSettings !== 'undefined' && storeSettings.vat_enabled === 'yes') ? Number(storeSettings.vat_rate || 0) : 0;
-    const sc_amount = subtotal * (scRate / 100);
-    const vat_amount = (subtotal + sc_amount) * (vatRate / 100);
-    const total = subtotal + sc_amount + vat_amount;
+        const cust = getActiveCustomer();
+        const dateStr = getTodayStr();
 
-    const modeVal = (typeof currentMode !== 'undefined' && currentMode)
-      ? currentMode
-      : (document.getElementById('order-mode')?.value || 'dine_in');
-    const tableVal = (typeof currentTable !== 'undefined' && currentTable)
-      ? currentTable
-      : (document.getElementById('table-no-input')?.value?.trim() || '');
-    const custName = currentUser?.name || document.getElementById('cust-name')?.value?.trim() || 'ลูกค้า';
-    const custTel = currentUser?.tel || document.getElementById('cust-tel')?.value?.trim() || '-';
-    const deliveryAddr = document.getElementById('delivery-address-input')?.value?.trim()
-      || currentUser?.address || '';
-    const kitchenNote = document.getElementById('kitchen-note-input')?.value?.trim() || '';
-    const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cash';
-    const prepSteps = Number((typeof storeSettings !== 'undefined' && storeSettings.prep_steps) || 3);
+        const modeVal = (typeof selectedMode !== 'undefined' && selectedMode)
+          ? selectedMode
+          : ((typeof currentMode !== 'undefined' && currentMode)
+            ? currentMode
+            : (document.getElementById('order-mode')?.value || 'dine_in'));
 
-    const normalizedItems = cart.map((it) => ({
-      ...it,
-      price: Number(it.price || 0),
-      qty: Number(it.qty || 1),
-      steps: Array.isArray(it.steps) && it.steps.length ? it.steps : Array(prepSteps).fill(false),
-      served: false
-    }));
+        const tableVal = String(
+          (typeof currentTable !== 'undefined' && currentTable)
+            ? currentTable
+            : (document.getElementById('table-no-input')?.value?.trim() || cust.tableNo || '')
+        ).trim();
 
-    await addDoc(collection(db, 'orders'), {
-      order_no: orderNo,
-      order_date: dateStr,
-      created_at: Date.now(),
-      user_id: `${custName}_${custTel}`,
-      customer_name: custName,
-      tel: custTel,
-      mode: modeVal,
-      table_no: modeVal === 'dine_in' ? tableVal : '',
-      delivery_address: modeVal === 'delivery' ? deliveryAddr : '',
-      kitchen_note: kitchenNote,
-      payment_method: paymentMethod,
-      items: normalizedItems,
-      subtotal,
-      sc_amount,
-      vat_amount,
-      total,
-      status: 'pending'
-    });
+        const custName = (document.getElementById('cust-name')?.value?.trim() || cust.name || 'ลูกค้า');
+        const custTel = (document.getElementById('cust-tel')?.value?.trim() || cust.tel || '-');
+        const userId = cust.userId || `${custName}_${custTel}`;
+        const deliveryAddr = document.getElementById('delivery-address-input')?.value?.trim()
+          || cust.address || '';
+        const kitchenNote = document.getElementById('kitchen-note-input')?.value?.trim() || '';
+        const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cash';
+        const prepSteps = Number((typeof appSettings !== 'undefined' && appSettings.prep_steps) || 3);
 
-    // Clear cart & persisted storage after successful order
-    cart = [];
-    saveCartToStorage();
-    if (typeof renderCart === 'function') renderCart();
-    if (typeof updateCartBadge === 'function') updateCartBadge();
-    if (document.getElementById('kitchen-note-input')) {
-      document.getElementById('kitchen-note-input').value = '';
-    }
+        const nowTs = Date.now();
+        const allocatedItemNos = await allocateItemNumbers(dateStr, cart.length);
 
-    alert(`ส่งออร์เดอร์เรียบร้อยแล้วครับ (${orderNo})`);
-  } catch (err) {
-    console.error('Submit order error:', err);
-    alert(`ส่งออร์เดอร์ไม่สำเร็จ: ${err.message || err}`);
-  } finally {
-    if (btn && btn.tagName === 'BUTTON') {
-      btn.disabled = false;
-      if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
-    }
-  }
-};
+        const newItems = cart.map((it, idx) => ({
+          ...it,
+          item_no: allocatedItemNos[idx],
+          price: Number(it.price || 0),
+          qty: Number(it.qty || 1),
+          steps: Array.isArray(it.steps) && it.steps.length ? it.steps : Array(prepSteps).fill(false),
+          served: false,
+          added_at: nowTs
+        }));
 
-// Restore cart on initial load
-syncCartAfterAuth();
+        const computeTotals = (itemsArr) => {
+          const subtotal = itemsArr.reduce(
+            (sum, it) => sum + (Number(it.price || 0) * Number(it.qty || 1)),
+            0
+          );
+          const scRate = (typeof appSettings !== 'undefined' && appSettings.sc_enabled === 'yes')
+            ? Number(appSettings.sc_rate || 0)
+            : 0;
+          const vatRate = (typeof appSettings !== 'undefined' && appSettings.vat_enabled === 'yes')
+            ? Number(appSettings.vat_rate || 0)
+            : 0;
+          const sc_amount = subtotal * (scRate / 100);
+          const vat_amount = (subtotal + sc_amount) * (vatRate / 100);
+          const total = subtotal + sc_amount + vat_amount;
+          return { subtotal, sc_amount, vat_amount, total };
+        };
+
+        const daySnap = await getDocs(
+          query(collection(db, 'orders'), where('order_date', '==', dateStr))
+        );
+
+        const existingPending = daySnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(o => {
+            if (o.status !== 'pending') return false;
+            if (modeVal === 'dine_in' && tableVal) {
+              return String(o.table_no || '').trim() === tableVal;
+            }
+            return o.user_id === userId || (custTel && custTel !== '-' && o.tel === custTel);
+          })
+          .sort((a, b) => (a.created_at || 0) - (b.created_at || 0))[0];
+
+        let orderNo = '';
+
+        if (existingPending) {
+          orderNo = existingPending.order_no || '';
+          const combinedItems = [...(existingPending.items || []), ...newItems];
+          const totals = computeTotals(combinedItems);
+          const mergedNote = [existingPending.kitchen_note, kitchenNote]
+            .filter((v, i, arr) => v && arr.indexOf(v) === i)
+            .join(' | ');
+
+          await updateDoc(doc(db, 'orders', existingPending.id), {
+            items: combinedItems,
+            kitchen_note: mergedNote,
+            ...totals,
+            last_submitted_at: nowTs,
+            updated_at: nowTs
+          });
+        } else {
+          orderNo = await allocateDailyOrderNumber(dateStr);
+          const totals = computeTotals(newItems);
+          await addDoc(collection(db, 'orders'), {
+            order_no: orderNo,
+            order_date: dateStr,
+            created_at: nowTs,
+            last_submitted_at: nowTs,
+            user_id: userId,
+            customer_name: custName,
+            tel: custTel,
+            mode: modeVal,
+            table_no: modeVal === 'dine_in' ? tableVal : '',
+            delivery_address: modeVal === 'delivery' ? deliveryAddr : '',
+            kitchen_note: kitchenNote,
+            payment_method: paymentMethod,
+            items: newItems,
+            ...totals,
+            status: 'pending'
+          });
+        }
+
+        cart = [];
+        saveCartToStorage();
+        if (typeof renderCart === 'function') renderCart();
+        if (typeof updateCartBadge === 'function') updateCartBadge();
+        if (document.getElementById('kitchen-note-input')) {
+          document.getElementById('kitchen-note-input').value = '';
+        }
+
+        alert(`ส่งออร์เดอร์เรียบร้อยแล้วครับ (${orderNo})`);
+      } catch (err) {
+        console.error('Submit order error:', err);
+        alert(`ส่งออร์เดอร์ไม่สำเร็จ: ${err.message || err}`);
+      } finally {
+        if (btn && btn.tagName === 'BUTTON') {
+          btn.disabled = false;
+          if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
+        }
+      }
+    };
+
+    syncCartAfterAuth();
 
 
 
@@ -1668,23 +1763,52 @@ syncCartAfterAuth();
     };
     window.stopCustomerVoice = () => { if (cRecorder && cRecorder.state !== 'inactive') cRecorder.stop(); };
 
-    renderActiveOrdersFn = () => {
+
+renderActiveOrdersFn = () => {
       document.getElementById('active-order-count').textContent = String(activeOrders.length);
       document.getElementById('pay-btn').classList.toggle('hidden', activeOrders.length === 0);
 
+      const scRateNum = Number((typeof appSettings !== 'undefined' && appSettings.sc_rate) || 0);
+      const vatRateNum = Number((typeof appSettings !== 'undefined' && appSettings.vat_rate) || 0);
+
       document.getElementById('active-orders-list').innerHTML = activeOrders.length
-        ? activeOrders.map(o =>
-          '<div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/40"><div class="flex justify-between text-xs text-amber-800 mb-1">' +
-          '<span>' + (o.order_no ? '<strong class="text-amber-950 mr-1">' + o.order_no + '</strong>' : '') + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
-          '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
-          (o.items || []).map(it => {
-            const itName = resolveOrderItemName(it, currentLang);
-            const itOpt = resolveOrderItemOption(it, currentLang);
-            return '<div class="flex justify-between py-0.5"><span>' + itName + ' x' + it.qty + (itOpt ? ' (' + itOpt + ')' : '') + '</span><span>฿' + (it.price * it.qty).toFixed(2) + '</span></div>';
-          }).join('') +
-          (o.kitchen_note ? '<div class="text-xs text-amber-900 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
-          '<div class="border-t border-yellow-200 mt-1 pt-1 flex justify-between font-bold"><span>Total</span><span>฿' + Number(o.total || 0).toFixed(2) + '</span></div></div>'
-        ).join('')
+        ? activeOrders.map(o => {
+          const itemsSubtotal = (o.items || []).reduce(
+            (sum, it) => sum + (Number(it.price || 0) * Number(it.qty || 1)),
+            0
+          );
+          const subtotal = Number(o.subtotal != null ? o.subtotal : itemsSubtotal);
+          const scAmount = Number(o.sc_amount || 0);
+          const vatAmount = Number(o.vat_amount || 0);
+          const total = Number(o.total != null ? o.total : (subtotal + scAmount + vatAmount));
+          const hasCharges = scAmount > 0 || vatAmount > 0;
+
+          const scLabel = scRateNum > 0 ? `Service Charge (${scRateNum}%)` : 'Service Charge';
+          const vatLabel = vatRateNum > 0 ? `VAT (${vatRateNum}%)` : 'VAT';
+
+          return '<div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/40">' +
+            '<div class="flex justify-between text-xs text-amber-800 mb-1">' +
+            '<span>' + (o.order_no ? '<strong class="text-amber-950 mr-1">' + o.order_no + '</strong>' : '') + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
+            '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
+            (o.items || []).map(it => {
+              const itName = resolveOrderItemName(it, currentLang);
+              const itOpt = resolveOrderItemOption(it, currentLang);
+              return '<div class="flex justify-between py-0.5"><span>' + itName + ' x' + it.qty + (itOpt ? ' (' + itOpt + ')' : '') + '</span><span>฿' + (Number(it.price || 0) * Number(it.qty || 1)).toFixed(2) + '</span></div>';
+            }).join('') +
+            (o.kitchen_note ? '<div class="text-xs text-amber-900 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
+            '<div class="border-t border-yellow-200 mt-1.5 pt-1.5 space-y-0.5 text-sm">' +
+            (hasCharges
+              ? '<div class="flex justify-between text-amber-900/80"><span>Subtotal</span><span>฿' + subtotal.toFixed(2) + '</span></div>' +
+                (scAmount > 0
+                  ? '<div class="flex justify-between text-amber-900/80"><span>' + scLabel + '</span><span>฿' + scAmount.toFixed(2) + '</span></div>'
+                  : '') +
+                (vatAmount > 0
+                  ? '<div class="flex justify-between text-amber-900/80"><span>' + vatLabel + '</span><span>฿' + vatAmount.toFixed(2) + '</span></div>'
+                  : '')
+              : '') +
+            '<div class="flex justify-between font-bold pt-0.5"><span>Total</span><span>฿' + total.toFixed(2) + '</span></div>' +
+            '</div></div>';
+        }).join('')
         : '<div class="text-center text-amber-700/60 py-6">No active orders</div>';
 
       const grandTotal = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
@@ -1692,6 +1816,10 @@ syncCartAfterAuth();
         ? '<span>Grand Total</span><span>฿' + grandTotal.toFixed(2) + '</span>'
         : '';
     };
+
+
+
+
 
     onCustomerEnterShop = (userId, tableNo) => {
       if (unsubOrders) unsubOrders();
