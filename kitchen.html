@@ -125,7 +125,10 @@
     <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
-    <!-- ==================== TAB 2: MANUAL ORDER ENTRY ==================== -->
+
+
+
+<!-- ==================== TAB 2: MANUAL ORDER ENTRY ==================== -->
     <section id="sec-manual" class="hidden space-y-4">
       <div class="bg-white p-5 rounded-2xl shadow space-y-4">
         <h2 class="text-lg font-bold">รับออร์เดอร์หน้าร้าน / โทรศัพท์ (รองรับสั่งด้วยเสียง)</h2>
@@ -163,43 +166,76 @@
           <input id="man-kitchen-note" type="text" placeholder="เช่น ไม่ใส่ผงชูรส / แยกน้ำจิ้ม" class="w-full border rounded-lg p-2">
         </div>
 
-        <!-- Voice Input Box -->
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+
+
+
+
+        <!-- Voice Input Box (Raw Voice Text + Price Column Only, New Row on "ถัดไป") -->
+
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-amber-900 text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นบรรทัดใหม่)</span>
+            <div>
+              <span class="font-bold text-amber-900 text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นแถวใหม่)</span>
+              <span id="voice-status-text" class="ml-2 text-xs text-amber-800"></span>
+            </div>
             <div class="flex gap-2">
-              <button onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">เริ่มพูด</button>
-              <button onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg">หยุด</button>
+              <button type="button" onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">เริ่มพูด</button>
+              <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg">หยุด</button>
+              <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-xs px-3 py-1.5 rounded-lg">+ เพิ่มแถว</button>
             </div>
           </div>
-          <textarea id="voice-transcript" rows="4" placeholder="ตัวอย่าง: ผัดกระเพราหมูสับ 2 จาน ถัดไป ต้มยำกุ้ง 1 ถ้วย..." class="w-full border rounded-lg p-2 text-sm bg-white"></textarea>
+
+          <div class="overflow-x-auto bg-white border rounded-xl">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-amber-100/70 text-amber-950 text-xs">
+                <tr>
+                  <th class="py-2 px-3 w-12 text-center">#</th>
+                  <th class="py-2 px-3">ข้อความที่ได้ยินจากเสียง</th>
+                  <th class="py-2 px-3 w-24 text-center">จำนวน</th>
+                  <th class="py-2 px-3 w-36 text-right">ราคา (฿)</th>
+                  <th class="py-2 px-3 w-14 text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="voice-order-rows" class="divide-y"></tbody>
+            </table>
+          </div>
+
           <div class="flex justify-end">
-            <button onclick="parseVoiceToManualCart()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-              แปลงข้อความเสียงเป็นรายการออร์เดอร์ ↓
+            <button type="button" onclick="addVoiceRowsToManualCart()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              ใส่รายการจากเสียงลงตะกร้า ↓
             </button>
           </div>
         </div>
 
-        <!-- Manual Menu Picker & Cart -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="border rounded-xl p-3 space-y-2 max-h-96 overflow-y-auto">
-            <div class="font-bold text-sm">เลือกจากเมนู (คลิกเพื่อเลือกตัวเลือก/เพิ่ม)</div>
-            <div id="man-menu-picker" class="divide-y text-sm"></div>
+
+
+
+
+   
+
+        <!-- Cart Summary & Submit -->
+        <div class="border rounded-xl p-3 space-y-3 bg-slate-50">
+          <div class="font-bold text-sm">รายการที่กำลังจะบันทึก</div>
+          <div id="man-cart-list" class="divide-y text-sm"></div>
+          <div class="border-t pt-2 flex justify-between font-bold">
+            <span>รวมทั้งสิ้น</span>
+            <span id="man-cart-total">0.00 ฿</span>
           </div>
-          <div class="border rounded-xl p-3 space-y-3 bg-slate-50">
-            <div class="font-bold text-sm">รายการที่กำลังจะบันทึก</div>
-            <div id="man-cart-list" class="divide-y text-sm"></div>
-            <div class="border-t pt-2 flex justify-between font-bold">
-              <span>รวมทั้งสิ้น</span>
-              <span id="man-cart-total">0.00 ฿</span>
-            </div>
-            <button onclick="submitManualOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">
-              ส่งเข้าครัว (บันทึกออร์เดอร์)
-            </button>
-          </div>
+          <button type="button" onclick="submitManualOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">
+            ส่งเข้าครัว (บันทึกออร์เดอร์)
+          </button>
+        </div>
+
+        <!-- Placed at the END as requested -->
+        <div class="border rounded-xl p-3 space-y-2 max-h-96 overflow-y-auto">
+          <div class="font-bold text-sm">เลือกจากเมนู (คลิกเพื่อเลือกตัวเลือก/เพิ่ม)</div>
+          <div id="man-menu-picker" class="divide-y text-sm"></div>
         </div>
       </div>
     </section>
+
+
 
     <!-- ==================== TAB 3: MENU MANAGEMENT ==================== -->
     <section id="sec-menu" class="hidden space-y-6">
@@ -1209,7 +1245,7 @@ onSnapshot(todayQ, (snap) => {
 
     // ==================== RENDER KITCHEN ORDERS ====================
 
-// ==================== RENDER KITCHEN ORDERS ====================
+
     const editingOrderItems = new Set();
 
     function renderOrdersGrid() {
@@ -1503,7 +1539,10 @@ onSnapshot(todayQ, (snap) => {
       return `#${String(nextSeq).padStart(3, '0')}`;
     }
 
-    // ==================== MANUAL ORDER ENTRY + 4-PARAMETER OPTION MODAL ====================
+
+
+
+// ==================== MANUAL ORDER ENTRY + 4-PARAMETER OPTION MODAL ====================
     window.toggleManualModeFields = () => {
       const mode = document.getElementById('man-mode').value;
       document.getElementById('man-table-wrap').classList.toggle('hidden', mode !== 'dine_in');
@@ -1520,7 +1559,7 @@ onSnapshot(todayQ, (snap) => {
               <div class="font-semibold">${m.menu_code ? `<span class="text-xs text-slate-400 mr-1">${m.menu_code}</span>` : ''}${m.names?.th || m.names?.en || ''}</div>
               <div class="text-xs text-slate-500">${m.price} ฿ ${grpCount > 0 ? `• ${grpCount} กลุ่มตัวเลือก` : ''}</div>
             </div>
-            <button onclick="openManualItemModal('${m.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-lg">+ เพิ่ม</button>
+            <button type="button" onclick="openManualItemModal('${m.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-lg">+ เพิ่ม</button>
           </div>
         `;
       }).join('');
@@ -1716,7 +1755,7 @@ onSnapshot(todayQ, (snap) => {
           </div>
           <div class="flex items-center gap-2">
             <span>${(c.price * c.qty).toFixed(2)} ฿</span>
-            <button onclick="manualCart.splice(${idx}, 1); renderManualCart()" class="text-red-500 text-xs">✕</button>
+            <button type="button" onclick="manualCart.splice(${idx}, 1); renderManualCart()" class="text-red-500 text-xs">✕</button>
           </div>
         </div>
       `).join('');
@@ -1758,8 +1797,111 @@ onSnapshot(todayQ, (snap) => {
       switchTab('orders');
     };
 
-    // ==================== VOICE INPUT (WEB SPEECH API) ====================
+    // ==================== VOICE INPUT (RAW VOICE + PRICE + NEW ROW ON "ถัดไป") ====================
+
+
     let recognition = null;
+    let voiceRows = [{ text: '', qty: 1, price: '' }];
+    let activeVoiceRowIdx = 0;
+
+    function syncVoiceRowsFromDom() {
+      voiceRows.forEach((row, idx) => {
+        const textEl = document.getElementById(`voice-row-text-${idx}`);
+        const qtyEl = document.getElementById(`voice-row-qty-${idx}`);
+        const priceEl = document.getElementById(`voice-row-price-${idx}`);
+        if (textEl) row.text = textEl.value;
+        if (qtyEl) row.qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+        if (priceEl) row.price = priceEl.value;
+      });
+    }
+
+    function renderVoiceRows() {
+      const tbody = document.getElementById('voice-order-rows');
+      if (!tbody) return;
+      tbody.innerHTML = voiceRows.map((row, idx) => {
+        const qtyVal = Math.max(1, parseInt(row.qty, 10) || 1);
+        return `
+          <tr class="${idx === activeVoiceRowIdx ? 'bg-amber-50/60' : ''}" onclick="activeVoiceRowIdx = ${idx}">
+            <td class="py-2 px-2 text-center text-xs font-mono font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-2">
+              <input id="voice-row-text-${idx}" type="text" value="${String(row.text || '').replace(/"/g, '&quot;')}"
+                placeholder='พูดหรือพิมพ์ข้อความ... (พูด "ถัดไป" เพื่อขึ้นแถวใหม่)'
+                onfocus="activeVoiceRowIdx = ${idx}"
+                oninput="voiceRows[${idx}].text = this.value; activeVoiceRowIdx = ${idx}"
+                class="w-full border rounded-lg px-2.5 py-1.5 text-sm">
+            </td>
+            <td class="py-2 px-2">
+              <input id="voice-row-qty-${idx}" type="number" min="1" step="1" value="${qtyVal}"
+                onfocus="activeVoiceRowIdx = ${idx}"
+                oninput="voiceRows[${idx}].qty = Math.max(1, parseInt(this.value, 10) || 1); activeVoiceRowIdx = ${idx}"
+                class="w-full border rounded-lg px-2 py-1.5 text-sm text-center font-semibold">
+            </td>
+            <td class="py-2 px-2">
+              <input id="voice-row-price-${idx}" type="number" min="0" step="0.01" value="${row.price !== '' && row.price !== undefined ? row.price : ''}"
+                placeholder="0.00"
+                onfocus="activeVoiceRowIdx = ${idx}"
+                oninput="voiceRows[${idx}].price = this.value; activeVoiceRowIdx = ${idx}"
+                class="w-full border rounded-lg px-2.5 py-1.5 text-sm text-right font-semibold">
+            </td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="event.stopPropagation(); removeVoiceRow(${idx})" class="text-red-500 text-xs font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addVoiceRow = (text = '', qty = 1, price = '', focus = false) => {
+      syncVoiceRowsFromDom();
+      voiceRows.push({ text, qty: Math.max(1, parseInt(qty, 10) || 1), price });
+      activeVoiceRowIdx = voiceRows.length - 1;
+      renderVoiceRows();
+      if (focus) {
+        document.getElementById(`voice-row-text-${activeVoiceRowIdx}`)?.focus();
+      }
+    };
+
+    window.removeVoiceRow = (idx) => {
+      syncVoiceRowsFromDom();
+      if (voiceRows.length <= 1) {
+        voiceRows[0] = { text: '', qty: 1, price: '' };
+        activeVoiceRowIdx = 0;
+      } else {
+        voiceRows.splice(idx, 1);
+        activeVoiceRowIdx = Math.min(activeVoiceRowIdx, voiceRows.length - 1);
+      }
+      renderVoiceRows();
+    };
+
+    function appendSpokenToVoiceRows(spoken) {
+      const cleanSpoken = String(spoken || '').trim();
+      if (!cleanSpoken) return;
+      syncVoiceRowsFromDom();
+
+      const statusEl = document.getElementById('voice-status-text');
+      if (statusEl) statusEl.textContent = `ได้ยิน: "${cleanSpoken}"`;
+
+      const parts = cleanSpoken.split(/\s*ถัดไป\s*/u);
+      const hasNext = parts.length > 1;
+
+      parts.forEach((part, idx) => {
+        const txt = part.trim();
+        const row = voiceRows[activeVoiceRowIdx] || voiceRows[0];
+        if (txt) {
+          row.text = row.text ? `${row.text} ${txt}`.trim() : txt;
+        }
+        if (idx < parts.length - 1 || (hasNext && idx === parts.length - 1 && txt !== '')) {
+          voiceRows.push({ text: '', qty: 1, price: '' });
+          activeVoiceRowIdx = voiceRows.length - 1;
+        }
+      });
+
+      renderVoiceRows();
+      if (hasNext) {
+        document.getElementById(`voice-row-text-${activeVoiceRowIdx}`)?.focus();
+      }
+    }
+
     window.startVoiceOrder = () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) return alert('เบราว์เซอร์นี้ไม่รองรับการสั่งด้วยเสียง');
@@ -1772,42 +1914,64 @@ onSnapshot(todayQ, (snap) => {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           spoken += event.results[i][0].transcript;
         }
-        const formatted = spoken.replace(/ถัดไป/g, '\n');
-        const box = document.getElementById('voice-transcript');
-        box.value = (box.value + ' ' + formatted).trim();
+        appendSpokenToVoiceRows(spoken);
       };
+      const statusEl = document.getElementById('voice-status-text');
+      if (statusEl) statusEl.textContent = 'กำลังฟัง...';
       recognition.start();
     };
 
     window.stopVoiceOrder = () => {
       if (recognition) recognition.stop();
+      const statusEl = document.getElementById('voice-status-text');
+      if (statusEl) statusEl.textContent = 'หยุดฟังแล้ว';
     };
 
-    function similarity(a, b) {
-      a = a.replace(/\s+/g, ''); b = b.replace(/\s+/g, '');
-      if (!a || !b) return 0;
-      let matches = 0;
-      for (const ch of a) if (b.includes(ch)) matches++;
-      return matches / Math.max(a.length, b.length);
-    }
+    window.addVoiceRowsToManualCart = () => {
+      syncVoiceRowsFromDom();
+      const stepCount = Number(storeSettings.prep_steps || 3);
+      let added = 0;
 
-    window.parseVoiceToManualCart = () => {
-      const lines = document.getElementById('voice-transcript').value.split('\n').map(l => l.trim()).filter(Boolean);
-      lines.forEach((line) => {
-        const qtyMatch = line.match(/(\d+)/);
-        const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
-        const cleanText = line.replace(/(\d+.*)/, '').trim() || line;
-        let bestItem = null, bestScore = 0;
-        menuItems.forEach((m) => {
-          const thName = m.names?.th || '';
-          const score = similarity(cleanText, thName);
-          if (score > bestScore) { bestScore = score; bestItem = m; }
+      voiceRows.forEach((row) => {
+        const label = String(row.text || '').trim();
+        const qty = Math.max(1, parseInt(row.qty, 10) || 1);
+        const rawPrice = String(row.price ?? '').trim();
+        const parsedPrice = parseFloat(rawPrice);
+        const price = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
+
+        if (!label && price <= 0) return;
+        const displayLabel = label || 'รายการจากเสียง';
+
+        manualCart.push({
+          item_id: '',
+          menu_code: '',
+          name_snapshot: displayLabel,
+          option_snapshot: '',
+          selections: [],
+          name: displayLabel,
+          option: '',
+          price,
+          qty,
+          steps: Array(stepCount).fill(false),
+          served: false
         });
-        if (bestItem && bestScore >= 0.45) {
-          addToManualCart(bestItem.id, [], Number(bestItem.price || 0), qty);
-        }
+        added++;
       });
+
+      if (added === 0) return alert('กรุณาพูดหรือกรอกข้อความอย่างน้อย 1 แถว');
+      voiceRows = [{ text: '', qty: 1, price: '' }];
+      activeVoiceRowIdx = 0;
+      renderVoiceRows();
+      renderManualCart();
     };
+
+    renderVoiceRows();
+
+
+
+
+
+
 
     // ==================== BULK CSV / GOOGLE SHEETS TABLE & BATCH IMPORT ====================
     const CSV_HEADERS = [
