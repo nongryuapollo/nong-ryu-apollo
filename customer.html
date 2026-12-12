@@ -2025,11 +2025,15 @@ renderActiveOrdersFn = () => {
       const todayStr = getTodayStr();
       const dayStartMs = getBangkokDayStartMs();
 
-      unsubOrders = onSnapshot(query(collection(db, 'orders'), where('order_date', '==', todayStr)), snap => {
+	// Calculate "YYYY-MM-DD" for 30 days ago (Bangkok timezone-safe via getBangkokDayStartMs)
+      const thirtyDaysAgoStr = new Date(dayStartMs - 30 * 24 * 60 * 60 * 1000)
+        .toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+      unsubOrders = onSnapshot(query(collection(db, 'orders'), where('order_date', '>=', thirtyDaysAgoStr)), snap => {
         const todaysOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
         activeOrders = todaysOrders.filter(o => {
-          if (o.status !== 'pending') return false;
+          if (o.order_date !== todayStr || o.status !== 'pending') return false;
           if (selectedMode === 'dine_in' && tableNo) return String(o.table_no) === String(tableNo);
           return o.user_id === userId;
         }).sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
