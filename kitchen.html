@@ -110,18 +110,20 @@
   <main class="max-w-7xl mx-auto p-4 space-y-6">
 
     <!-- ==================== TAB 1: KITCHEN ORDERS ==================== -->
-    <section id="sec-orders" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold"><span data-ki18n="orders_today_title">รายการออร์เดอร์วันนี้</span> (<span id="today-date-label"></span>)</h2>
-        <div class="flex gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold"><span data-ki18n="st_pending">กำลังทำ</span>: <span id="cnt-pending">0</span></span>
-          <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-semibold"><span data-ki18n="st_billing">รอชำระเงิน (Billing)</span>: <span id="cnt-billing">0</span></span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold"><span data-ki18n="st_paid">ชำระแล้ว (Paid)</span>: <span id="cnt-paid">0</span></span>
-        </div>
-      </div>
 
-      <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
+  <section id="sec-orders" class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-bold"><span data-ki18n="orders_today_title">รายการออร์เดอร์วันนี้</span> (<span id="today-date-label"></span>)</h2>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold"><span data-ki18n="st_pending">กำลังทำ</span>: <span id="cnt-pending">0</span></span>
+        <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-semibold"><span data-ki18n="st_billing">รอชำระเงิน (Billing)</span>: <span id="cnt-billing">0</span></span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold"><span data-ki18n="st_paid">ชำระแล้ว (Paid)</span>: <span id="cnt-paid">0</span></span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold">ยกเลิก (Cancelled): <span id="cnt-cancelled">0</span></span>
+      </div>
+    </div>
+
+    <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
 
     <!-- ==================== TAB 2: MANUAL ORDER ENTRY ==================== -->
     <section id="sec-manual" class="hidden space-y-4">
@@ -1116,20 +1118,50 @@
       renderRecipesList();
     });
 
-    const todayQ = query(collection(db, 'orders'), where('order_date', '==', getTodayStr()));
-    onSnapshot(todayQ, (snap) => {
-      snap.docChanges().forEach((change) => {
-        if (change.type === 'added' && initialLoadDone && !knownOrderIds.has(change.doc.id)) {
-          playBeep();
-          speakThai('มีออร์เดอร์ใหม่');
-        }
-        knownOrderIds.add(change.doc.id);
+let knownItemNos = new Set();
+
+function announceNewItemNos(newNums) {
+  if (!newNums.length) return;
+  playBeep();
+  const label = newNums.length === 1
+    ? `มีออร์เดอร์ใหม่ หมายเลข ${newNums[0]} ครับ`
+    : `มีรายการใหม่ หมายเลข ${newNums.join(', ')} ครับ`;
+  speakThai(label);
+}
+
+
+const todayQ = query(collection(db, 'orders'), where('order_date', '==', getTodayStr()));
+
+onSnapshot(todayQ, (snap) => {
+      const newlyArrivedItemNos = [];
+
+      snap.docs.forEach((d) => {
+        const data = d.data();
+        (data.items || []).forEach((it) => {
+          if (it.item_no != null && !knownItemNos.has(it.item_no)) {
+            if (initialLoadDone) {
+              newlyArrivedItemNos.push(it.item_no);
+            }
+            knownItemNos.add(it.item_no);
+          }
+        });
       });
+
+      if (newlyArrivedItemNos.length > 0) {
+        newlyArrivedItemNos.sort((a, b) => a - b);
+        announceNewItemNos(newlyArrivedItemNos);
+      }
+
       todaysOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
       initialLoadDone = true;
       renderOrdersGrid();
     });
+
+
+
+
+
 
     const msgQ = query(collection(db, 'messages_bells'), where('timestamp', '>=', getBangkokDayStartMs()));
     onSnapshot(msgQ, (snap) => {
@@ -1176,70 +1208,122 @@
     };
 
     // ==================== RENDER KITCHEN ORDERS ====================
+
+// ==================== RENDER KITCHEN ORDERS ====================
+    const editingOrderItems = new Set();
+
     function renderOrdersGrid() {
       const grid = document.getElementById('orders-grid');
       const stepCount = Number(storeSettings.prep_steps || 3);
-      let cntPending = 0, cntBilling = 0, cntPaid = 0;
+      let cntPending = 0, cntBilling = 0, cntPaid = 0, cntCancelled = 0;
 
       grid.innerHTML = todaysOrders.map((o) => {
-        if (o.status === 'pending') cntPending++;
-        else if (o.status === 'billing') cntBilling++;
-        else if (o.status === 'paid') cntPaid++;
+        const status = o.status || 'pending';
+        if (status === 'pending') cntPending++;
+        else if (status === 'billing') cntBilling++;
+        else if (status === 'paid') cntPaid++;
+        else if (status === 'cancelled') cntCancelled++;
 
-        const isBilling = o.status === 'billing';
-        const isPaid = o.status === 'paid';
+        const isBilling = status === 'billing';
+        const isPaid = status === 'paid';
+        const isCancelled = status === 'cancelled';
+
         const modeBadge = o.mode === 'dine_in'
           ? `🍽️ โต๊ะ ${o.table_no || '-'}`
           : (o.mode === 'pickup' ? '🛍️ Pick-up' : '🛵 Delivery');
 
         const itemsHTML = (o.items || []).map((item, idx) => {
-          const steps = item.steps || Array(stepCount).fill(false);
-          const allChecked = steps.slice(0, stepCount).every(Boolean);
-          const locked = isPaid || allChecked;
-          const displayName = resolveOrderItemNameInKitchen(item);
+          const steps = Array.isArray(item.steps) ? item.steps : Array(stepCount).fill(false);
+          const allChecked = stepCount > 0 && steps.slice(0, stepCount).every(Boolean);
+          const displayName = item.custom_name || resolveOrderItemNameInKitchen(item);
           const displayOption = resolveOrderItemOptionInKitchen(item);
+          const itemNo = item.item_no ?? (idx + 1);
+          const unitPrice = Number(item.price || 0);
+          const qty = Number(item.qty || 1);
+          const lineTotal = unitPrice * qty;
+          const editKey = `${o.id}__${idx}`;
+          const isEditing = editingOrderItems.has(editKey);
 
           const checkboxes = Array.from({ length: stepCount }, (_, sIdx) => `
-            <input type="checkbox" ${steps[sIdx] ? 'checked' : ''} ${locked ? 'disabled' : ''}
+            <input type="checkbox" ${steps[sIdx] ? 'checked' : ''} ${isCancelled ? 'disabled' : ''}
               onchange="togglePrepStep('${o.id}', ${idx}, ${sIdx}, this.checked)"
-              class="w-4 h-4 accent-emerald-600 cursor-pointer">
+              class="w-4 h-4 accent-emerald-600 cursor-pointer disabled:opacity-40">
           `).join('');
 
           return `
-            <div class="py-2 border-b last:border-b-0 ${allChecked ? 'bg-emerald-50/70' : ''}">
+            <div class="py-2 border-b last:border-b-0 ${allChecked ? 'bg-emerald-50/70' : ''} ${isCancelled ? 'opacity-60' : ''}">
               <div class="flex justify-between items-start gap-2">
-                <div>
+                <div class="flex-1">
                   <div class="font-semibold text-sm ${allChecked ? 'line-through text-slate-400' : ''}">
-                    ${displayName} <span class="text-amber-700">x${item.qty}</span>
+                    <span class="inline-block bg-slate-900 text-amber-400 text-xs font-mono font-bold px-2 py-0.5 rounded mr-1.5">#${escapeHtmlK(itemNo)}</span>${escapeHtmlK(displayName)} <span class="text-amber-700">x${qty}</span>
                   </div>
-                  ${displayOption ? `<div class="text-xs text-slate-500">+ ${displayOption}</div>` : ''}
+                  ${displayOption ? `<div class="text-xs text-slate-500">+ ${escapeHtmlK(displayOption)}</div>` : ''}
                 </div>
-                <div class="text-xs font-bold">${(item.price * item.qty).toFixed(2)} ฿</div>
+                <div class="text-xs font-bold whitespace-nowrap">${lineTotal.toFixed(2)} ฿</div>
               </div>
-              <div class="flex items-center justify-between mt-1.5">
+
+              ${isEditing ? `
+                <div class="mt-2 p-2 rounded-lg bg-slate-50 border space-y-2 text-xs">
+                  <div>
+                    <label class="block text-slate-600 mb-0.5">ชื่อรายการ</label>
+                    <input id="edit-name-${o.id}-${idx}" type="text" value="${escapeAttrK(displayName)}"
+                      class="w-full border rounded px-2 py-1 bg-white">
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-slate-600 mb-0.5">จำนวน</label>
+                      <input id="edit-qty-${o.id}-${idx}" type="number" min="1" step="1" value="${qty}"
+                        class="w-full border rounded px-2 py-1 bg-white">
+                    </div>
+                    <div>
+                      <label class="block text-slate-600 mb-0.5">ราคาต่อหน่วย (฿)</label>
+                      <input id="edit-price-${o.id}-${idx}" type="number" min="0" step="0.01" value="${unitPrice}"
+                        class="w-full border rounded px-2 py-1 bg-white">
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" onclick="cancelEditOrderItem('${o.id}', ${idx})"
+                      class="px-2.5 py-1 rounded border bg-white text-slate-700 hover:bg-slate-100">ยกเลิก</button>
+                    <button type="button" onclick="saveOrderItemEdit('${o.id}', ${idx})"
+                      class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700">บันทึก</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between gap-2 mt-1.5">
                 <div class="flex items-center gap-1.5">${checkboxes}</div>
-                <div class="flex items-center gap-2 text-xs">
+                <div class="flex items-center gap-2 text-xs shrink-0">
                   ${allChecked ? '<span class="text-emerald-700 font-bold">✓ เสิร์ฟแล้ว</span>' : ''}
-                  ${!locked ? `<button onclick="deleteOrderItem('${o.id}', ${idx})" class="text-red-500 hover:underline">ลบ</button>` : ''}
+                  ${!isCancelled ? `
+                    <button type="button" onclick="startEditOrderItem('${o.id}', ${idx})"
+                      class="text-blue-600 hover:underline font-medium">แก้ไข</button>
+                    <button type="button" onclick="deleteOrderItem('${o.id}', ${idx})"
+                      class="text-red-500 hover:underline">ลบ</button>
+                  ` : ''}
                 </div>
               </div>
             </div>
           `;
         }).join('');
 
+        const borderClass = isCancelled
+          ? 'border-slate-400 bg-slate-50/60'
+          : (isBilling ? 'border-red-600' : (isPaid ? 'border-emerald-500' : 'border-amber-500'));
+
         return `
-          <div class="bg-white rounded-2xl shadow border-t-4 ${isBilling ? 'border-red-600' : (isPaid ? 'border-emerald-500' : 'border-amber-500')} p-4 flex flex-col justify-between space-y-3">
+          <div class="bg-white rounded-2xl shadow border-t-4 ${borderClass} p-4 flex flex-col justify-between space-y-3">
             <div>
               <div class="flex justify-between items-start gap-2 border-b pb-2">
                 <div>
-                  <div class="font-bold text-base">${o.order_no ? `<span class="text-amber-700 mr-1">${o.order_no}</span>` : ''}${modeBadge}</div>
-                  <div class="text-xs text-slate-600">${o.customer_name || 'ลูกค้า'} (${o.tel || '-'})</div>
-                  ${o.delivery_address ? `<div class="text-xs text-blue-700 mt-0.5">📍 ${o.delivery_address}</div>` : ''}
-                  ${o.kitchen_note ? `<div class="text-xs bg-amber-100 text-amber-950 font-semibold px-2 py-1 rounded mt-1">📝 หมายเหตุ: ${o.kitchen_note}</div>` : ''}
+                  <div class="font-bold text-base">${o.order_no ? `<span class="text-amber-700 mr-1">${escapeHtmlK(o.order_no)}</span>` : ''}${modeBadge}</div>
+                  <div class="text-xs text-slate-600">${escapeHtmlK(o.customer_name || 'ลูกค้า')} (${escapeHtmlK(o.tel || '-')})</div>
+                  ${o.delivery_address ? `<div class="text-xs text-blue-700 mt-0.5">📍 ${escapeHtmlK(o.delivery_address)}</div>` : ''}
+                  ${o.kitchen_note ? `<div class="text-xs bg-amber-100 text-amber-950 font-semibold px-2 py-1 rounded mt-1">📝 หมายเหตุ: ${escapeHtmlK(o.kitchen_note)}</div>` : ''}
                 </div>
                 <div class="text-right">
                   ${isBilling ? '<span class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full blink-urgent">Billing</span>' : ''}
                   ${isPaid ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">Paid</span>' : ''}
+                  ${isCancelled ? '<span class="bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">Cancelled</span>' : ''}
                   <div class="text-[11px] text-slate-400 mt-1">${new Date(o.created_at || Date.now()).toLocaleTimeString('th-TH')}</div>
                 </div>
               </div>
@@ -1251,14 +1335,25 @@
                 <span>ยอดรวมสุทธิ</span>
                 <span>${Number(o.total || 0).toFixed(2)} ฿</span>
               </div>
-              ${!isPaid ? `
-                <button onclick="markOrderPaid('${o.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs">
-                  ✓ ได้รับชำระเงินแล้ว (Confirm Paid)
+
+              ${!isCancelled ? `
+                ${!isPaid ? `
+                  <button type="button" onclick="markOrderPaid('${o.id}')"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs">
+                    ✓ ได้รับชำระเงินแล้ว (Confirm Paid)
+                  </button>
+                ` : `
+                  <button type="button" onclick="openReceiptById('${o.id}')"
+                    class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 rounded-xl text-xs">
+                    🧾 ดู / พิมพ์ใบเสร็จ
+                  </button>
+                `}
+                <button type="button" onclick="cancelWholeOrder('${o.id}')"
+                  class="w-full border border-red-300 text-red-600 hover:bg-red-50 font-semibold py-1.5 rounded-xl text-xs">
+                  ✕ ยกเลิกทั้งออร์เดอร์ (Cancel Order)
                 </button>
               ` : `
-                <button onclick="openReceiptById('${o.id}')" class="w-full bg-slate-800 text-white font-semibold py-1.5 rounded-xl text-xs">
-                  🧾 ดู / พิมพ์ใบเสร็จ
-                </button>
+                <div class="text-center text-xs text-slate-500 py-1 font-medium">ออร์เดอร์นี้ถูกยกเลิกแล้ว</div>
               `}
             </div>
           </div>
@@ -1268,14 +1363,83 @@
       document.getElementById('cnt-pending').textContent = cntPending;
       document.getElementById('cnt-billing').textContent = cntBilling;
       document.getElementById('cnt-paid').textContent = cntPaid;
+      const cntCancelledEl = document.getElementById('cnt-cancelled');
+      if (cntCancelledEl) cntCancelledEl.textContent = cntCancelled;
     }
+
+    function escapeHtmlK(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttrK(str) {
+      return escapeHtmlK(str).replace(/'/g, '&#39;');
+    }
+
+    window.startEditOrderItem = (orderId, itemIdx) => {
+      editingOrderItems.add(`${orderId}__${itemIdx}`);
+      renderOrdersGrid();
+    };
+
+    window.cancelEditOrderItem = (orderId, itemIdx) => {
+      editingOrderItems.delete(`${orderId}__${itemIdx}`);
+      renderOrdersGrid();
+    };
+
+    window.saveOrderItemEdit = async (orderId, itemIdx) => {
+      const order = todaysOrders.find(o => o.id === orderId);
+      if (!order || order.status === 'cancelled') return;
+
+      const nameInput = document.getElementById(`edit-name-${orderId}-${itemIdx}`);
+      const qtyInput = document.getElementById(`edit-qty-${orderId}-${itemIdx}`);
+      const priceInput = document.getElementById(`edit-price-${orderId}-${itemIdx}`);
+
+      const nextName = (nameInput?.value ?? '').trim();
+      const nextQty = Math.max(1, parseInt(qtyInput?.value, 10) || 1);
+      const nextPrice = Math.max(0, parseFloat(priceInput?.value) || 0);
+
+      const items = structuredClone(order.items || []);
+      if (!items[itemIdx]) return;
+
+      if (nextName) {
+        items[itemIdx].custom_name = nextName;
+        if (!items[itemIdx].name) items[itemIdx].name = nextName;
+      }
+      items[itemIdx].qty = nextQty;
+      items[itemIdx].price = nextPrice;
+
+      const totals = calculateOrderTotals(items);
+      editingOrderItems.delete(`${orderId}__${itemIdx}`);
+      await updateDoc(doc(db, 'orders', orderId), { items, ...totals });
+    };
+
+    window.cancelWholeOrder = async (orderId) => {
+      const order = todaysOrders.find(o => o.id === orderId);
+      if (!order || order.status === 'cancelled') return;
+      const label = order.order_no ? `${order.order_no}` : (order.table_no ? `โต๊ะ ${order.table_no}` : orderId);
+      const ok = confirm(`ยืนยันยกเลิกทั้งออร์เดอร์ ${label} หรือไม่?`);
+      if (!ok) return;
+
+      for (const key of Array.from(editingOrderItems)) {
+        if (key.startsWith(`${orderId}__`)) editingOrderItems.delete(key);
+      }
+
+      await updateDoc(doc(db, 'orders', orderId), {
+        status: 'cancelled',
+        cancelled_at: Date.now()
+      });
+    };
 
     window.togglePrepStep = async (orderId, itemIdx, stepIdx, checked) => {
       const order = todaysOrders.find(o => o.id === orderId);
-      if (!order || order.status === 'paid') return;
+      if (!order || order.status === 'cancelled') return;
       const stepCount = Number(storeSettings.prep_steps || 3);
-      const items = structuredClone(order.items);
-      if (!items[itemIdx].steps) items[itemIdx].steps = Array(stepCount).fill(false);
+      const items = structuredClone(order.items || []);
+      if (!items[itemIdx]) return;
+      if (!Array.isArray(items[itemIdx].steps)) items[itemIdx].steps = Array(stepCount).fill(false);
       items[itemIdx].steps[stepIdx] = checked;
       items[itemIdx].served = items[itemIdx].steps.slice(0, stepCount).every(Boolean);
       await updateDoc(doc(db, 'orders', orderId), { items });
@@ -1283,9 +1447,10 @@
 
     window.deleteOrderItem = async (orderId, itemIdx) => {
       const order = todaysOrders.find(o => o.id === orderId);
-      if (!order) return;
-      const items = structuredClone(order.items);
+      if (!order || order.status === 'cancelled') return;
+      const items = structuredClone(order.items || []);
       items.splice(itemIdx, 1);
+      editingOrderItems.delete(`${orderId}__${itemIdx}`);
       if (items.length === 0) {
         await deleteDoc(doc(db, 'orders', orderId));
         return;
@@ -1293,6 +1458,8 @@
       const totals = calculateOrderTotals(items);
       await updateDoc(doc(db, 'orders', orderId), { items, ...totals });
     };
+
+
 
     window.markOrderPaid = async (orderId) => {
       const order = todaysOrders.find(o => o.id === orderId);
