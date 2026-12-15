@@ -167,11 +167,11 @@
 
 
 
-      <!-- 2A. MENU VIEW -->
+  <!-- 2A. MENU VIEW -->
 
       <div id="view-menu" class="space-y-1">
 
-        <div class="sticky top-14 z-20 bg-yellow-50/95 backdrop-blur py-[1px] border-b border-yellow-200 space-y-1">
+        <div class="sticky top-0 z-20 bg-yellow-50/95 backdrop-blur py-1 border-b border-yellow-200 space-y-1">
 
           <div class="flex justify-between items-center text-[10px]">
             <span class="font-normal text-amber-800" data-i18n="view_style">รูปแบบการแสดงผล:</span>
@@ -189,10 +189,14 @@
           </div>
 
 
-          <div id="category-bar" class="flex gap-0.5 overflow-x-auto pb-1"></div>
+          <div id="category-bar" class="flex gap-1 overflow-x-auto pb-1"></div>
         </div>
-        <div id="menu-content" class="space-y-6"></div>
+        <div id="menu-content" class="space-y-6 max-h-[65vh] overflow-y-auto pb-16"></div>
       </div>
+
+
+
+
 
 
 
@@ -781,7 +785,47 @@ function renderCategories() {
     ).join('');
 }
 
+
+
 //--------separater--------//
+
+
+
+function compareMenuItemsOrder(a, b) {
+  const hasOrderA = a?.sort_order !== '' && a?.sort_order !== null && a?.sort_order !== undefined && Number.isFinite(Number(a.sort_order));
+  const hasOrderB = b?.sort_order !== '' && b?.sort_order !== null && b?.sort_order !== undefined && Number.isFinite(Number(b.sort_order));
+
+  if (hasOrderA && hasOrderB) {
+    const diff = Number(a.sort_order) - Number(b.sort_order);
+    if (diff !== 0) return diff;
+  } else if (hasOrderA !== hasOrderB) {
+    return hasOrderA ? -1 : 1;
+  }
+
+  const codeA = String(a?.menu_code || '').trim();
+  const codeB = String(b?.menu_code || '').trim();
+  if (codeA && codeB) {
+    return codeA.localeCompare(codeB, undefined, { numeric: true, sensitivity: 'base' });
+  }
+  if (codeA !== codeB) return codeA ? -1 : 1;
+
+  return String(a?.names?.th || '').localeCompare(String(b?.names?.th || ''), 'th');
+}
+
+
+
+
+
+
+//--------separater--------//
+
+
+
+
+
+
+
+
 
 
 
@@ -792,7 +836,9 @@ function renderCategories() {
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
 
       box.innerHTML = groups.map(cat => {
-        const items = menuItems.filter(m => m.cat_id === cat.id);
+        const items = menuItems
+  	.filter(m => m.cat_id === cat.id)
+  	.sort(compareMenuItemsOrder);
         if (!items.length) return '';
         const withImg = items.filter(i => !!i.image_url);
         const withoutImg = items.filter(i => !i.image_url);
@@ -818,7 +864,9 @@ function renderCategories() {
         return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4"><div class="flex items-center gap-2 border-b border-yellow-100 pb-2">' +
           (cat.image_url ? '<img src="' + cat.image_url + '" class="w-9 h-9 rounded-lg object-cover">' : '') +
           '<h3 class="font-bold text-base">' + getCatLabel(cat) + '</h3></div>' +
-          (withImg.length ? '<div class="grid grid-cols-2 gap-3">' + withImg.map(it =>
+
+	  (withImg.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + withImg.map(it =>
+
             '<div onclick="openItemModal(\'' + it.id + '\')" class="border border-yellow-200 hover:border-yellow-400 rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between bg-white"><div>' +
             '<img src="' + it.image_url + '" class="w-full h-32 object-cover"><div class="p-2.5">' + badgeHTML(it.id) +
             '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75 line-clamp-2">' + getItemDesc(it) + '</div></div></div>' +
