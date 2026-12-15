@@ -239,7 +239,11 @@
 
     <!-- ==================== TAB 3: MENU MANAGEMENT ==================== -->
     <section id="sec-menu" class="hidden space-y-6">
-      <!-- Categories -->
+
+
+
+
+<!-- Categories -->
       <div class="bg-white p-5 rounded-2xl shadow space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold">1. หมวดหมู่เมนู (Menu Categories)</h2>
@@ -247,7 +251,9 @@
             🌐 แปลภาษาหมวดหมู่อัตโนมัติ (TH → EN/JA/ZH/KO)
           </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-6 gap-2 text-sm">
+        <input type="hidden" id="edit-cat-id">
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-2 text-sm">
+          <input id="cat-order" type="number" min="1" placeholder="ลำดับ (1, 2...)" class="border rounded-lg p-2">
           <input id="cat-th" placeholder="ชื่อหมวด (ไทย)*" class="border rounded-lg p-2">
           <input id="cat-en" placeholder="Category (EN)" class="border rounded-lg p-2">
           <input id="cat-ja" placeholder="カテゴリー (JA)" class="border rounded-lg p-2">
@@ -255,9 +261,16 @@
           <input id="cat-ko" placeholder="카테고리 (KO)" class="border rounded-lg p-2">
           <input id="cat-img" placeholder="URL รูปหมวดหมู่" class="border rounded-lg p-2">
         </div>
-        <button onclick="saveCategory()" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">+ เพิ่มหมวดหมู่</button>
+        <div class="flex gap-2">
+          <button id="save-cat-btn" onclick="saveCategory()" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">+ เพิ่มหมวดหมู่</button>
+          <button id="cancel-cat-btn" type="button" onclick="resetCategoryForm()" class="hidden bg-slate-200 text-slate-700 text-sm px-4 py-2 rounded-lg">ยกเลิกแก้ไข</button>
+        </div>
         <div id="cat-list" class="flex flex-wrap gap-2 pt-2"></div>
       </div>
+
+
+
+
 
       <!-- Bulk Spreadsheet Table & Upload (200+ dishes helper) -->
       <div class="bg-white p-5 rounded-2xl shadow space-y-4">
@@ -273,11 +286,18 @@
             <button type="button" onclick="exportCurrentMenuToCsv()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold px-3 py-2 rounded-lg border border-blue-200">
               📤 ส่งออกเมนูปัจจุบัน (.csv)
             </button>
-            <label class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-2 rounded-lg cursor-pointer">
+  
+
+<label class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-2 rounded-lg cursor-pointer">
               📁 อัปโหลดไฟล์ CSV
-              <input type="file" accept=".csv,text/csv" class="hidden" onchange="handleBulkCsvFile(this)">
+              <input id="bulk-csv-file" type="file" accept=".csv,text/csv" class="hidden" onchange="handleBulkCsvFile(this)">
             </label>
-          </div>
+            <button type="button" onclick="clearBulkPreviewTable()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-3 py-2 rounded-lg border border-rose-200">
+              🗑️ ล้างตารางพรีวิว
+            </button>
+ 
+
+         </div>
         </div>
 
         <div class="space-y-2 text-xs">
@@ -332,6 +352,7 @@
           </button>
         </div>
       </div>
+
 
       <!-- Menu Items + Unlimited Option Groups (4 parameters each) -->
       <div class="bg-white p-5 rounded-2xl shadow space-y-4">
@@ -406,6 +427,39 @@
             ล้างฟอร์ม
           </button>
         </div>
+
+
+
+<!-- Search & Filter Bar for Menu List -->
+        <div class="pt-4 border-t flex flex-wrap items-center gap-2 text-xs">
+          <input id="menu-search-input" type="text" oninput="renderMenuItemsTable()" placeholder="🔍 ค้นหารหัสเมนู (M001) หรือชื่อเมนู (TH/EN/JA/ZH/KO)..." class="border rounded-lg px-3 py-2 flex-1 min-w-[220px]">
+          <select id="menu-filter-cat" onchange="renderMenuItemsTable()" class="border rounded-lg px-3 py-2">
+            <option value="">ทุกหมวดหมู่</option>
+          </select>
+          <select id="menu-filter-status" onchange="renderMenuItemsTable()" class="border rounded-lg px-3 py-2">
+            <option value="">ทุกสถานะ</option>
+            <option value="active">เปิดขายเท่านั้น</option>
+            <option value="inactive">ปิดชั่วคราวเท่านั้น</option>
+          </select>
+          <button type="button" onclick="renderMenuItemsTable()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3 py-2 rounded-lg">
+            ค้นหา
+          </button>
+          <button type="button" onclick="resetMenuListFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-lg border">
+            ล้างตัวกรอง
+          </button>
+          <span id="menu-list-count" class="text-slate-500 ml-auto"></span>
+        </div>
+
+
+
+
+
+
+
+
+
+
+
 
         <div class="overflow-x-auto pt-4">
           <table class="w-full text-sm text-left border">
@@ -2350,6 +2404,16 @@ function parseDelimitedText(text) {
 
 
 
+window.clearBulkPreviewTable = () => {
+      bulkRows = [];
+      const fileInp = document.getElementById('bulk-csv-file');
+      if (fileInp) fileInp.value = '';
+      const pasteArea = document.getElementById('bulk-paste-area');
+      if (pasteArea) pasteArea.value = '';
+      renderBulkPreviewTable();
+    };
+
+
 
 
 
@@ -2390,35 +2454,115 @@ function parseDelimitedText(text) {
       }
     };
 
+
+
+
+
+
+window.resetCategoryForm = () => {
+      ['edit-cat-id', 'cat-order', 'cat-th', 'cat-en', 'cat-ja', 'cat-zh', 'cat-ko', 'cat-img'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const btn = document.getElementById('save-cat-btn');
+      if (btn) btn.textContent = '+ เพิ่มหมวดหมู่';
+      document.getElementById('cancel-cat-btn')?.classList.add('hidden');
+    };
+
+    window.editCategory = (id) => {
+      const c = categories.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('edit-cat-id').value = c.id;
+      document.getElementById('cat-order').value = c.sort_order ?? '';
+      document.getElementById('cat-th').value = c.name_th || '';
+      document.getElementById('cat-en').value = c.name_en || '';
+      document.getElementById('cat-ja').value = c.name_ja || '';
+      document.getElementById('cat-zh').value = c.name_zh || '';
+      document.getElementById('cat-ko').value = c.name_ko || '';
+      document.getElementById('cat-img').value = c.image_url || '';
+
+      const btn = document.getElementById('save-cat-btn');
+      if (btn) btn.textContent = '💾 บันทึกการแก้ไขหมวดหมู่';
+      document.getElementById('cancel-cat-btn')?.classList.remove('hidden');
+    };
+
+    window.moveCategoryOrder = async (id, dir) => {
+      const sorted = [...categories].sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999));
+      const idx = sorted.findIndex(c => c.id === id);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return;
+
+      // Swap positions and normalize sort_order 1..N
+      [sorted[idx], sorted[targetIdx]] = [sorted[targetIdx], sorted[idx]];
+      const batch = writeBatch(db);
+      sorted.forEach((c, i) => {
+        batch.update(doc(db, 'menu_categories', c.id), { sort_order: i + 1 });
+      });
+      await batch.commit();
+    };
+
     window.saveCategory = async () => {
       const name_th = document.getElementById('cat-th').value.trim();
       if (!name_th) return alert('กรุณาใส่ชื่อหมวดหมู่ภาษาไทย');
-      await addDoc(collection(db, 'menu_categories'), {
+
+      const editId = document.getElementById('edit-cat-id').value;
+      const rawOrder = document.getElementById('cat-order').value.trim();
+      const sort_order = rawOrder !== '' ? Number(rawOrder) : (categories.length + 1);
+
+      const payload = {
+        sort_order,
         name_th,
         name_en: document.getElementById('cat-en').value.trim() || name_th,
         name_ja: document.getElementById('cat-ja').value.trim() || name_th,
         name_zh: document.getElementById('cat-zh').value.trim() || name_th,
         name_ko: document.getElementById('cat-ko').value.trim() || name_th,
         image_url: document.getElementById('cat-img').value.trim()
-      });
-      ['cat-th', 'cat-en', 'cat-ja', 'cat-zh', 'cat-ko', 'cat-img'].forEach(id => document.getElementById(id).value = '');
+      };
+
+      if (editId) {
+        await updateDoc(doc(db, 'menu_categories', editId), payload);
+      } else {
+        await addDoc(collection(db, 'menu_categories'), payload);
+      }
+      resetCategoryForm();
     };
 
+
+
     function renderCategories() {
+      const sorted = [...categories].sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999));
       const list = document.getElementById('cat-list');
       const sel = document.getElementById('item-cat');
-      list.innerHTML = categories.map(c => `
-        <span class="inline-flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full text-xs font-semibold">
-          ${c.name_th}
-          <button onclick="deleteCategory('${c.id}')" class="text-red-500">✕</button>
+      list.innerHTML = sorted.map((c, idx) => `
+        <span class="inline-flex items-center gap-1.5 bg-slate-100 border px-3 py-1.5 rounded-full text-xs font-semibold">
+          <span class="text-slate-400 font-mono">#${c.sort_order ?? idx + 1}</span>
+          <span>${c.name_th}</span>
+          <button type="button" onclick="moveCategoryOrder('${c.id}', -1)" title="เลื่อนซ้าย" class="text-slate-500 hover:text-slate-900 px-0.5">◀</button>
+          <button type="button" onclick="moveCategoryOrder('${c.id}', 1)" title="เลื่อนขวา" class="text-slate-500 hover:text-slate-900 px-0.5">▶</button>
+          <button type="button" onclick="editCategory('${c.id}')" title="แก้ไขหมวดหมู่" class="text-blue-600 hover:text-blue-800 px-1">แก้ไข</button>
+          <button type="button" onclick="deleteCategory('${c.id}')" title="ลบหมวดหมู่" class="text-red-500 hover:text-red-700">✕</button>
         </span>
       `).join('');
-      sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name_th}</option>`).join('');
+      sel.innerHTML = sorted.map(c => `<option value="${c.id}">${c.name_th}</option>`).join('');
     }
+
+
+const filterCat = document.getElementById('menu-filter-cat');
+      if (filterCat) {
+        const prev = filterCat.value;
+        filterCat.innerHTML = `<option value="">ทุกหมวดหมู่</option>` + sorted.map(c => `<option value="${c.id}">${c.name_th}</option>`).join('');
+        filterCat.value = prev;
+      }
+
+   
 
     window.deleteCategory = async (id) => {
       if (confirm('ลบหมวดหมู่นี้?')) await deleteDoc(doc(db, 'menu_categories', id));
     };
+
+
+
+
 
     window.addOptionGroupBuilder = (existingGroup = null) => {
       const container = document.getElementById('option-groups-builder');
@@ -2734,9 +2878,47 @@ function getNextMenuCode() {
       if (confirm('ลบเมนูนี้ถาวร?')) await deleteDoc(doc(db, 'menu_items', id));
     };
 
+
+
+
+
+
+
+window.resetMenuListFilters = () => {
+      const q = document.getElementById('menu-search-input');
+      const c = document.getElementById('menu-filter-cat');
+      const s = document.getElementById('menu-filter-status');
+      if (q) q.value = '';
+      if (c) c.value = '';
+      if (s) s.value = '';
+      renderMenuItemsTable();
+    };
+
     function renderMenuItemsTable() {
       const tbody = document.getElementById('menu-items-tbody');
-      tbody.innerHTML = menuItems.map(m => {
+      const q = (document.getElementById('menu-search-input')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('menu-filter-cat')?.value || '';
+      const statusFilter = document.getElementById('menu-filter-status')?.value || '';
+
+      const filtered = menuItems.filter(m => {
+        if (catFilter && m.cat_id !== catFilter) return false;
+        const isActive = m.is_active !== false;
+        if (statusFilter === 'active' && !isActive) return false;
+        if (statusFilter === 'inactive' && isActive) return false;
+        if (q) {
+          const hay = [
+            m.menu_code,
+            m.names?.th, m.names?.en, m.names?.ja, m.names?.zh, m.names?.ko
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById('menu-list-count');
+      if (countEl) countEl.textContent = `แสดง ${filtered.length} / ${menuItems.length} รายการ`;
+
+      tbody.innerHTML = filtered.map(m => {
         const cat = categories.find(c => c.id === m.cat_id);
         const grpSummary = (m.option_groups || []).map(g => {
           const t = g.titles?.th || g.title || 'กลุ่ม';
@@ -2763,6 +2945,15 @@ function getNextMenuCode() {
         `;
       }).join('');
     }
+
+
+
+
+
+
+
+
+
 
     // ==================== STOCK & RECIPES ====================
     window.saveStockEnabledSetting = async () => {
