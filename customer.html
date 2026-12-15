@@ -756,23 +756,30 @@ function getSelectedDeliveryAddress() {
 
 
 
-    function renderCategories() {
-      const bar = document.getElementById('category-bar');
-      if (!bar) return;
-      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
- 
-     bar.innerHTML =
+function renderCategories() {
+  const bar = document.getElementById('category-bar');
+  if (!bar) return;
+  const dict = UI_TEXT[currentLang] || UI_TEXT.th;
 
-        '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap ' +
-        (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
-        categories.map(c =>
-          '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap flex items-center gap-1 ' +
-          (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
-          (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
-          '<span>' + getCatLabel(c) + '</span></button>'
-        ).join('');
-    }
+  const sortedCategories = [...categories]
+    .map((c, idx) => ({ c, idx }))
+    .sort((a, b) => {
+      const orderA = Number.isFinite(Number(a.c.sort_order)) ? Number(a.c.sort_order) : 9999;
+      const orderB = Number.isFinite(Number(b.c.sort_order)) ? Number(b.c.sort_order) : 9999;
+      return orderA !== orderB ? orderA - orderB : a.idx - b.idx;
+    })
+    .map(item => item.c);
 
+  bar.innerHTML =
+    '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap ' +
+    (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
+    sortedCategories.map(c =>
+      '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap flex items-center gap-1 ' +
+      (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
+      (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
+      '<span>' + getCatLabel(c) + '</span></button>'
+    ).join('');
+}
 
 //--------separater--------//
 
