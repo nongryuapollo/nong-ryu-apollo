@@ -354,10 +354,15 @@
       </div>
 
 
-      <!-- Menu Items + Unlimited Option Groups (4 parameters each) -->
-      <div class="bg-white p-5 rounded-2xl shadow space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold">2. รายการอาหาร &amp; ตัวเลือกเสริม (เพิ่ม/แก้ไขทีละรายการ)</h2>
+<!-- Menu Items + Unlimited Option Groups (4 parameters each) -->
+
+<div id="sec-menu-item-form" class="bg-white p-5 rounded-2xl shadow space-y-4 scroll-mt-20">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-bold">2. รายการอาหาร &amp; ตัวเลือกเสริม (เพิ่ม/แก้ไขทีละรายการ)</h2>
+
+
+
+
           <button onclick="autoTranslateItem()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-semibold">
             🌐 แปลชื่อ &amp; คำอธิบายเมนูอัตโนมัติ
           </button>
@@ -2888,7 +2893,15 @@ window.editMenuItem = (id) => {
     builder.innerHTML = '';
     (m.option_groups || []).forEach(grp => window.addOptionGroupBuilder(grp));
   }
+
+
+
+const formSec = document.getElementById('sec-menu-item-form');
+if (formSec) {
+  formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+} else {
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 };
 
 
