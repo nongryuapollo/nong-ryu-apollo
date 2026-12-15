@@ -368,6 +368,16 @@
             <label class="font-semibold block mb-1">รหัสเมนู (Menu Code)</label>
             <input id="item-code" type="text" placeholder="เช่น M001 (เว้นว่างให้สร้างอัตโนมัติ)" class="w-full border rounded-lg p-2">
           </div>
+
+
+
+
+
+
+
+
+
+
           <div>
             <label class="font-semibold block mb-1">หมวดหมู่*</label>
             <select id="item-cat" class="w-full border rounded-lg p-2"></select>
@@ -1247,10 +1257,6 @@ onSnapshot(todayQ, (snap) => {
       initialLoadDone = true;
       renderOrdersGrid();
     });
-
-
-
-
 
 
     const msgQ = query(collection(db, 'messages_bells'), where('timestamp', '>=', getBangkokDayStartMs()));
@@ -2529,7 +2535,7 @@ window.resetCategoryForm = () => {
 
 
 
-    function renderCategories() {
+function renderCategories() {
       const sorted = [...categories].sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999));
       const list = document.getElementById('cat-list');
       const sel = document.getElementById('item-cat');
@@ -2544,15 +2550,14 @@ window.resetCategoryForm = () => {
         </span>
       `).join('');
       sel.innerHTML = sorted.map(c => `<option value="${c.id}">${c.name_th}</option>`).join('');
-    }
 
-
-const filterCat = document.getElementById('menu-filter-cat');
+      const filterCat = document.getElementById('menu-filter-cat');
       if (filterCat) {
         const prev = filterCat.value;
         filterCat.innerHTML = `<option value="">ทุกหมวดหมู่</option>` + sorted.map(c => `<option value="${c.id}">${c.name_th}</option>`).join('');
         filterCat.value = prev;
       }
+    }
 
    
 
@@ -2834,41 +2839,165 @@ function getNextMenuCode() {
 
 
 
-    window.resetMenuItemForm = () => {
-      ['edit-item-id', 'item-code', 'item-price', 'item-img', 'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
-       'item-desc-th', 'item-desc-en', 'item-desc-ja', 'item-desc-zh', 'item-desc-ko'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      document.getElementById('option-groups-builder').innerHTML = '';
-    };
 
 
 
 
-    window.editMenuItem = (id) => {
-      const m = menuItems.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('edit-item-id').value = m.id;
-      document.getElementById('item-code').value = m.menu_code || '';
-      document.getElementById('item-cat').value = m.cat_id || '';
-      document.getElementById('item-price').value = m.price || 0;
-      document.getElementById('item-img').value = m.image_url || '';
-      document.getElementById('item-name-th').value = m.names?.th || '';
-      document.getElementById('item-name-en').value = m.names?.en || '';
-      document.getElementById('item-name-ja').value = m.names?.ja || '';
-      document.getElementById('item-name-zh').value = m.names?.zh || '';
-      document.getElementById('item-name-ko').value = m.names?.ko || '';
-      document.getElementById('item-desc-th').value = m.descriptions?.th || '';
-      document.getElementById('item-desc-en').value = m.descriptions?.en || '';
-      document.getElementById('item-desc-ja').value = m.descriptions?.ja || '';
-      document.getElementById('item-desc-zh').value = m.descriptions?.zh || '';
-      document.getElementById('item-desc-ko').value = m.descriptions?.ko || '';
+window.resetMenuItemForm = () => {
+  ['edit-item-id', 'item-code', 'item-sort-order', 'item-price', 'item-img',
+   'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
+   'item-desc-th', 'item-desc-en', 'item-desc-ja', 'item-desc-zh', 'item-desc-ko'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const builder = document.getElementById('option-groups-builder');
+  if (builder) builder.innerHTML = '';
+};
 
-      const builder = document.getElementById('option-groups-builder');
-      builder.innerHTML = '';
-      (m.option_groups || []).forEach(grp => window.addOptionGroupBuilder(grp));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+window.editMenuItem = (id) => {
+  const m = (menuItems || []).find(x => x.id === id);
+  if (!m) return;
+
+  const setVal = (domId, val) => {
+    const el = document.getElementById(domId);
+    if (el) el.value = val ?? '';
+  };
+
+  setVal('edit-item-id', m.id);
+  setVal('item-code', m.menu_code || '');
+  setVal(
+    'item-sort-order',
+    (m.sort_order !== '' && m.sort_order !== null && m.sort_order !== undefined) ? m.sort_order : ''
+  );
+  setVal('item-cat', m.cat_id || '');
+  setVal('item-price', m.price ?? 0);
+  setVal('item-img', m.image_url || '');
+  setVal('item-name-th', m.names?.th || '');
+  setVal('item-name-en', m.names?.en || '');
+  setVal('item-name-ja', m.names?.ja || '');
+  setVal('item-name-zh', m.names?.zh || '');
+  setVal('item-name-ko', m.names?.ko || '');
+  setVal('item-desc-th', m.descriptions?.th || '');
+  setVal('item-desc-en', m.descriptions?.en || '');
+  setVal('item-desc-ja', m.descriptions?.ja || '');
+  setVal('item-desc-zh', m.descriptions?.zh || '');
+  setVal('item-desc-ko', m.descriptions?.ko || '');
+
+  const builder = document.getElementById('option-groups-builder');
+  if (builder) {
+    builder.innerHTML = '';
+    (m.option_groups || []).forEach(grp => window.addOptionGroupBuilder(grp));
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+
+
+
+
+
+function compareMenuItemsOrder(a, b) {
+      const hasOrderA = a?.sort_order !== '' && a?.sort_order !== null && a?.sort_order !== undefined && Number.isFinite(Number(a.sort_order));
+      const hasOrderB = b?.sort_order !== '' && b?.sort_order !== null && b?.sort_order !== undefined && Number.isFinite(Number(b.sort_order));
+
+      if (hasOrderA && hasOrderB) {
+        const diff = Number(a.sort_order) - Number(b.sort_order);
+        if (diff !== 0) return diff;
+      } else if (hasOrderA !== hasOrderB) {
+        return hasOrderA ? -1 : 1;
+      }
+
+      const codeA = String(a?.menu_code || '').trim();
+      const codeB = String(b?.menu_code || '').trim();
+      if (codeA && codeB) {
+        return codeA.localeCompare(codeB, undefined, { numeric: true, sensitivity: 'base' });
+      }
+      if (codeA !== codeB) return codeA ? -1 : 1;
+
+      return String(a?.names?.th || '').localeCompare(String(b?.names?.th || ''), 'th');
+    }
+
+
+
+
+
+
+
+
+function renderMenuItemsTable() {
+  const tbody = document.getElementById('menu-items-tbody');
+  if (!tbody) return;
+
+  const q = (document.getElementById('menu-search-input')?.value || '').trim().toLowerCase();
+  const catFilter = document.getElementById('menu-filter-cat')?.value || '';
+  const statusFilter = document.getElementById('menu-filter-status')?.value || '';
+
+  const filtered = (menuItems || [])
+    .filter(m => {
+      if (catFilter && m.cat_id !== catFilter) return false;
+      const isActive = m.is_active !== false;
+      if (statusFilter === 'active' && !isActive) return false;
+      if (statusFilter === 'inactive' && isActive) return false;
+      if (q) {
+        const hay = [
+          m.menu_code,
+          m.names?.th, m.names?.en, m.names?.ja, m.names?.zh, m.names?.ko
+        ].filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort(compareMenuItemsOrder);
+
+  const countEl = document.getElementById('menu-list-count');
+  if (countEl) countEl.textContent = `แสดง ${filtered.length} / ${(menuItems || []).length} รายการ`;
+
+  tbody.innerHTML = filtered.map(m => {
+    const cat = (categories || []).find(c => c.id === m.cat_id);
+    const grpSummary = (m.option_groups || []).map(g => {
+      const t = g.titles?.th || g.title || 'กลุ่ม';
+      return `${t} (${(g.choices || []).length})`;
+    }).join(', ');
+    return `
+      <tr class="border-b">
+        <td class="p-2 border font-mono text-xs">${m.menu_code || '-'}</td>
+        <td class="p-2 border">${m.image_url ? `<img src="${m.image_url}" class="w-12 h-12 object-cover rounded">` : '-'}</td>
+        <td class="p-2 border font-semibold">${m.names?.th || ''}</td>
+        <td class="p-2 border">${cat?.name_th || '-'}</td>
+        <td class="p-2 border">${m.price} ฿</td>
+        <td class="p-2 border text-xs text-slate-600">${grpSummary || '-'}</td>
+        <td class="p-2 border">
+          <button type="button" onclick="toggleMenuActive('${m.id}', ${m.is_active !== false})" class="px-2 py-0.5 rounded text-xs font-bold ${m.is_active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+            ${m.is_active !== false ? 'เปิดขาย' : 'ปิดชั่วคราว'}
+          </button>
+        </td>
+        <td class="p-2 border space-x-2 text-xs">
+          <button type="button" onclick="editMenuItem('${m.id}')" class="text-blue-600 font-semibold">แก้ไข</button>
+          <button type="button" onclick="deleteMenuItem('${m.id}')" class="text-red-600 font-semibold">ลบ</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+window.renderMenuItemsTable = renderMenuItemsTable;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     window.toggleMenuActive = async (id, cur) => {
       await updateDoc(doc(db, 'menu_items', id), { is_active: !cur });
@@ -2894,57 +3023,9 @@ window.resetMenuListFilters = () => {
       renderMenuItemsTable();
     };
 
-    function renderMenuItemsTable() {
-      const tbody = document.getElementById('menu-items-tbody');
-      const q = (document.getElementById('menu-search-input')?.value || '').trim().toLowerCase();
-      const catFilter = document.getElementById('menu-filter-cat')?.value || '';
-      const statusFilter = document.getElementById('menu-filter-status')?.value || '';
 
-      const filtered = menuItems.filter(m => {
-        if (catFilter && m.cat_id !== catFilter) return false;
-        const isActive = m.is_active !== false;
-        if (statusFilter === 'active' && !isActive) return false;
-        if (statusFilter === 'inactive' && isActive) return false;
-        if (q) {
-          const hay = [
-            m.menu_code,
-            m.names?.th, m.names?.en, m.names?.ja, m.names?.zh, m.names?.ko
-          ].filter(Boolean).join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
 
-      const countEl = document.getElementById('menu-list-count');
-      if (countEl) countEl.textContent = `แสดง ${filtered.length} / ${menuItems.length} รายการ`;
 
-      tbody.innerHTML = filtered.map(m => {
-        const cat = categories.find(c => c.id === m.cat_id);
-        const grpSummary = (m.option_groups || []).map(g => {
-          const t = g.titles?.th || g.title || 'กลุ่ม';
-          return `${t} (${(g.choices || []).length})`;
-        }).join(', ');
-        return `
-          <tr class="border-b">
-            <td class="p-2 border font-mono text-xs">${m.menu_code || '-'}</td>
-            <td class="p-2 border">${m.image_url ? `<img src="${m.image_url}" class="w-12 h-12 object-cover rounded">` : '-'}</td>
-            <td class="p-2 border font-semibold">${m.names?.th || ''}</td>
-            <td class="p-2 border">${cat?.name_th || '-'}</td>
-            <td class="p-2 border">${m.price} ฿</td>
-            <td class="p-2 border text-xs text-slate-600">${grpSummary || '-'}</td>
-            <td class="p-2 border">
-              <button onclick="toggleMenuActive('${m.id}', ${m.is_active !== false})" class="px-2 py-0.5 rounded text-xs font-bold ${m.is_active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-                ${m.is_active !== false ? 'เปิดขาย' : 'ปิดชั่วคราว'}
-              </button>
-            </td>
-            <td class="p-2 border space-x-2 text-xs">
-              <button onclick="editMenuItem('${m.id}')" class="text-blue-600 font-semibold">แก้ไข</button>
-              <button onclick="deleteMenuItem('${m.id}')" class="text-red-600 font-semibold">ลบ</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
 
 
 
