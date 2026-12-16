@@ -435,7 +435,7 @@
 
 
       th: {
-        change_mode: 'บัญชี', signin_title: 'เข้าสู่ระบบ & รูปแบบการสั่งซื้อ',
+        change_mode: 'ประเภท', signin_title: 'เข้าสู่ระบบ & ประเภทการสั่งซื้อ',
         name_label: 'ชื่อ (Name)*', tel_label: 'เบอร์โทรศัพท์ (Tel)*', order_mode_label: 'รูปแบบการสั่งซื้อ',
         mode_dine_in: 'ทานในร้าน', mode_pickup: 'รับกลับบ้าน', mode_delivery: 'ส่งถึงที่',
         table_no: 'หมายเลขโต๊ะ', delivery_addr: 'ที่อยู่จัดส่ง', change_addr: 'เปลี่ยนที่อยู่',
@@ -486,7 +486,7 @@
 
 
       ja: {
-        change_mode: 'アカウント', signin_title: 'ログインと注文方法の選択',
+        change_mode: '方法', signin_title: 'ログインと注文方法の選択',
         name_label: 'お名前*', tel_label: '電話番号*', order_mode_label: '注文方法を選択',
         mode_dine_in: '店内飲食', mode_pickup: 'テイクアウト', mode_delivery: 'デリバリー',
         table_no: 'テーブル番号', delivery_addr: 'お届け先住所', change_addr: '住所を変更',
@@ -512,7 +512,7 @@
 
 
       zh: {
-        change_mode: '账号', signin_title: '登录并选择点餐方式',
+        change_mode: '方式', signin_title: '登录并选择点餐方式',
         name_label: '姓名*', tel_label: '电话*', order_mode_label: '选择点餐方式',
         mode_dine_in: '堂食', mode_pickup: '自取', mode_delivery: '外卖',
         table_no: '桌号', delivery_addr: '配送地址', change_addr: '更换地址',
@@ -538,7 +538,7 @@
 
 
       ko: {
-        change_mode: '계정', signin_title: '로그인 및 주문 방식 선택',
+        change_mode: '방식', signin_title: '로그인 및 주문 방식 선택',
         name_label: '이름*', tel_label: '전화번호*', order_mode_label: '주문 방식 선택',
         mode_dine_in: '매장 식사', mode_pickup: '포장', mode_delivery: '배달',
         table_no: '테이블 번호', delivery_addr: '배달 주소', change_addr: '주소 변경',
@@ -835,15 +835,7 @@ function compareMenuItemsOrder(a, b) {
 
 
 
-
-
-
-
-
-
-
-
-    function renderMenu() {
+function renderMenu() {
       const box = document.getElementById('menu-content');
       if (!box) return;
       const groups = selectedCategory === 'ALL' ? categories : categories.filter(c => c.id === selectedCategory);
@@ -851,8 +843,8 @@ function compareMenuItemsOrder(a, b) {
 
       box.innerHTML = groups.map(cat => {
         const items = menuItems
-  	.filter(m => m.cat_id === cat.id)
-  	.sort(compareMenuItemsOrder);
+          .filter(m => m.cat_id === cat.id)
+          .sort(compareMenuItemsOrder);
         if (!items.length) return '';
         const withImg = items.filter(i => !!i.image_url);
         const withoutImg = items.filter(i => !i.image_url);
@@ -868,31 +860,35 @@ function compareMenuItemsOrder(a, b) {
         if (menuViewMode === 'thumb') {
           return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4"><h3 class="font-bold text-base mb-3">' + getCatLabel(cat) + '</h3><div class="divide-y divide-yellow-100">' +
             items.map(it =>
-              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div class="flex items-center gap-3">' +
-              (it.image_url ? '<img src="' + it.image_url + '" class="w-12 h-12 rounded-lg object-cover">' : '<div class="w-12 h-12 rounded-lg bg-yellow-50 border border-yellow-200 flex items-center justify-center text-[10px] text-amber-700">No Img</div>') +
-              '<div>' + badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75">' + getItemDesc(it) + '</div></div></div>' +
-              '<div class="font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
+              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+              (it.image_url
+                ? '<img src="' + it.image_url + '" class="w-12 h-12 rounded-lg object-cover shrink-0 block" style="width:48px;height:48px;object-fit:cover;flex-shrink:0;display:block;">'
+                : '<div class="w-12 h-12 rounded-lg bg-yellow-50 border border-yellow-200 flex items-center justify-center text-[10px] text-amber-700 shrink-0" style="width:48px;height:48px;flex-shrink:0;">No Img</div>') +
+              '<div class="min-w-0">' + badgeHTML(it.id) + '<div class="font-bold text-sm truncate">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75 line-clamp-1">' + getItemDesc(it) + '</div></div></div>' +
+              '<div class="font-bold text-amber-700 text-sm shrink-0">฿' + Number(it.price).toFixed(0) + '</div></div>'
             ).join('') + '</div></div>';
         }
 
         return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4 space-y-4"><div class="flex items-center gap-2 border-b border-yellow-100 pb-2">' +
-          (cat.image_url ? '<img src="' + cat.image_url + '" class="w-9 h-9 rounded-lg object-cover">' : '') +
+          (cat.image_url ? '<img src="' + cat.image_url + '" class="w-9 h-9 rounded-lg object-contain shrink-0 block" style="width:36px;height:36px;object-fit:cover;flex-shrink:0;display:block;">' : '') +
           '<h3 class="font-bold text-base">' + getCatLabel(cat) + '</h3></div>' +
 
-	  (withImg.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + withImg.map(it =>
-
-            '<div onclick="openItemModal(\'' + it.id + '\')" class="border border-yellow-200 hover:border-yellow-400 rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between bg-white"><div>' +
-            '<img src="' + it.image_url + '" class="w-full h-32 object-cover"><div class="p-2.5">' + badgeHTML(it.id) +
+          (withImg.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + withImg.map(it =>
+            '<div onclick="openItemModal(\'' + it.id + '\')" class="border border-yellow-200 hover:border-yellow-400 rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between bg-white min-w-0">' +
+            '<div class="min-w-0 bg-gray-100"><img src="' + it.image_url + '" class="w-full h-32 object-contain block" style="width:100%;height:128px;object-fit:contain;display:block;">' +
+            '<div class="p-2.5">' + badgeHTML(it.id) +
             '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75 line-clamp-2">' + getItemDesc(it) + '</div></div></div>' +
             '<div class="px-2.5 pb-2.5 font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
           ).join('') + '</div>' : '') +
           (withoutImg.length ? '<div class="divide-y divide-yellow-100 border-t border-yellow-100 pt-2">' + withoutImg.map(it =>
-            '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex justify-between items-start gap-2 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div>' +
+            '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex justify-between items-start gap-2 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div class="min-w-0">' +
             badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75">' + getItemDesc(it) + '</div></div>' +
-            '<div class="font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
+            '<div class="font-bold text-amber-700 text-sm shrink-0">฿' + Number(it.price).toFixed(0) + '</div></div>'
           ).join('') + '</div>' : '') + '</div>';
       }).join('');
     }
+
 
 
 //--------separater--------//
