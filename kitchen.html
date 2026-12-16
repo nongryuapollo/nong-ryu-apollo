@@ -367,21 +367,33 @@
             🌐 แปลชื่อ &amp; คำอธิบายเมนูอัตโนมัติ
           </button>
         </div>
-        <input type="hidden" id="edit-item-id">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+
+
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div>
+            <label class="font-semibold block mb-1">ลำดับแสดงผล (Sort Order)</label>
+            <input id="item-sort-order" type="number" min="1" placeholder="เช่น 1, 2..." class="w-full border rounded-lg p-2">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">หมายเหตุเมนู (Remark — เช่น เมนูแนะนำ / Recommended)</label>
+            <input id="item-remark" type="text" placeholder="เช่น เมนูแนะนำ, เผ็ดน้อย" class="w-full border rounded-lg p-2">
+          </div>
+        </div>
+
+
+
+
+
+
+
+        <input type="hidden" id="edit-item-id">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm"> 
+   
+        <div>
             <label class="font-semibold block mb-1">รหัสเมนู (Menu Code)</label>
             <input id="item-code" type="text" placeholder="เช่น M001 (เว้นว่างให้สร้างอัตโนมัติ)" class="w-full border rounded-lg p-2">
           </div>
-
-
-
-
-
-
-
-
-
 
           <div>
             <label class="font-semibold block mb-1">หมวดหมู่*</label>
@@ -466,25 +478,17 @@
         </div>
 
 
-
-
-
-
-
-
-
-
-
-
-        <div class="overflow-x-auto pt-4">
+       <div class="overflow-x-auto pt-4">
           <table class="w-full text-sm text-left border">
             <thead class="bg-slate-100">
               <tr>
+                <th class="p-2 border">ลำดับ</th>
                 <th class="p-2 border">รหัส</th>
                 <th class="p-2 border">รูป</th>
                 <th class="p-2 border">ชื่อเมนู</th>
                 <th class="p-2 border">หมวด</th>
                 <th class="p-2 border">ราคา</th>
+                <th class="p-2 border">หมายเหตุ</th>
                 <th class="p-2 border">กลุ่มตัวเลือก</th>
                 <th class="p-2 border">สถานะ</th>
                 <th class="p-2 border">จัดการ</th>
@@ -2039,8 +2043,10 @@ onSnapshot(todayQ, (snap) => {
 
 
     // ==================== BULK CSV / GOOGLE SHEETS TABLE & BATCH IMPORT ====================
-    const CSV_HEADERS = [
-'menu_code', 'category_th', 'price',
+
+
+const CSV_HEADERS = [
+      'menu_code', 'sort_order', 'remark', 'category_th', 'price',
       'name_th', 'name_en', 'name_ja', 'name_zh', 'name_ko',
       'desc_th', 'desc_en', 'desc_ja', 'desc_zh', 'desc_ko',
       'image_url', 'option_code',
@@ -2050,12 +2056,25 @@ onSnapshot(todayQ, (snap) => {
       'choice_price'
     ];
 
+
+
+
     function csvEscape(v) {
       const s = String(v ?? '');
       return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
 
+
+
+function escapeAttr(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
 
 
@@ -2065,25 +2084,35 @@ onSnapshot(todayQ, (snap) => {
       const tbody = document.getElementById('bulk-preview-tbody');
       document.getElementById('bulk-row-status').textContent = `พร้อมนำเข้า: ${bulkRows.length} แถว`;
       tbody.innerHTML = bulkRows.map((r, i) => `
-        <tr>
-          <td class="p-1 border"><input value="${r.menu_code}" onchange="bulkRows[${i}].menu_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.category_th}" onchange="bulkRows[${i}].category_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input type="number" value="${r.price}" onchange="bulkRows[${i}].price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.name_th}" onchange="bulkRows[${i}].name_th=this.value" class="w-28 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.name_en}" onchange="bulkRows[${i}].name_en=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.name_ja}" onchange="bulkRows[${i}].name_ja=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.name_zh}" onchange="bulkRows[${i}].name_zh=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.name_ko}" onchange="bulkRows[${i}].name_ko=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.option_code}" onchange="bulkRows[${i}].option_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.group_th}" onchange="bulkRows[${i}].group_th=this.value" class="w-20 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.multiple}" onchange="bulkRows[${i}].multiple=this.value" class="w-12 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.top_up}" onchange="bulkRows[${i}].top_up=this.value" class="w-12 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.has_qty}" onchange="bulkRows[${i}].has_qty=this.value" class="w-12 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.has_price}" onchange="bulkRows[${i}].has_price=this.value" class="w-12 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input value="${r.choice_th}" onchange="bulkRows[${i}].choice_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
-          <td class="p-1 border"><input type="number" value="${r.choice_price}" onchange="bulkRows[${i}].choice_price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
+
+
+<tr>
+          <td class="p-1 border"><input value="${escapeAttr(r.menu_code)}" onchange="bulkRows[${i}].menu_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${escapeAttr(r.sort_order ?? '')}" onchange="bulkRows[${i}].sort_order=this.value===''?null:Number(this.value)" class="w-14 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.remark ?? '')}" onchange="bulkRows[${i}].remark=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.category_th)}" onchange="bulkRows[${i}].category_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${escapeAttr(r.price)}" onchange="bulkRows[${i}].price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.name_th)}" onchange="bulkRows[${i}].name_th=this.value" class="w-28 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.name_en)}" onchange="bulkRows[${i}].name_en=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.name_ja)}" onchange="bulkRows[${i}].name_ja=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.name_zh)}" onchange="bulkRows[${i}].name_zh=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.name_ko)}" onchange="bulkRows[${i}].name_ko=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.option_code)}" onchange="bulkRows[${i}].option_code=this.value" class="w-16 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.group_th)}" onchange="bulkRows[${i}].group_th=this.value" class="w-20 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.multiple)}" onchange="bulkRows[${i}].multiple=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.top_up)}" onchange="bulkRows[${i}].top_up=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.has_qty)}" onchange="bulkRows[${i}].has_qty=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.has_price)}" onchange="bulkRows[${i}].has_price=this.value" class="w-12 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input value="${escapeAttr(r.choice_th)}" onchange="bulkRows[${i}].choice_th=this.value" class="w-24 border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${escapeAttr(r.choice_price)}" onchange="bulkRows[${i}].choice_price=Number(this.value||0)" class="w-16 border rounded px-1 py-0.5"></td>
           <td class="p-1 border text-center"><button type="button" onclick="bulkRows.splice(${i},1); renderBulkPreviewTable()" class="text-red-500 font-bold">✕</button></td>
         </tr>
+
+
+
+
+
+
       `).join('');
     }
 
@@ -2096,6 +2125,10 @@ onSnapshot(todayQ, (snap) => {
 function sanitizeCsvField(v) {
       return String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
     }
+
+
+
+
 
     function exportSafeImageUrl(url) {
       const s = sanitizeCsvField(url);
@@ -2171,13 +2204,37 @@ function parseDelimitedText(text) {
       const firstCells = splitLine(lines[0]).map(c => c.toLowerCase());
       const hasHeader = firstCells.includes('name_th') || firstCells.includes('menu_code');
       const dataLines = hasHeader ? lines.slice(1) : lines;
+      const hasRemarkAndSort = firstCells.includes('remark') && firstCells.includes('sort_order');
       const isLegacy18Col = hasHeader && !firstCells.includes('desc_en') && !firstCells.includes('group_en');
 
-      return dataLines.map((line, idx) => {
+
+return dataLines.map((line, idx) => {
         const c = splitLine(line);
+        if (hasRemarkAndSort) {
+          return {
+            menu_code: c[0] || `M${String(idx + 1).padStart(3, '0')}`,
+            sort_order: c[1] !== undefined && c[1] !== '' ? Number(c[1]) : null,
+            remark: c[2] || '',
+            category_th: c[3] || '',
+            price: Number(c[4] || 0),
+            name_th: c[5] || '', name_en: c[6] || '', name_ja: c[7] || '', name_zh: c[8] || '', name_ko: c[9] || '',
+            desc_th: c[10] || '', desc_en: c[11] || '', desc_ja: c[12] || '', desc_zh: c[13] || '', desc_ko: c[14] || '',
+            image_url: c[15] || '',
+            option_code: c[16] || '',
+            group_th: c[17] || '', group_en: c[18] || '', group_ja: c[19] || '', group_zh: c[20] || '', group_ko: c[21] || '',
+            multiple: c[22] || 'no',
+            top_up: c[23] || 'yes',
+            has_qty: c[24] || 'no',
+            has_price: c[25] || 'yes',
+            choice_th: c[26] || '', choice_en: c[27] || '', choice_ja: c[28] || '', choice_zh: c[29] || '', choice_ko: c[30] || '',
+            choice_price: Number(c[31] || 0)
+          };
+        }
         if (isLegacy18Col) {
           return {
             menu_code: c[0] || `M${String(idx + 1).padStart(3, '0')}`,
+            sort_order: null,
+            remark: '',
             category_th: c[1] || '',
             price: Number(c[2] || 0),
             name_th: c[3] || '', name_en: c[4] || '', name_ja: c[5] || '', name_zh: c[6] || '', name_ko: c[7] || '',
@@ -2196,6 +2253,8 @@ function parseDelimitedText(text) {
 
         return {
           menu_code: c[0] || `M${String(idx + 1).padStart(3, '0')}`,
+          sort_order: null,
+          remark: '',
           category_th: c[1] || '',
           price: Number(c[2] || 0),
           name_th: c[3] || '', name_en: c[4] || '', name_ja: c[5] || '', name_zh: c[6] || '', name_ko: c[7] || '',
@@ -2211,13 +2270,22 @@ function parseDelimitedText(text) {
           choice_price: Number(c[29] || 0)
         };
       });
+
+
+
+
+
     }
+
+
+
+
 
     window.downloadMenuCsvTemplate = () => {
       const sample = [
         CSV_HEADERS.join(','),
         [
-          'M001', 'อาหารจานเดียว', 60,
+          'M001', 1, 'เมนูแนะนำ', 'อาหารจานเดียว', 60,
           'ผัดกระเพราหมูสับ', 'Stir-fried Minced Pork with Basil', '豚ひき肉のガパオ炒め', '泰式罗勒炒猪肉碎', '돼지고기 바질 볶음',
           'ผัดกระเพราหอมใบกระเพรา', 'Fragrant holy basil pork stir-fry', 'ホーリーバジル香る豚ひき肉炒め', '香浓圣罗勒炒猪肉末', '거룩한 바질 향의 돼지고기 볶음',
           '', 'OPT01',
@@ -2226,6 +2294,8 @@ function parseDelimitedText(text) {
           'เผ็ดมาก', 'Very spicy', '激辛', '特辣', '매운맛',
           0
         ].map(csvEscape).join(',')
+
+
       ].join('\n');
       const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -2234,18 +2304,30 @@ function parseDelimitedText(text) {
       a.click();
     };
 
+
+
+
+
+
     window.exportCurrentMenuToCsv = () => {
       const rows = [CSV_HEADERS.join(',')];
       menuItems.forEach((m, idx) => {
         const cat = categories.find(c => c.id === m.cat_id)?.name_th || '';
         const code = m.menu_code || `M${String(idx + 1).padStart(3, '0')}`;
-        const safeImg = exportSafeImageUrl(m.image_url);
+  
+  
+        const safeImg = sanitizeCsvField(m.image_url);
+    	const sortOrder = m.sort_order ?? '';
+    	const remark = m.remark || '';
+
+
         const desc = m.descriptions || {};
         const groups = m.option_groups || [];
 
-        if (!groups.length) {
+
+if (!groups.length) {
           rows.push([
-            code, cat, m.price || 0,
+            code, sortOrder, remark, cat, m.price || 0,
             m.names?.th || '', m.names?.en || '', m.names?.ja || '', m.names?.zh || '', m.names?.ko || '',
             desc.th || '', desc.en || '', desc.ja || '', desc.zh || '', desc.ko || '',
             safeImg, '',
@@ -2256,14 +2338,21 @@ function parseDelimitedText(text) {
           ].map(csvEscape).join(','));
         } else {
           groups.forEach((g, gIdx) => {
-            const cfg = getGroupConfig(g);
+            const cfg = typeof getGroupConfig === 'function'
+              ? getGroupConfig(g)
+              : {
+                  isMultiple: Boolean(g.multiple || g.mode === 'multiple'),
+                  isTopUp: g.top_up !== false,
+                  hasQty: Boolean(g.has_qty),
+                  hasPrice: g.has_price !== false
+                };
             const gTitles = g.titles || {};
             const gTh = gTitles.th || g.title || '';
             (g.choices || []).forEach((ch, cIdx) => {
               const chLabels = ch.labels || {};
               const chTh = chLabels.th || ch.label || '';
               rows.push([
-                code, cat, m.price || 0,
+                code, sortOrder, remark, cat, m.price || 0,
                 m.names?.th || '', m.names?.en || '', m.names?.ja || '', m.names?.zh || '', m.names?.ko || '',
                 desc.th || '', desc.en || '', desc.ja || '', desc.zh || '', desc.ko || '',
                 safeImg, ch.option_code || `OPT${gIdx + 1}_${cIdx + 1}`,
@@ -2278,6 +2367,10 @@ function parseDelimitedText(text) {
             });
           });
         }
+
+
+
+
       });
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -2286,9 +2379,21 @@ function parseDelimitedText(text) {
       a.click();
     };
 
+
+
+
+
+
+
+
+
     window.addBlankBulkRow = () => {
       bulkRows.push({
         menu_code: `M${String(menuItems.length + bulkRows.length + 1).padStart(3, '0')}`,
+
+        sort_order: r.sort_order !== '' && r.sort_order !== null && r.sort_order !== undefined ? Number(r.sort_order) : null,
+        remark: (r.remark || '').trim(),
+
         category_th: categories[0]?.name_th || '',
         price: 0,
         name_th: '', name_en: '', name_ja: '', name_zh: '', name_ko: '',
@@ -2302,7 +2407,10 @@ function parseDelimitedText(text) {
       renderBulkPreviewTable();
     };
 
-    window.importBulkTableToFirestore = async () => {
+
+
+
+window.importBulkTableToFirestore = async () => {
       const validRows = bulkRows.filter(r => r.name_th && r.name_th.trim());
       if (!validRows.length) return alert('ไม่มีแถวที่มีชื่อเมนู (ไทย) สำหรับนำเข้า');
 
@@ -2323,6 +2431,10 @@ function parseDelimitedText(text) {
         if (!grouped.has(key)) {
           grouped.set(key, {
             menu_code: key,
+            sort_order: r.sort_order !== '' && r.sort_order !== null && r.sort_order !== undefined
+              ? Number(r.sort_order)
+              : null,
+            remark: (r.remark || '').trim(),
             category_th: (r.category_th || '').trim(),
             price: Number(r.price || 0),
             image_url: (r.image_url || '').trim(),
@@ -2343,6 +2455,7 @@ function parseDelimitedText(text) {
             optionGroupsMap: new Map()
           });
         }
+
         const entry = grouped.get(key);
         if (r.group_th && r.group_th.trim()) {
           const gKey = r.group_th.trim();
@@ -2362,20 +2475,27 @@ function parseDelimitedText(text) {
               choices: []
             });
           }
+
           if (r.choice_th && r.choice_th.trim()) {
             const grpObj = entry.optionGroupsMap.get(gKey);
             const chTh = r.choice_th.trim();
-            grpObj.choices.push({
-              option_code: (r.option_code || `OPT_${grpObj.choices.length + 1}`).trim(),
-              labels: {
-                th: chTh,
-                en: (r.choice_en || chTh).trim(),
-                ja: (r.choice_ja || chTh).trim(),
-                zh: (r.choice_zh || chTh).trim(),
-                ko: (r.choice_ko || chTh).trim()
-              },
-              price: grpObj.has_price ? Number(r.choice_price || 0) : 0
-            });
+            const chCode = (r.option_code || `OPT_${grpObj.choices.length + 1}`).trim();
+            const isDup = grpObj.choices.some(
+              existingCh => existingCh.option_code === chCode && existingCh.labels?.th === chTh
+            );
+            if (!isDup) {
+              grpObj.choices.push({
+                option_code: chCode,
+                labels: {
+                  th: chTh,
+                  en: (r.choice_en || chTh).trim(),
+                  ja: (r.choice_ja || chTh).trim(),
+                  zh: (r.choice_zh || chTh).trim(),
+                  ko: (r.choice_ko || chTh).trim()
+                },
+                price: grpObj.has_price ? Number(r.choice_price || 0) : 0
+              });
+            }
           }
         }
       });
@@ -2386,6 +2506,8 @@ function parseDelimitedText(text) {
           existingId: existingItem?.id || null,
           data: {
             menu_code: g.menu_code,
+            sort_order: g.sort_order,
+            remark: g.remark,
             cat_id: catMap.get(g.category_th) || categories[0]?.id || '',
             price: g.price,
             image_url: g.image_url,
@@ -2414,7 +2536,6 @@ function parseDelimitedText(text) {
 
 
 
-
 window.clearBulkPreviewTable = () => {
       bulkRows = [];
       const fileInp = document.getElementById('bulk-csv-file');
@@ -2429,7 +2550,8 @@ window.clearBulkPreviewTable = () => {
 
 
     // ==================== MENU MANAGEMENT + UNLIMITED OPTION GROUPS ====================
-    async function translateText(text, targetLang) {
+ 
+   async function translateText(text, targetLang) {
       if (!text) return '';
       try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
@@ -2606,11 +2728,11 @@ function renderCategories() {
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
-          <input class="grp-title-th border rounded p-1.5" placeholder="ชื่อกลุ่ม (ไทย)* เช่น เนื้อสัตว์" value="${titleTh}">
-          <input class="grp-title-en border rounded p-1.5" placeholder="Title (EN)" value="${titleEn}">
-          <input class="grp-title-ja border rounded p-1.5" placeholder="タイトル (JA)" value="${titleJa}">
-          <input class="grp-title-zh border rounded p-1.5" placeholder="标题 (ZH)" value="${titleZh}">
-          <input class="grp-title-ko border rounded p-1.5" placeholder="그룹명 (KO)" value="${titleKo}">
+          <input class="grp-title-th border rounded p-1.5" placeholder="ชื่อกลุ่ม (ไทย)* เช่น เนื้อสัตว์" value="${escapeAttr(titleTh)}">
+          <input class="grp-title-en border rounded p-1.5" placeholder="Title (EN)" value="${escapeAttr(titleEn)}">
+          <input class="grp-title-ja border rounded p-1.5" placeholder="タイトル (JA)" value="${escapeAttr(titleJa)}">
+          <input class="grp-title-zh border rounded p-1.5" placeholder="标题 (ZH)" value="${escapeAttr(titleZh)}">
+          <input class="grp-title-ko border rounded p-1.5" placeholder="그룹명 (KO)" value="${escapeAttr(titleKo)}">
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border rounded-lg p-2 text-xs">
@@ -2644,6 +2766,9 @@ function renderCategories() {
       window.toggleGroupPriceInputs(gId, hasPrice);
     };
 
+
+
+
     window.addOptionChoiceRow = (gId, ch = null) => {
       const grpEl = document.getElementById(gId);
       if (!grpEl) return;
@@ -2660,16 +2785,23 @@ function renderCategories() {
 
       const row = document.createElement('div');
       row.className = 'opt-choice-row grid grid-cols-2 sm:grid-cols-8 gap-1.5 items-center text-xs bg-slate-50/70 p-1.5 rounded-lg border';
-      row.innerHTML = `
-        <input class="ch-code border rounded p-1.5 bg-white" placeholder="รหัส (OPT01)" value="${optCode}">
-        <input class="ch-th border rounded p-1.5 bg-white" placeholder="ตัวเลือก (ไทย)*" value="${lTh}">
-        <input class="ch-en border rounded p-1.5 bg-white" placeholder="EN" value="${lEn}">
-        <input class="ch-ja border rounded p-1.5 bg-white" placeholder="JA" value="${lJa}">
-        <input class="ch-zh border rounded p-1.5 bg-white" placeholder="ZH" value="${lZh}">
-        <input class="ch-ko border rounded p-1.5 bg-white" placeholder="KO" value="${lKo}">
-        <input class="ch-price border rounded p-1.5 bg-white ${hasPrice ? '' : 'opacity-40 bg-slate-100'}" type="number" step="0.01" placeholder="ราคา (฿)" value="${priceVal}" ${hasPrice ? '' : 'disabled'}>
+
+
+row.innerHTML = `
+        <input class="ch-code border rounded p-1.5 bg-white" placeholder="รหัส (OPT01)" value="${escapeAttr(optCode)}">
+        <input class="ch-th border rounded p-1.5 bg-white" placeholder="ตัวเลือก (ไทย)*" value="${escapeAttr(lTh)}">
+        <input class="ch-en border rounded p-1.5 bg-white" placeholder="EN" value="${escapeAttr(lEn)}">
+        <input class="ch-ja border rounded p-1.5 bg-white" placeholder="JA" value="${escapeAttr(lJa)}">
+        <input class="ch-zh border rounded p-1.5 bg-white" placeholder="ZH" value="${escapeAttr(lZh)}">
+        <input class="ch-ko border rounded p-1.5 bg-white" placeholder="KO" value="${escapeAttr(lKo)}">
+        <input class="ch-price border rounded p-1.5 bg-white ${hasPrice ? '' : 'opacity-40 bg-slate-100'}" type="number" step="0.01" placeholder="ราคา (฿)" value="${escapeAttr(priceVal)}" ${hasPrice ? '' : 'disabled'}>
         <button type="button" onclick="this.parentElement.remove()" class="text-red-500 font-bold text-center hover:bg-red-50 py-1 rounded">✕ ลบ</button>
       `;
+
+
+
+
+
       list.appendChild(row);
     };
 
@@ -2683,6 +2815,10 @@ function renderCategories() {
         if (!enabled) inp.value = '0';
       });
     };
+
+
+
+
 
     window.autoTranslateOptionGroup = async (gId) => {
       const grpEl = document.getElementById(gId);
@@ -2703,6 +2839,10 @@ function renderCategories() {
         row.querySelector('.ch-ko').value = await translateText(cTh, 'ko');
       }
     };
+
+
+
+
 
     function collectOptionGroupsFromBuilder() {
       const cards = [...document.querySelectorAll('#option-groups-builder .opt-group-card')];
@@ -2789,7 +2929,7 @@ function getNextMenuCode() {
 
 
 
-    window.saveMenuItem = async () => {
+window.saveMenuItem = async () => {
       const nameTh = document.getElementById('item-name-th').value.trim();
       const price = Number(document.getElementById('item-price').value || 0);
       if (!nameTh) return alert('กรุณากรอกชื่อเมนูภาษาไทย');
@@ -2797,6 +2937,11 @@ function getNextMenuCode() {
       const editId = document.getElementById('edit-item-id').value;
       const existing = menuItems.find(x => x.id === editId);
 
+      const rawSortOrder = document.getElementById('item-sort-order')?.value?.trim();
+      const sortOrder = rawSortOrder !== '' && rawSortOrder !== undefined
+        ? Number(rawSortOrder)
+        : (existing?.sort_order ?? null);
+      const remark = document.getElementById('item-remark')?.value?.trim() || '';
 
       const menuCode = document.getElementById('item-code').value.trim()
         || existing?.menu_code
@@ -2806,6 +2951,8 @@ function getNextMenuCode() {
 
       const payload = {
         menu_code: menuCode,
+        sort_order: sortOrder,
+        remark,
         cat_id: document.getElementById('item-cat').value,
         price,
         image_url: document.getElementById('item-img').value.trim(),
@@ -2847,11 +2994,12 @@ function getNextMenuCode() {
 
 
 
-
 window.resetMenuItemForm = () => {
-  ['edit-item-id', 'item-code', 'item-sort-order', 'item-price', 'item-img',
-   'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
-   'item-desc-th', 'item-desc-en', 'item-desc-ja', 'item-desc-zh', 'item-desc-ko'].forEach(id => {
+
+// In resetMenuItemForm(), include 'item-remark' in the cleared IDs:
+    ['edit-item-id', 'item-code', 'item-sort-order', 'item-remark', 'item-price', 'item-img',
+     'item-name-th', 'item-name-en', 'item-name-ja', 'item-name-zh', 'item-name-ko',
+     'item-desc-th', 'item-desc-en', 'item-desc-ja', 'item-desc-zh', 'item-desc-ko'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -2874,6 +3022,7 @@ window.editMenuItem = (id) => {
     'item-sort-order',
     (m.sort_order !== '' && m.sort_order !== null && m.sort_order !== undefined) ? m.sort_order : ''
   );
+  setVal('item-remark', m.remark || '');
   setVal('item-cat', m.cat_id || '');
   setVal('item-price', m.price ?? 0);
   setVal('item-img', m.image_url || '');
@@ -2891,7 +3040,8 @@ window.editMenuItem = (id) => {
   const builder = document.getElementById('option-groups-builder');
   if (builder) {
     builder.innerHTML = '';
-    (m.option_groups || []).forEach(grp => window.addOptionGroupBuilder(grp));
+    (m.option_groups || []).forEach(grp => 
+window.addOptionGroupBuilder(grp));
   }
 
 
@@ -2971,13 +3121,16 @@ function renderMenuItemsTable() {
       const t = g.titles?.th || g.title || 'กลุ่ม';
       return `${t} (${(g.choices || []).length})`;
     }).join(', ');
-    return `
+   
+return `
       <tr class="border-b">
+        <td class="p-2 border font-mono text-xs">${m.sort_order ?? '-'}</td>
         <td class="p-2 border font-mono text-xs">${m.menu_code || '-'}</td>
-        <td class="p-2 border">${m.image_url ? `<img src="${m.image_url}" class="w-12 h-12 object-cover rounded">` : '-'}</td>
+        <td class="p-2 border">${m.image_url ? `<img src="${escapeAttr(m.image_url)}" class="w-12 h-12 object-cover rounded">` : '-'}</td>
         <td class="p-2 border font-semibold">${m.names?.th || ''}</td>
         <td class="p-2 border">${cat?.name_th || '-'}</td>
         <td class="p-2 border">${m.price} ฿</td>
+        <td class="p-2 border text-xs text-amber-800">${m.remark || '-'}</td>
         <td class="p-2 border text-xs text-slate-600">${grpSummary || '-'}</td>
         <td class="p-2 border">
           <button type="button" onclick="toggleMenuActive('${m.id}', ${m.is_active !== false})" class="px-2 py-0.5 rounded text-xs font-bold ${m.is_active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
@@ -2990,6 +3143,13 @@ function renderMenuItemsTable() {
         </td>
       </tr>
     `;
+
+
+
+
+
+
+
   }).join('');
 }
 window.renderMenuItemsTable = renderMenuItemsTable;
