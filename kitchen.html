@@ -24,7 +24,7 @@
 </head>
 <body class="text-slate-800">
 
-<!--  body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }-->
+
   <!-- First-Time / Staff Sign-In Modal -->
   <div id="k-signin-modal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-sm">
@@ -194,7 +194,7 @@
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-amber-900 text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นแถวใหม่)</span>
+              <span class="font-bold text-amber-900 text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นรายการใหม่)</span>
               <span id="voice-status-text" class="ml-2 text-xs text-amber-800"></span>
             </div>
             <div class="flex gap-2">
@@ -206,7 +206,8 @@
 
           <div class="overflow-x-auto bg-white border rounded-xl">
             <table class="w-full text-left border-collapse text-sm">
-              <thead class="bg-amber-100/70 text-amber-950 text-xs">
+              
+	      <thead class="hidden sm:table-header-group bg-amber-100/70 text-amber-950 text-xs">
                 <tr>
                   <th class="py-2 px-3 w-12 text-center">#</th>
                   <th class="py-2 px-3">ข้อความที่ได้ยินจากเสียง</th>
@@ -1247,6 +1248,12 @@
 
 let knownItemNos = new Set();
 
+
+
+//--------separater--------//
+
+
+
 function announceNewItemNos(newNums) {
   if (!newNums.length) return;
   playBeep();
@@ -1330,10 +1337,225 @@ onSnapshot(todayQ, (snap) => {
       unreadBells.forEach(d => updateDoc(doc(db, 'messages_bells', d.id), { is_read: true }));
     };
 
-    // ==================== RENDER KITCHEN ORDERS ====================
 
+
+
+// ==================== RENDER KITCHEN ORDERS ====================
 
     const editingOrderItems = new Set();
+
+    function getKitchenMenuCatalog() {
+      if (typeof menuItems !== 'undefined' && Array.isArray(menuItems)) return menuItems;
+      if (typeof storeMenuItems !== 'undefined' && Array.isArray(storeMenuItems)) return storeMenuItems;
+      return [];
+    }
+
+
+
+//--------separater--------//
+
+
+
+
+    function findCatalogItemForOrderEntry(entry) {
+      const list = getKitchenMenuCatalog();
+      return list.find(m =>
+        (entry.item_id && m.id === entry.item_id) ||
+        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+      ) || null;
+    }
+
+
+
+//--------separater--------//
+
+
+
+
+    function getSelectionQty(sel) {
+      return Math.max(1, parseInt(sel?.qty, 10) || 1);
+    }
+
+
+
+
+//--------separater--------//
+
+
+
+    function getChoiceLabelForKitchen(grp, ch, sel) {
+      if (ch && ch.labels && typeof ch.labels === 'object') {
+        return ch.labels.th || ch.labels.en || Object.values(ch.labels)[0] || ch.label || sel?.label_snapshot || '';
+      }
+      return ch?.label || sel?.label_snapshot || ch?.option_code || sel?.option_code || '';
+    }
+
+
+
+
+//--------separater--------//
+
+
+
+    function renderEditOptionControls(orderId, idx, item) {
+      const catalogItem = findCatalogItemForOrderEntry(item);
+      const hasGroups = catalogItem && Array.isArray(catalogItem.option_groups) && catalogItem.option_groups.length > 0;
+      const currentOptionText = item.custom_option !== undefined
+        ? item.custom_option
+        : resolveOrderItemOptionInKitchen(item);
+
+      if (!hasGroups) {
+        return `
+          <div>
+            <label class="block text-slate-600 mb-0.5">ตัวเลือก / ออปชัน (Option)</label>
+            <input id="edit-option-${orderId}-${idx}" type="text" value="${escapeAttrK(currentOptionText || '')}"
+              placeholder="เช่น หวานน้อย, ไม่ผัก, พิเศษ"
+              class="w-full border rounded px-2 py-1 bg-white">
+          </div>
+        `;
+      }
+
+      const existingSelections = Array.isArray(item.selections) ? item.selections : [];
+
+      const groupsHTML = catalogItem.option_groups.map((grp, gIdx) => {
+        const grpTitle = (grp.labels && (grp.labels.th || grp.labels.en)) || grp.name || grp.title || `ตัวเลือกที่ ${gIdx + 1}`;
+        const choices = Array.isArray(grp.choices) ? grp.choices : [];
+        const isMulti = grp.allow_multiple === true || grp.multiple === true || grp.type === 'checkbox';
+
+        const choicesHTML = choices.map((ch, cIdx) => {
+          const matchedSel = existingSelections.find(s =>
+            Number(s.group_idx) === gIdx && (
+              Number(s.choice_idx) === cIdx ||
+              (ch.option_code && s.option_code && String(s.option_code) === String(ch.option_code))
+            )
+          );
+          const isChecked = Boolean(matchedSel);
+          const selQty = matchedSel ? getSelectionQty(matchedSel) : 1;
+          const choiceLabel = getChoiceLabelForKitchen(grp, ch, matchedSel);
+          const extraPrice = Number(ch.price || ch.extra_price || 0);
+          const priceTag = extraPrice > 0 ? ` (+${extraPrice} ฿)` : '';
+
+          return `
+            <div class="flex items-center justify-between gap-2 py-0.5">
+              <label class="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0">
+                <input
+                  type="${isMulti ? 'checkbox' : 'radio'}"
+                  name="edit-opt-${orderId}-${idx}-g${gIdx}"
+                  data-edit-opt-group="${gIdx}"
+                  data-edit-opt-choice="${cIdx}"
+                  data-edit-opt-code="${escapeAttrK(ch.option_code || '')}"
+                  data-edit-opt-label="${escapeAttrK(choiceLabel)}"
+                  data-edit-opt-price="${extraPrice}"
+                  ${isChecked ? 'checked' : ''}
+                  class="w-3.5 h-3.5 accent-blue-600 shrink-0"
+                >
+                <span class="truncate">${escapeHtmlK(choiceLabel)}${escapeHtmlK(priceTag)}</span>
+              </label>
+              ${grp.allow_qty ? `
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="${selQty}"
+                  data-edit-opt-qty-g="${gIdx}"
+                  data-edit-opt-qty-c="${cIdx}"
+                  class="w-14 border rounded px-1.5 py-0.5 bg-white text-right text-xs"
+                >
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-2 rounded bg-white border border-slate-200 space-y-1">
+            <div class="font-semibold text-slate-700">${escapeHtmlK(grpTitle)}</div>
+            <div class="space-y-1">${choicesHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-1.5">
+          <label class="block text-slate-600">ตัวเลือก / ออปชัน (Option)</label>
+          <div class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">${groupsHTML}</div>
+          <div>
+            <label class="block text-slate-500 text-[11px] mb-0.5">หมายเหตุเพิ่มเติมของรายการ (ถ้ามี)</label>
+            <input id="edit-option-${orderId}-${idx}" type="text" value="${escapeAttrK(item.custom_option ?? '')}"
+              placeholder="ระบุข้อความเพิ่มเติม (ถ้าต้องการ)"
+              class="w-full border rounded px-2 py-1 bg-white">
+          </div>
+        </div>
+      `;
+    }
+
+
+
+//--------separater--------//
+
+
+
+
+    function collectEditedSelections(orderId, itemIdx, item) {
+      const catalogItem = findCatalogItemForOrderEntry(item);
+      const hasGroups = catalogItem && Array.isArray(catalogItem.option_groups) && catalogItem.option_groups.length > 0;
+      const noteInput = document.getElementById(`edit-option-${orderId}-${itemIdx}`);
+      const noteText = (noteInput?.value ?? '').trim();
+
+      if (!hasGroups) {
+        return {
+          hasStructuredOptions: false,
+          optionText: noteText,
+          selections: item.selections
+        };
+      }
+
+      const inputs = Array.from(document.querySelectorAll(`[data-edit-opt-group][name="edit-opt-${orderId}-${itemIdx}-g${0}"], [data-edit-opt-group]`))
+        .filter(el => el.name && el.name.startsWith(`edit-opt-${orderId}-${itemIdx}-g`));
+
+      const newSelections = [];
+      const summaryParts = [];
+      let optionsExtraPrice = 0;
+
+      for (const el of inputs) {
+        if (!el.checked) continue;
+        const gIdx = Number(el.dataset.editOptGroup);
+        const cIdx = Number(el.dataset.editOptChoice);
+        const code = el.dataset.editOptCode || '';
+        const lbl = el.dataset.editOptLabel || '';
+        const unitExtra = Number(el.dataset.editOptPrice || 0);
+
+        const qtyEl = document.querySelector(`[data-edit-opt-qty-g="${gIdx}"][data-edit-opt-qty-c="${cIdx}"]`);
+        const selQty = qtyEl ? Math.max(1, parseInt(qtyEl.value, 10) || 1) : 1;
+
+        const selObj = {
+          group_idx: gIdx,
+          choice_idx: cIdx,
+          label_snapshot: lbl,
+          qty: selQty
+        };
+        if (code) selObj.option_code = code;
+
+        newSelections.push(selObj);
+        optionsExtraPrice += unitExtra * selQty;
+        summaryParts.push(lbl + (selQty > 1 ? ` x${selQty}` : ''));
+      }
+
+      if (noteText) summaryParts.push(noteText);
+
+      return {
+        hasStructuredOptions: true,
+        optionText: summaryParts.join(', '),
+        selections: newSelections,
+        optionsExtraPrice
+      };
+    }
+
+
+
+
+//--------separater--------//
+
+
 
     function renderOrdersGrid() {
       const grid = document.getElementById('orders-grid');
@@ -1359,7 +1581,11 @@ onSnapshot(todayQ, (snap) => {
           const steps = Array.isArray(item.steps) ? item.steps : Array(stepCount).fill(false);
           const allChecked = stepCount > 0 && steps.slice(0, stepCount).every(Boolean);
           const displayName = item.custom_name || resolveOrderItemNameInKitchen(item);
-          const displayOption = resolveOrderItemOptionInKitchen(item);
+
+          const displayOption = item.custom_option
+  ? (resolveOrderItemOptionInKitchen(item) ? `${resolveOrderItemOptionInKitchen(item)}, ${item.custom_option}` : item.custom_option)
+  : (item.option_snapshot || resolveOrderItemOptionInKitchen(item));
+
           const itemNo = item.item_no ?? (idx + 1);
           const unitPrice = Number(item.price || 0);
           const qty = Number(item.qty || 1);
@@ -1387,12 +1613,15 @@ onSnapshot(todayQ, (snap) => {
 
               ${isEditing ? `
                 <div class="mt-2 p-2 rounded-lg bg-slate-50 border space-y-2 text-xs">
+
                   <div>
                     <label class="block text-slate-600 mb-0.5">ชื่อรายการ</label>
                     <input id="edit-name-${o.id}-${idx}" type="text" value="${escapeAttrK(displayName)}"
                       class="w-full border rounded px-2 py-1 bg-white">
                   </div>
+                  ${renderEditOptionControls(o.id, idx, item)}
                   <div class="grid grid-cols-2 gap-2">
+
                     <div>
                       <label class="block text-slate-600 mb-0.5">จำนวน</label>
                       <input id="edit-qty-${o.id}-${idx}" type="number" min="1" step="1" value="${qty}"
@@ -1490,6 +1719,14 @@ onSnapshot(todayQ, (snap) => {
       if (cntCancelledEl) cntCancelledEl.textContent = cntCancelled;
     }
 
+
+
+
+//--------separater--------//
+
+
+
+
     function escapeHtmlK(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1498,19 +1735,39 @@ onSnapshot(todayQ, (snap) => {
         .replace(/"/g, '&quot;');
     }
 
+
+//--------separater--------//
+
+
+
     function escapeAttrK(str) {
       return escapeHtmlK(str).replace(/'/g, '&#39;');
     }
+
+
+//--------separater--------//
+
+
 
     window.startEditOrderItem = (orderId, itemIdx) => {
       editingOrderItems.add(`${orderId}__${itemIdx}`);
       renderOrdersGrid();
     };
 
+
+//--------separater--------//
+
+
+
     window.cancelEditOrderItem = (orderId, itemIdx) => {
       editingOrderItems.delete(`${orderId}__${itemIdx}`);
       renderOrdersGrid();
     };
+
+
+//--------separater--------//
+
+
 
     window.saveOrderItemEdit = async (orderId, itemIdx) => {
       const order = todaysOrders.find(o => o.id === orderId);
@@ -1527,10 +1784,29 @@ onSnapshot(todayQ, (snap) => {
       const items = structuredClone(order.items || []);
       if (!items[itemIdx]) return;
 
+      const optData = collectEditedSelections(orderId, itemIdx, items[itemIdx]);
+
       if (nextName) {
         items[itemIdx].custom_name = nextName;
         if (!items[itemIdx].name) items[itemIdx].name = nextName;
       }
+
+      if (optData.hasStructuredOptions) {
+        items[itemIdx].selections = optData.selections;
+        items[itemIdx].option_snapshot = optData.optionText;
+        items[itemIdx].option = optData.optionText;
+        const noteVal = (document.getElementById(`edit-option-${orderId}-${itemIdx}`)?.value ?? '').trim();
+        if (noteVal) {
+          items[itemIdx].custom_option = noteVal;
+        } else {
+          delete items[itemIdx].custom_option;
+        }
+      } else {
+        items[itemIdx].custom_option = optData.optionText;
+        items[itemIdx].option_snapshot = optData.optionText;
+        items[itemIdx].option = optData.optionText;
+      }
+
       items[itemIdx].qty = nextQty;
       items[itemIdx].price = nextPrice;
 
@@ -1538,6 +1814,11 @@ onSnapshot(todayQ, (snap) => {
       editingOrderItems.delete(`${orderId}__${itemIdx}`);
       await updateDoc(doc(db, 'orders', orderId), { items, ...totals });
     };
+
+
+
+//--------separater--------//
+
 
     window.cancelWholeOrder = async (orderId) => {
       const order = todaysOrders.find(o => o.id === orderId);
@@ -1556,6 +1837,11 @@ onSnapshot(todayQ, (snap) => {
       });
     };
 
+
+//--------separater--------//
+
+
+
     window.togglePrepStep = async (orderId, itemIdx, stepIdx, checked) => {
       const order = todaysOrders.find(o => o.id === orderId);
       if (!order || order.status === 'cancelled') return;
@@ -1567,6 +1853,11 @@ onSnapshot(todayQ, (snap) => {
       items[itemIdx].served = items[itemIdx].steps.slice(0, stepCount).every(Boolean);
       await updateDoc(doc(db, 'orders', orderId), { items });
     };
+
+
+//--------separater--------//
+
+
 
     window.deleteOrderItem = async (orderId, itemIdx) => {
       const order = todaysOrders.find(o => o.id === orderId);
@@ -1581,6 +1872,11 @@ onSnapshot(todayQ, (snap) => {
       const totals = calculateOrderTotals(items);
       await updateDoc(doc(db, 'orders', orderId), { items, ...totals });
     };
+
+
+
+
+//--------separater--------//
 
 
 
@@ -1605,6 +1901,12 @@ onSnapshot(todayQ, (snap) => {
         }
       }
     };
+
+
+
+//--------separater--------//
+
+
 
     function calculateOrderTotals(items) {
       const subtotal = items.reduce((sum, it) => sum + (Number(it.price) * Number(it.qty)), 0);
@@ -1636,6 +1938,13 @@ onSnapshot(todayQ, (snap) => {
       document.getElementById('man-addr-wrap').classList.toggle('hidden', mode !== 'delivery');
     };
 
+
+
+//--------separater--------//
+
+
+
+
     function renderManualMenuPicker() {
       const box = document.getElementById('man-menu-picker');
       box.innerHTML = menuItems.filter(m => m.is_active !== false).map(m => {
@@ -1651,6 +1960,13 @@ onSnapshot(todayQ, (snap) => {
         `;
       }).join('');
     }
+
+
+
+//--------separater--------//
+
+
+
 
     function calculateManModalSelection() {
       if (!manModalItem) return { unitPrice: 0, selections: [] };
@@ -1698,6 +2014,13 @@ onSnapshot(todayQ, (snap) => {
       return { unitPrice: effectiveBase + topUpTotal, selections };
     }
 
+
+
+//--------separater--------//
+
+
+
+
     function updateManModalOptionUI() {
       if (!manModalItem) return;
       (manModalItem.option_groups || []).forEach((grp, gIdx) => {
@@ -1717,7 +2040,21 @@ onSnapshot(todayQ, (snap) => {
       document.getElementById('man-modal-live-total').textContent = `${(unitPrice * manModalQty).toFixed(2)} ฿`;
     }
 
+
+
+//--------separater--------//
+
+
+
+
     window.onManOptChange = () => updateManModalOptionUI();
+
+
+
+//--------separater--------//
+
+
+
 
     window.changeManOptChoiceQty = (gIdx, cIdx, delta, ev) => {
       if (ev) {
@@ -1728,6 +2065,13 @@ onSnapshot(todayQ, (snap) => {
       manModalChoiceQtys[key] = Math.max(1, (manModalChoiceQtys[key] || 1) + delta);
       updateManModalOptionUI();
     };
+
+
+
+//--------separater--------//
+
+
+
 
     window.openManualItemModal = (itemId) => {
       const m = menuItems.find(x => x.id === itemId);
@@ -1798,6 +2142,13 @@ onSnapshot(todayQ, (snap) => {
       document.getElementById('man-item-modal').classList.remove('hidden');
     };
 
+
+
+//--------separater--------//
+
+
+
+
     window.closeManualItemModal = () => document.getElementById('man-item-modal').classList.add('hidden');
     window.changeManModalQty = (d) => {
       manModalQty = Math.max(1, manModalQty + d);
@@ -1805,12 +2156,26 @@ onSnapshot(todayQ, (snap) => {
       updateManModalOptionUI();
     };
 
+
+
+//--------separater--------//
+
+
+
+
     window.confirmManModalAdd = () => {
       if (!manModalItem) return;
       const { unitPrice, selections } = calculateManModalSelection();
       addToManualCart(manModalItem.id, selections, unitPrice, manModalQty);
       window.closeManualItemModal();
     };
+
+
+
+//--------separater--------//
+
+
+
 
     function addToManualCart(itemId, selections, unitPrice, qty = 1) {
       const m = menuItems.find(x => x.id === itemId);
@@ -1832,32 +2197,162 @@ onSnapshot(todayQ, (snap) => {
       renderManualCart();
     }
 
+
+
+
+//--------separater--------//
+
+
+
+const editingManualCartItems = new Set();
+
+    window.startEditManualCartItem = (idx) => {
+      editingManualCartItems.add(idx);
+      renderManualCart();
+    };
+
+
+
+//--------separater--------//
+
+ 
+
+
+    window.cancelEditManualCartItem = (idx) => {
+      editingManualCartItems.delete(idx);
+      renderManualCart();
+    };
+
+
+
+//--------separater--------//
+
+ 
+    window.saveManualCartItemEdit = (idx) => {
+      if (!Array.isArray(manualCart) || !manualCart[idx]) return;
+
+      const nameVal = (document.getElementById(`man-edit-name-${idx}`)?.value ?? '').trim();
+      const optVal = (document.getElementById(`man-edit-opt-${idx}`)?.value ?? '').trim();
+      const qtyVal = Math.max(1, parseInt(document.getElementById(`man-edit-qty-${idx}`)?.value, 10) || 1);
+      const priceVal = Math.max(0, parseFloat(document.getElementById(`man-edit-price-${idx}`)?.value) || 0);
+
+      const currentName = nameVal || manualCart[idx].name || manualCart[idx].name_snapshot || 'รายการ';
+      manualCart[idx].name = currentName;
+      manualCart[idx].name_snapshot = currentName;
+      manualCart[idx].option = optVal;
+      manualCart[idx].option_snapshot = optVal;
+      manualCart[idx].qty = qtyVal;
+      manualCart[idx].price = priceVal;
+
+      editingManualCartItems.delete(idx);
+      renderManualCart();
+    };
+
+
+//--------separater--------//
+
+ 
+
+    window.removeManualCartItem = (idx) => {
+      if (!Array.isArray(manualCart) || idx < 0 || idx >= manualCart.length) return;
+      manualCart.splice(idx, 1);
+
+      // Rebuild editing indices cleanly after removal
+      const nextSet = new Set();
+      for (const editIdx of editingManualCartItems) {
+        if (editIdx < idx) nextSet.add(editIdx);
+        else if (editIdx > idx) nextSet.add(editIdx - 1);
+      }
+      editingManualCartItems.clear();
+      nextSet.forEach(v => editingManualCartItems.add(v));
+
+      renderManualCart();
+    };
+
+
+//--------separater--------//
+
+ 
+
     function renderManualCart() {
       const list = document.getElementById('man-cart-list');
-      list.innerHTML = manualCart.map((c, idx) => `
-        <div class="py-1.5 flex justify-between items-center">
-          <div>
-            <div>${c.name} <span class="font-bold">x${c.qty}</span></div>
-            ${c.option ? `<div class="text-xs text-slate-500">+ ${c.option}</div>` : ''}
+      list.innerHTML = manualCart.map((c, idx) => {
+        const qty = Number(c.qty || 1);
+        const price = Number(c.price || 0);
+        const isEditing = editingManualCartItems.has(idx);
+
+        return `
+          <div class="py-2 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0 flex-1">
+                <div>${escapeHtmlK(c.name)} <span class="font-bold text-amber-700">x${qty}</span></div>
+                ${c.option ? `<div class="text-xs text-slate-500">+ ${escapeHtmlK(c.option)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-semibold">${(price * qty).toFixed(2)} ฿</span>
+                <button type="button" onclick="startEditManualCartItem(${idx})" class="text-blue-600 hover:underline text-xs font-medium">แก้ไข</button>
+                <button type="button" onclick="removeManualCartItem(${idx})" class="text-red-500 hover:text-red-700 text-xs font-bold px-1">✕</button>
+              </div>
+            </div>
+
+            ${isEditing ? `
+              <div class="p-2.5 rounded-lg bg-white border space-y-2 text-xs">
+                <div>
+                  <label class="block text-slate-600 mb-0.5">ชื่อรายการ</label>
+                  <input id="man-edit-name-${idx}" type="text" value="${escapeAttrK(c.name || '')}"
+                    class="w-full border rounded px-2 py-1 bg-white">
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-0.5">ตัวเลือก / ออปชัน (Option)</label>
+                  <input id="man-edit-opt-${idx}" type="text" value="${escapeAttrK(c.option || '')}"
+                    placeholder="เช่น หวานน้อย, ไม่ผัก, พิเศษ"
+                    class="w-full border rounded px-2 py-1 bg-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-slate-600 mb-0.5">จำนวน</label>
+                    <input id="man-edit-qty-${idx}" type="number" min="1" step="1" value="${qty}"
+                      class="w-full border rounded px-2 py-1 bg-white">
+                  </div>
+                  <div>
+                    <label class="block text-slate-600 mb-0.5">ราคาต่อหน่วย (฿)</label>
+                    <input id="man-edit-price-${idx}" type="number" min="0" step="0.01" value="${price}"
+                      class="w-full border rounded px-2 py-1 bg-white">
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="cancelEditManualCartItem(${idx})"
+                    class="px-2.5 py-1 rounded border bg-slate-50 text-slate-700 hover:bg-slate-100">ยกเลิก</button>
+                  <button type="button" onclick="saveManualCartItemEdit(${idx})"
+                    class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700">บันทึก</button>
+                </div>
+              </div>
+            ` : ''}
           </div>
-          <div class="flex items-center gap-2">
-            <span>${(c.price * c.qty).toFixed(2)} ฿</span>
-            <button type="button" onclick="manualCart.splice(${idx}, 1); renderManualCart()" class="text-red-500 text-xs">✕</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
       const totals = calculateOrderTotals(manualCart);
       document.getElementById('man-cart-total').textContent = `${totals.total.toFixed(2)} ฿`;
     }
 
-    window.submitManualOrder = async () => {
+
+
+//--------separater--------//
+
+ 
+   window.submitManualOrder = async () => {
       if (manualCart.length === 0) return alert('กรุณาเลือกรายการอาหาร');
       const mode = document.getElementById('man-mode').value;
-      const tableNo = document.getElementById('man-table').value.trim();
-      const name = document.getElementById('man-name').value.trim() || 'ลูกค้าหน้าร้าน';
-      const tel = document.getElementById('man-tel').value.trim() || '-';
-      const addr = document.getElementById('man-addr').value.trim();
-      const kitchenNote = document.getElementById('man-kitchen-note').value.trim();
+      const tableEl = document.getElementById('man-table');
+      const addrEl = document.getElementById('man-addr');
+      const noteEl = document.getElementById('man-kitchen-note');
+
+      const tableNo = (tableEl?.value ?? '').trim();
+      const name = (document.getElementById('man-name')?.value ?? '').trim() || 'ลูกค้าหน้าร้าน';
+      const tel = (document.getElementById('man-tel')?.value ?? '').trim() || '-';
+      const addr = (addrEl?.value ?? '').trim();
+      const kitchenNote = (noteEl?.value ?? '').trim();
       const totals = calculateOrderTotals(manualCart);
       const todayStr = getTodayStr();
       const orderNo = await allocateDailyOrderNumber(todayStr);
@@ -1879,10 +2374,14 @@ onSnapshot(todayQ, (snap) => {
       });
 
       manualCart = [];
-      document.getElementById('man-kitchen-note').value = '';
+      if (noteEl) noteEl.value = '';
+      if (tableEl) tableEl.value = '';
+      if (addrEl) addrEl.value = '';
       renderManualCart();
       switchTab('orders');
     };
+
+
 
     // ==================== VOICE INPUT (RAW VOICE + PRICE + NEW ROW ON "ถัดไป") ====================
 
@@ -1902,35 +2401,50 @@ onSnapshot(todayQ, (snap) => {
       });
     }
 
-    function renderVoiceRows() {
+
+    //--------separater--------//
+
+ 
+function renderVoiceRows() {
       const tbody = document.getElementById('voice-order-rows');
       if (!tbody) return;
       tbody.innerHTML = voiceRows.map((row, idx) => {
         const qtyVal = Math.max(1, parseInt(row.qty, 10) || 1);
+        const priceVal = row.price !== '' && row.price !== undefined ? row.price : '';
         return `
-          <tr class="${idx === activeVoiceRowIdx ? 'bg-amber-50/60' : ''}" onclick="activeVoiceRowIdx = ${idx}">
-            <td class="py-2 px-2 text-center text-xs font-mono font-bold text-slate-500">${idx + 1}</td>
-            <td class="py-2 px-2">
+          <tr class="block sm:table-row p-2.5 sm:p-0 space-y-2 sm:space-y-0 ${idx === activeVoiceRowIdx ? 'bg-amber-50/60' : ''}" onclick="activeVoiceRowIdx = ${idx}">
+            <td class="flex sm:table-cell items-center justify-between py-0.5 sm:py-2 px-1 sm:px-2 text-xs font-mono font-bold text-slate-500">
+              <span>#${idx + 1}</span>
+              <button type="button" onclick="event.stopPropagation(); removeVoiceRow(${idx})" class="sm:hidden text-red-500 text-xs font-bold px-2 py-0.5">✕ ลบ</button>
+            </td>
+
+            <td class="block sm:table-cell py-0.5 sm:py-2 px-1 sm:px-2">
+              <label class="block sm:hidden text-[11px] text-slate-500 mb-0.5">ข้อความที่ได้ยินจากเสียง</label>
               <input id="voice-row-text-${idx}" type="text" value="${String(row.text || '').replace(/"/g, '&quot;')}"
                 placeholder='พูดหรือพิมพ์ข้อความ... (พูด "ถัดไป" เพื่อขึ้นแถวใหม่)'
                 onfocus="activeVoiceRowIdx = ${idx}"
                 oninput="voiceRows[${idx}].text = this.value; activeVoiceRowIdx = ${idx}"
                 class="w-full border rounded-lg px-2.5 py-1.5 text-sm">
             </td>
-            <td class="py-2 px-2">
+
+            <td class="block sm:table-cell py-0.5 sm:py-2 px-1 sm:px-2">
+              <label class="block sm:hidden text-[11px] text-slate-500 mb-0.5">จำนวน</label>
               <input id="voice-row-qty-${idx}" type="number" min="1" step="1" value="${qtyVal}"
                 onfocus="activeVoiceRowIdx = ${idx}"
                 oninput="voiceRows[${idx}].qty = Math.max(1, parseInt(this.value, 10) || 1); activeVoiceRowIdx = ${idx}"
                 class="w-full border rounded-lg px-2 py-1.5 text-sm text-center font-semibold">
             </td>
-            <td class="py-2 px-2">
-              <input id="voice-row-price-${idx}" type="number" min="0" step="0.01" value="${row.price !== '' && row.price !== undefined ? row.price : ''}"
+
+            <td class="block sm:table-cell py-0.5 sm:py-2 px-1 sm:px-2">
+              <label class="block sm:hidden text-[11px] text-slate-500 mb-0.5">ราคา (฿)</label>
+              <input id="voice-row-price-${idx}" type="number" min="0" step="0.01" value="${priceVal}"
                 placeholder="0.00"
                 onfocus="activeVoiceRowIdx = ${idx}"
                 oninput="voiceRows[${idx}].price = this.value; activeVoiceRowIdx = ${idx}"
                 class="w-full border rounded-lg px-2.5 py-1.5 text-sm text-right font-semibold">
             </td>
-            <td class="py-2 px-2 text-center">
+
+            <td class="hidden sm:table-cell py-2 px-2 text-center">
               <button type="button" onclick="event.stopPropagation(); removeVoiceRow(${idx})" class="text-red-500 text-xs font-bold">✕</button>
             </td>
           </tr>
@@ -1938,7 +2452,13 @@ onSnapshot(todayQ, (snap) => {
       }).join('');
     }
 
-    window.addVoiceRow = (text = '', qty = 1, price = '', focus = false) => {
+ 
+
+    //--------separater--------//
+
+ 
+
+   window.addVoiceRow = (text = '', qty = 1, price = '', focus = false) => {
       syncVoiceRowsFromDom();
       voiceRows.push({ text, qty: Math.max(1, parseInt(qty, 10) || 1), price });
       activeVoiceRowIdx = voiceRows.length - 1;
@@ -1948,6 +2468,10 @@ onSnapshot(todayQ, (snap) => {
       }
     };
 
+
+    //--------separater--------//
+
+ 
     window.removeVoiceRow = (idx) => {
       syncVoiceRowsFromDom();
       if (voiceRows.length <= 1) {
@@ -1960,6 +2484,10 @@ onSnapshot(todayQ, (snap) => {
       renderVoiceRows();
     };
 
+
+    //--------separater--------//
+
+ 
     function appendSpokenToVoiceRows(spoken) {
       const cleanSpoken = String(spoken || '').trim();
       if (!cleanSpoken) return;
@@ -1983,12 +2511,20 @@ onSnapshot(todayQ, (snap) => {
         }
       });
 
+
+    //--------separater--------//
+
+ 
       renderVoiceRows();
       if (hasNext) {
         document.getElementById(`voice-row-text-${activeVoiceRowIdx}`)?.focus();
       }
     }
 
+
+    //--------separater--------//
+
+ 
     window.startVoiceOrder = () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) return alert('เบราว์เซอร์นี้ไม่รองรับการสั่งด้วยเสียง');
@@ -2008,12 +2544,20 @@ onSnapshot(todayQ, (snap) => {
       recognition.start();
     };
 
+
+    //--------separater--------//
+
+ 
     window.stopVoiceOrder = () => {
       if (recognition) recognition.stop();
       const statusEl = document.getElementById('voice-status-text');
       if (statusEl) statusEl.textContent = 'หยุดฟังแล้ว';
     };
 
+
+    //--------separater--------//
+
+ 
     window.addVoiceRowsToManualCart = () => {
       syncVoiceRowsFromDom();
       const stepCount = Number(storeSettings.prep_steps || 3);
