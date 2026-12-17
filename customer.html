@@ -383,8 +383,8 @@
       </div>
 
       <div id="payment-choices" class="grid grid-cols-2 gap-3">
-        <button type="button" onclick="processPayment('cash')" class="border-2 border-yellow-400 bg-yellow-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-yellow-100">
-          💵 <span class="text-[12px]" data-i18n="cash ">Cash</span>
+        <button type="button" onclick="processPayment('เงินสด')" class="border-2 border-yellow-400 bg-yellow-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-yellow-100">
+          💵 <span class="text-[12px]" data-i18n="cash">เงินสด</span>
         </button>
 
         <button type="button" onclick="processPayment('qr')" class="border-2 border-amber-400 bg-amber-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-amber-100">
@@ -1840,7 +1840,7 @@ let savedUser = {};
 
 
         const kitchenNote = document.getElementById('kitchen-note-input')?.value?.trim() || '';
-        const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'cash';
+        const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'เงินสด';
         const prepSteps = Number((typeof appSettings !== 'undefined' && appSettings.prep_steps) || 3);
 
         const nowTs = Date.now();
