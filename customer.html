@@ -378,16 +378,19 @@
   <div id="payment-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-yellow-200 space-y-4 text-center">
       <div class="flex justify-between items-center border-b border-yellow-100 pb-2">
-        <h3 class="font-bold text-lg" data-i18n="choose_payment">เลือกวิธีชำระเงิน</h3>
-        <button type="button" onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-amber-700 text-xl">&times;</button>
+        <h3 class="font-bold text-[12px]" data-i18n="choose_payment">เลือกวิธีชำระเงิน</h3>
+        <button type="button" onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-amber-700 text-[18px]">&times;</button>
       </div>
+
       <div id="payment-choices" class="grid grid-cols-2 gap-3">
         <button type="button" onclick="processPayment('cash')" class="border-2 border-yellow-400 bg-yellow-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-yellow-100">
-          💵 <span data-i18n="cash">Cash</span>
+          💵 <span class="text-[12px]" data-i18n="cash ">Cash</span>
         </button>
+
         <button type="button" onclick="processPayment('qr')" class="border-2 border-amber-400 bg-amber-50 text-amber-950 font-bold py-4 rounded-xl hover:bg-amber-100">
-          📱 <span data-i18n="qr_code">QR Code</span>
+          📱 <span class="text-[12px]"  data-i18n="qr_code">QR Code</span>
         </button>
+
       </div>
       <div id="payment-qr-box" class="hidden space-y-2">
         <img id="payment-qr-img" class="w-48 h-48 mx-auto border border-yellow-200 rounded-lg object-contain">
@@ -447,7 +450,7 @@
         history_title: 'ประวัติการสั่งซื้อ', quantity: 'จำนวน', add_to_cart: 'เพิ่มลงตะกร้า',
         addr_list_title: 'รายการที่อยู่จัดส่ง', add_new_addr: '+ เพิ่มที่อยู่ใหม่',
         use_gps: '📍 ใช้ตำแหน่งปัจจุบัน', save_addr: 'บันทึกที่อยู่', choose_payment: 'เลือกวิธีชำระเงิน',
-        cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'แชทกับร้าน น้องริวอพอลโล่', send: 'ส่ง',
+        cash: 'เงินสด', qr_code: 'สแกนจ่าย', chat_with_store: 'แชทกับร้าน น้องริวอพอลโล่', send: 'ส่ง',
         all_cats: 'ทั้งหมด', recommended_cat: 'เมนูแนะนำ', single_choice: 'เลือกได้ 1 อย่าง', multi_choice: 'เลือกได้หลายอย่าง',
         base_price_lbl: 'ราคาเริ่มต้น',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
