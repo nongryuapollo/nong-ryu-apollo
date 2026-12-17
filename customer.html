@@ -448,7 +448,7 @@
         addr_list_title: 'รายการที่อยู่จัดส่ง', add_new_addr: '+ เพิ่มที่อยู่ใหม่',
         use_gps: '📍 ใช้ตำแหน่งปัจจุบัน', save_addr: 'บันทึกที่อยู่', choose_payment: 'เลือกวิธีชำระเงิน',
         cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'แชทกับร้าน น้องริวอพอลโล่', send: 'ส่ง',
-        all_cats: 'ทั้งหมด', single_choice: 'เลือกได้ 1 อย่าง', multi_choice: 'เลือกได้หลายอย่าง',
+        all_cats: 'ทั้งหมด', recommended_cat: 'เมนูแนะนำ', single_choice: 'เลือกได้ 1 อย่าง', multi_choice: 'เลือกได้หลายอย่าง',
         base_price_lbl: 'ราคาเริ่มต้น',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => 'เหลือเพียง ' + n + ' ที่',
@@ -473,7 +473,7 @@
         addr_list_title: 'Saved Delivery Addresses', add_new_addr: '+ Add New Address',
         use_gps: '📍 Use Current Location', save_addr: 'Save Address', choose_payment: 'Choose Payment Method',
         cash: 'Cash', qr_code: 'QR Code', chat_with_store: 'Chat with น้องริวอพอลโล่', send: 'Send',
-        all_cats: 'All', single_choice: 'Select 1', multi_choice: 'Select multiple',
+        all_cats: 'All', recommended_cat: 'Recommended', single_choice: 'Select 1', multi_choice: 'Select multiple',
         base_price_lbl: 'Base Price',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => 'Only ' + n + ' remain',
@@ -499,7 +499,7 @@
         addr_list_title: '登録済みの配送先住所', add_new_addr: '+ 新しい住所を追加',
         use_gps: '📍 現在地を使用', save_addr: '住所を保存', choose_payment: 'お支払い方法を選択',
         cash: '現金', qr_code: 'QRコード', chat_with_store: 'น้องริวอพอลโล่とチャット', send: '送信',
-        all_cats: 'すべて', single_choice: '1つ選択', multi_choice: '複数選択可',
+        all_cats: 'すべて', recommended_cat: 'おすすめ', single_choice: '1つ選択', multi_choice: '複数選択可',
         base_price_lbl: '基本価格',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => '残りあと ' + n + ' 点',
@@ -525,7 +525,7 @@
         addr_list_title: '地址列表', add_new_addr: '+ 添加新地址',
         use_gps: '📍 使用当前位置', save_addr: '保存地址', choose_payment: '选择支付方式',
         cash: '现金', qr_code: '二维码', chat_with_store: '与 น้องริวอพอลโล่ 聊天', send: '发送',
-        all_cats: '全部', single_choice: '单选', multi_choice: '多选',
+        all_cats: '全部', recommended_cat: '推荐', single_choice: '单选', multi_choice: '多选',
         base_price_lbl: '基础价格',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => '仅剩 ' + n + ' 份',
@@ -551,7 +551,7 @@
         addr_list_title: '저장된 배달 주소', add_new_addr: '+ 새 주소 추가',
         use_gps: '📍 현재 위치 사용', save_addr: '주소 저장', choose_payment: '결제 수단 선택',
         cash: '현금', qr_code: 'QR 코드', chat_with_store: 'น้องริวอพอลโล่ 채팅', send: '전송',
-        all_cats: '전체', single_choice: '단일 선택', multi_choice: '다중 선택',
+        all_cats: '전체', recommended_cat: '추천', single_choice: '단일 선택', multi_choice: '다중 선택',
         base_price_lbl: '기본 가격',
         paid_msg: 'After payment you will fond the receipted in the order history. Thank you and see you again soon',
         only_remain: (n) => n + '개 남음',
@@ -765,6 +765,19 @@ function getSelectedDeliveryAddress() {
 //--------separater--------//
 
 
+function hasRemarkTag(item, tag = 'แนะนำ') {
+  const remarkText = [
+    item.remark,
+    item.Remark,
+    item.note,
+    item.notes
+  ].filter(Boolean).join(' ');
+  return remarkText.includes(tag);
+}
+
+
+//--------separater--------//
+
 
 function renderCategories() {
   const bar = document.getElementById('category-bar');
@@ -786,11 +799,16 @@ function renderCategories() {
     '<button type="button" onclick="setMenuViewMode(\'full\')" id="vmode-full" class="' + (menuViewMode === 'full' ? 'hidden' : btnClass) + '">' + (dict.full_page_menu || 'Full Page Menu') + '</button>' +
     '<button type="button" onclick="setMenuViewMode(\'thumb\')" id="vmode-thumb" class="' + (menuViewMode === 'thumb' ? 'hidden' : btnClass) + '">' + (dict.thumb_list || 'Thumbnail List') + '</button>';
 
-  bar.innerHTML =
+const recommendedBtnHtml =
+    '<button type="button" onclick="selectCategory(\'__RECOMMENDED__\')" class="px-2 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 ' +
+    (selectedCategory === '__RECOMMENDED__' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900')  + '">' + dict.recommended_cat + '</button>';
 
+
+  bar.innerHTML =
     modeSwitcherHtml +
     '<button type="button" onclick="selectCategory(\'ALL\')" class="px-1 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 ' +
     (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
+    recommendedBtnHtml +
     sortedCategories.map(c =>
       '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-2 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 flex items-center gap-1 ' +
       (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
@@ -838,17 +856,27 @@ function compareMenuItemsOrder(a, b) {
 
 
 
-    function renderMenu() {
-      const
- box = document.getElementById('menu-content');
-      if (!box) return;
-      const groups = selectedCategory === 'ALL' ? categories : categories.filter(c => c.id === selectedCategory);
-      const dict = UI_TEXT[currentLang] || UI_TEXT.th;
+function renderMenu() {
+  const box = document.getElementById('menu-content');
+  if (!box) return;
+  const dict = UI_TEXT[currentLang] || UI_TEXT.th;
 
-      box.innerHTML = groups.map(cat => {
-        const items = menuItems
-  	.filter(m => m.cat_id === cat.id)
-  	.sort(compareMenuItemsOrder);
+  const groups = selectedCategory === 'ALL'
+    ? categories
+    : selectedCategory === '__RECOMMENDED__'
+      ? [{ id: '__RECOMMENDED__', names: { th: dict.recommended_cat || 'แนะนำ' } }]
+      : categories.filter(c => c.id === selectedCategory);
+
+  box.innerHTML = groups.map(cat => {
+    const items = menuItems
+      .filter(m =>
+        selectedCategory === '__RECOMMENDED__'
+          ? [m.remark, m.Remark, m.note, m.notes].filter(Boolean).join(' ').includes('แนะนำ')
+          : m.cat_id === cat.id
+      )
+      .sort(compareMenuItemsOrder);
+
+
         if (!items.length) return '';
         const withImg = items.filter(i => !!i.image_url);
         const withoutImg = items.filter(i => !i.image_url);
@@ -862,10 +890,13 @@ function compareMenuItemsOrder(a, b) {
         };
 
         if (menuViewMode === 'thumb') {
-          return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 p-4"><h3 class="font-bold text-base mb-3">' + getCatLabel(cat) + '</h3><div class="divide-y divide-yellow-100">' +
+          return '<div class="bg-white rounded-2xl shadow-sm border border-yellow-200 px-3 py-1"><h3 class="font-normal text-[10px] mb-3">' + getCatLabel(cat) + '</h3><div class="divide-y divide-yellow-100">' +
             items.map(it =>
-              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1"><div class="flex items-center gap-3">' +
-              (it.image_url ? '<img src="' + it.image_url + '" class="w-12 h-12 rounded-lg object-cover">' : '<div class="w-12 h-12 rounded-lg bg-yellow-50 border border-yellow-200 flex items-center justify-center text-[10px] text-amber-700">No Img</div>') +
+              '<div onclick="openItemModal(\'' + it.id + '\')" class="py-1 flex items-center justify-between gap-1 cursor-pointer hover:bg-yellow-50/50 rounded-lg px-1 py-1"><div class="flex items-center gap-1">' +
+
+              //---no image----
+              (it.image_url ? '<img src="' + it.image_url + '" class="w-8 h-8 rounded-lg object-cover">' : '<div class="w-8 h-8 rounded-lg  border border-yellow-200 flex items-center justify-center text-[10px] text-amber-700"> -</div>') +
+
               '<div>' + badgeHTML(it.id) + '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75">' + getItemDesc(it) + '</div></div></div>' +
               '<div class="font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
             ).join('') + '</div></div>';
