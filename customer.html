@@ -838,13 +838,9 @@ function compareMenuItemsOrder(a, b) {
 
 
 
-
-
-
-
-
     function renderMenu() {
-      const box = document.getElementById('menu-content');
+      const
+ box = document.getElementById('menu-content');
       if (!box) return;
       const groups = selectedCategory === 'ALL' ? categories : categories.filter(c => c.id === selectedCategory);
       const dict = UI_TEXT[currentLang] || UI_TEXT.th;
@@ -882,7 +878,7 @@ function compareMenuItemsOrder(a, b) {
 	  (withImg.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + withImg.map(it =>
 
             '<div onclick="openItemModal(\'' + it.id + '\')" class="border border-yellow-200 hover:border-yellow-400 rounded-xl overflow-hidden shadow-sm cursor-pointer flex flex-col justify-between bg-white"><div>' +
-            '<img src="' + it.image_url + '" class="w-full h-32 object-cover"><div class="p-2.5">' + badgeHTML(it.id) +
+            '<img src="' + it.image_url + '" class="w-full h-32 object-contain bg-[#fefce8]"><div class="p-2.5">' + badgeHTML(it.id) +
             '<div class="font-bold text-sm">' + getItemName(it) + '</div><div class="text-xs text-amber-800/75 line-clamp-2">' + getItemDesc(it) + '</div></div></div>' +
             '<div class="px-2.5 pb-2.5 font-bold text-amber-700 text-sm">฿' + Number(it.price).toFixed(0) + '</div></div>'
           ).join('') + '</div>' : '') +
