@@ -54,12 +54,20 @@
         </div>
       </div>
 
-      <!-- Right Column (2 stacked lines) -->
+<!-- Right Column (2 stacked lines) -->
       <div class="flex flex-col items-end gap-1 shrink-0">
-
-        <button type="button" onclick="openScreen('signin')" class="h-4 leading-none text-[9px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2 py-0 rounded-sm border border-yellow-500/40 whitespace-nowrap" data-i18n="change_mode">
-          บัญชี
-        </button>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="openScreen('signin')" class="h-4 leading-none text-[9px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2 py-0 rounded-sm border border-yellow-500/40 whitespace-nowrap" data-i18n="change_mode">
+            ประเภท
+          </button>
+          <button
+            type="button"
+            onclick="cycleCFontSize()"
+            title="Adjust font size"
+            class="h-4 leading-none px-1.5 py-0 rounded-sm bg-white/90 text-amber-950 border border-yellow-300 text-[9px] font-bold whitespace-nowrap shrink-0">
+            <span id="c-font-step-label">A</span>
+          </button>
+        </div>
 
         <select id="lang-select" onchange="changeLanguage(this.value)" class="h-4 leading-none bg-yellow-50 text-amber-950 text-[9px] font-semibold border border-yellow-400 rounded-sm px-2 py-0">
           <option value="th">ไทย</option>
@@ -678,15 +686,12 @@ function getSelectedDeliveryAddress() {
     }
 
 
-//--------separater--------//
-
-
-
     function getCatLabel(c) { return c['name_' + currentLang] || c.name_th || c.name_en || ''; }
     function getItemName(m) { return pickLangValue(m.names, currentLang, ''); }
     function getItemDesc(m) { return pickLangValue(m.descriptions, currentLang, ''); }
     function getOptionGroupTitle(grp) { return pickLangValue(grp.titles, currentLang, grp.title || ''); }
-    function getOptionChoiceLabel(ch) { return pickLangValue(ch.labels, currentLang, ch.label || ''); }
+
+   function getOptionChoiceLabel(ch) { return pickLangValue(ch.labels, currentLang, ch.label || ''); }
 
     // Resolve item name & option string dynamically by item_id / menu_code & selections
     function resolveOrderItemName(entry, lang = currentLang) {
@@ -785,6 +790,7 @@ function hasRemarkTag(item, tag = 'แนะนำ') {
 function renderCategories() {
   const bar = document.getElementById('category-bar');
   if (!bar) return;
+
   const dict = UI_TEXT[currentLang] || UI_TEXT.th;
 
   const sortedCategories = [...categories]
@@ -1656,6 +1662,38 @@ function formatOrderModeDetail(o = {}, dict = {}) {
 
   <!-- Firebase Firestore Realtime Layer -->
   <script type="module">
+
+const C_FONT_STORAGE_KEY = 'c_app_font_step';
+const C_FONT_SCALES = {
+  0: '100%',   // current (small)
+  1: '112.5%', // +1 step
+  2: '125%'    // +2 steps
+};
+
+let currentFontStep = Number(localStorage.getItem(C_FONT_STORAGE_KEY) || 0);
+if (![0, 1, 2].includes(currentFontStep)) currentFontStep = 0;
+
+function applyCFontStep(step) {
+  currentFontStep = [0, 1, 2].includes(Number(step)) ? Number(step) : 0;
+  document.documentElement.style.fontSize = C_FONT_SCALES[currentFontStep];
+  localStorage.setItem(C_FONT_STORAGE_KEY, String(currentFontStep));
+
+  const labelEl = document.getElementById('c-font-step-label');
+  if (labelEl) {
+    labelEl.textContent = currentFontStep === 0 ? 'A' : currentFontStep === 1 ? 'A+' : 'A++';
+  }
+}
+
+window.cycleCFontSize = () => {
+  const nextStep = (currentFontStep + 1) % 3;
+  applyCFontStep(nextStep);
+};
+
+applyCFontStep(currentFontStep);
+
+
+
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, where, getDocs, runTransaction
