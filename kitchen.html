@@ -147,67 +147,62 @@
 
 
 <!-- ==================== TAB 2: MANUAL ORDER ENTRY ==================== -->
-    <section id="sec-manual" class="hidden space-y-4">
-      <div class="bg-white p-5 rounded-2xl shadow space-y-4">
-        <h2 class="text-lg font-bold">รับออร์เดอร์หน้าร้าน / โทรศัพท์ (รองรับสั่งด้วยเสียง)</h2>
+    <section id="sec-manual" class="hidden space-y-3 sm:space-y-4 w-full max-w-full min-w-0">
+      <div class="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl shadow space-y-3 sm:space-y-4 w-full max-w-full min-w-0">
+        <h2 class="text-base sm:text-lg font-bold">รับออร์เดอร์</h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
-          <div>
-            <label class="block font-semibold mb-1">รูปแบบ (Mode)</label>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 sm:gap-3 text-sm">
+          <div class="min-w-0">
+            <label class="block font-semibold mb-1">ประเภทออร์เดอร์</label>
             <select id="man-mode" onchange="toggleManualModeFields()" class="w-full border rounded-lg p-2">
-              <option value="dine_in">Dine-in (ทานที่ร้าน)</option>
-              <option value="pickup">Pick-up (รับกลับ)</option>
-              <option value="delivery">Delivery (จัดส่ง)</option>
+              <option value="dine_in">ทานที่ร้าน</option>
+              <option value="pickup">รับกลับ</option>
+              <option value="delivery">จัดส่ง</option>
             </select>
           </div>
-          <div id="man-table-wrap">
+          <div id="man-table-wrap" class="min-w-0">
             <label class="block font-semibold mb-1">หมายเลขโต๊ะ</label>
             <input id="man-table" type="text" placeholder="เช่น 1, 2, A1" class="w-full border rounded-lg p-2">
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block font-semibold mb-1">ชื่อลูกค้า</label>
             <input id="man-name" type="text" placeholder="ชื่อลูกค้า" class="w-full border rounded-lg p-2">
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block font-semibold mb-1">เบอร์โทร</label>
             <input id="man-tel" type="text" placeholder="08X-XXX-XXXX" class="w-full border rounded-lg p-2">
           </div>
         </div>
 
-        <div id="man-addr-wrap" class="hidden text-sm">
+        <div id="man-addr-wrap" class="hidden text-sm min-w-0">
           <label class="block font-semibold mb-1">ที่อยู่จัดส่ง (Delivery Address)</label>
           <input id="man-addr" type="text" placeholder="บ้านเลขที่ / ซอย / ถนน / จุดสังเกต" class="w-full border rounded-lg p-2">
         </div>
 
-        <div class="text-sm">
+        <div class="text-sm min-w-0">
           <label class="block font-semibold mb-1">หมายเหตุถึงครัว (Note to Kitchen)</label>
           <input id="man-kitchen-note" type="text" placeholder="เช่น ไม่ใส่ผงชูรส / แยกน้ำจิ้ม" class="w-full border rounded-lg p-2">
         </div>
 
-
-
-
-
         <!-- Voice Input Box (Raw Voice Text + Price Column Only, New Row on "ถัดไป") -->
-
-
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-bold text-amber-900 text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นรายการใหม่)</span>
-              <span id="voice-status-text" class="ml-2 text-xs text-amber-800"></span>
+            <div class="min-w-0">
+              <span class="font-bold text-amber-900 text-xs sm:text-sm">🎙️ พูดสั่งรายการอาหาร (พูดคำว่า "ถัดไป" เพื่อขึ้นรายการใหม่)</span>
+              <span id="voice-status-text" class="ml-1 sm:ml-2 text-xs text-amber-800"></span>
             </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">เริ่มพูด</button>
-              <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg">หยุด</button>
-              <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-xs px-3 py-1.5 rounded-lg">+ เพิ่มแถว</button>
+            <div class="flex flex-wrap gap-1 sm:gap-1">
+              <button type="button" onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">เริ่มพูด</button>
+              <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-[11px] px-1.5 sm:px-1,5 py-0.5 rounded-lg whitespace-nowrap">หยุด</button>
+
+              <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-[11px] px-1.5 sm:px-1,5 py-0.5 rounded-lg whitespace-nowrap">+ เพิ่มแถว</button>
+
             </div>
           </div>
 
           <div class="overflow-x-auto bg-white border rounded-xl">
             <table class="w-full text-left border-collapse text-sm">
-              
-	      <thead class="hidden sm:table-header-group bg-amber-100/70 text-amber-950 text-xs">
+              <thead class="hidden sm:table-header-group bg-amber-100/70 text-amber-950 text-xs">
                 <tr>
                   <th class="py-2 px-3 w-12 text-center">#</th>
                   <th class="py-2 px-3">ข้อความที่ได้ยินจากเสียง</th>
@@ -221,20 +216,14 @@
           </div>
 
           <div class="flex justify-end">
-            <button type="button" onclick="addVoiceRowsToManualCart()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-              ใส่รายการจากเสียงลงตะกร้า ↓
+            <button type="button" onclick="addVoiceRowsToManualCart()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              ใส่ตะกร้า ↓
             </button>
           </div>
         </div>
 
-
-
-
-
-   
-
         <!-- Cart Summary & Submit -->
-        <div class="border rounded-xl p-3 space-y-3 bg-slate-50">
+        <div class="border rounded-xl p-2.5 sm:p-3 space-y-3 bg-slate-50 min-w-0">
           <div class="font-bold text-sm">รายการที่กำลังจะบันทึก</div>
           <div id="man-cart-list" class="divide-y text-sm"></div>
           <div class="border-t pt-2 flex justify-between font-bold">
@@ -242,17 +231,19 @@
             <span id="man-cart-total">0.00 ฿</span>
           </div>
           <button type="button" onclick="submitManualOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">
-            ส่งเข้าครัว (บันทึกออร์เดอร์)
+            ส่งเข้าครัว
           </button>
         </div>
 
         <!-- Placed at the END as requested -->
-        <div class="border rounded-xl p-3 space-y-2 max-h-96 overflow-y-auto">
-          <div class="font-bold text-sm">เลือกจากเมนู (คลิกเพื่อเลือกตัวเลือก/เพิ่ม)</div>
+        <div class="border rounded-xl p-2.5 sm:p-3 space-y-2 max-h-96 overflow-y-auto min-w-0">
+          <div class="font-bold text-sm">เลือกจากเมนู</div>
           <div id="man-menu-picker" class="divide-y text-sm"></div>
         </div>
       </div>
     </section>
+
+
 
 
 
