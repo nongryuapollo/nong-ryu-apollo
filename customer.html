@@ -22,47 +22,58 @@
 
         font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-        background-color: #fefce8;
+        background-color: #f3f4f6;
         color: #451a03;
       }
     }
   </style>
+
+
+
 </head>
+
 
 <body class="text-amber-950 pb-28 w-full max-w-full overflow-x-hidden">
 
+
+
   <!-- Top Header (Bright & Gentle Yellow Theme) -->
 
-  <header class="bg-yellow-200/95 text-amber-950 sticky top-0 z-30 shadow-sm border-b border-yellow-300 backdrop-blur w-full max-w-full">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap justify-between items-center gap-1">
+  <header class="bg-yellow-200/95 text-amber-950 sticky top-0 z-1 shadow-sm border-b border-yellow-300 backdrop-blur w-full max-w-full">
 
+
+
+    <div class="max-w-3xl mx-auto px-3 sm:px-3 py-2.5 flex justify-between items-center gap-1">
+      
+      <!-- Left Column (Logo + 2 stacked lines) -->
       <div class="flex items-center gap-1 min-w-0 flex-1">
-
         <img id="c-header-logo" class="hidden w-9 h-9 rounded-lg object-cover border border-yellow-400 bg-white shrink-0" alt="Logo">
-        <div class="min-w-0">
-          <div class="font-bold text-[11px] sm:text-[11px] leading-snug text-amber-900 break-words" id="header-rest-name">น้องริวอพอลโล่</div>
+        <div class="flex flex-col min-w-0">
+          <div class="font-bold text-[11px] leading-snug text-amber-900 break-words" id="header-rest-name">น้องริวอพอลโล่</div>
           <div class="text-[11px] text-amber-800 truncate" id="header-mode-info"></div>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-1 sm:gap-2 w-full sm:w-auto shrink-0">
-  <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-yellow-50 text-amber-950 text-[10px] font-semibold border border-yellow-400 rounded-sm px-2 py-0.8 max-w-[140px] sm:max-w-none">
-    <option value="th">ไทย (TH)</option>
-    <option value="en">English (EN)</option>
-    <option value="ja">日本語 (JA)</option>
-    <option value="zh">中文 (ZH)</option>
-    <option value="ko">한국어 (KO)</option>
-  </select>
+      <!-- Right Column (2 stacked lines) -->
+      <div class="flex flex-col items-end gap-1 shrink-0">
 
-  <button type="button" onclick="openScreen('signin')" class="text-[10px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2.5 py-0.8 rounded-sm border border-yellow-500/40 whitespace-nowrap shrink-0" data-i18n="change_mode">
-    บัญชี/การสั่งซื้อ
-  </button>
-</div>
+        <button type="button" onclick="openScreen('signin')" class="h-4 leading-none text-[9px] bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-semibold px-2 py-0 rounded-sm border border-yellow-500/40 whitespace-nowrap" data-i18n="change_mode">
+          บัญชี
+        </button>
 
-
+        <select id="lang-select" onchange="changeLanguage(this.value)" class="h-4 leading-none bg-yellow-50 text-amber-950 text-[9px] font-semibold border border-yellow-400 rounded-sm px-2 py-0">
+          <option value="th">ไทย</option>
+          <option value="en">Eng</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+          <option value="ko">한국어</option>
+        </select>
       </div>
+
     </div>
   </header>
+
+
 
   <main class="max-w-3xl mx-auto w-full px-3 sm:px-4 py-1 space-y-1 overflow-x-hidden">
 
@@ -145,7 +156,8 @@
 
     <section id="sec-shop" class="hidden space-y-1">
 
-      <div class="flex gap-0.5 overflow-x-auto pb-1 pt-1 text-[10px] bg-gray-100">
+
+      <div class="flex gap-0.5 overflow-x-auto py-0 text-[10px] bg-gray-100">
 
         <button type="button" onclick="switchShopTab('menu')" id="stab-menu" class="stab px-1 py-1 rounded-lg font-bold bg-yellow-400 text-amber-950 border border-yellow-500/40 whitespace-nowrap" data-i18n="tab_menu">
           เมนูอาหาร
@@ -167,32 +179,26 @@
 
 
 
-  <!-- 2A. MENU VIEW -->
+<!-- 2A. MENU VIEW -->
 
-      <div id="view-menu" class="space-y-1">
+<div id="view-menu" class="space-y-1">
 
-        <div class="sticky top-0 z-20 bg-yellow-50/95 backdrop-blur py-1 border-b border-yellow-200 space-y-1">
-
-          <div class="flex justify-between items-center text-[10px]">
-            <span class="font-normal text-amber-800" data-i18n="view_style">รูปแบบการแสดงผล:</span>
-            <div class="flex gap-1 bg-white p-1 rounded-lg border border-yellow-200">
+  <div class="sticky top-0 z-20 bg-yellow-50/95 backdrop-blur py-1 border-b border-yellow-200 flex items-center gap-1.5">
+    
 
 
-              <button type="button" onclick="setMenuViewMode('full')" id="vmode-full" class="px-2 py-[1px] rounded bg-yellow-400 text-amber-950 font-bold" data-i18n="full_page_menu">
-                Full Page Menu
-              </button>
+    <!-- Category Bar -->
 
-              <button type="button" onclick="setMenuViewMode('thumb')" id="vmode-thumb" class="px-2 py-1 rounded text-amber-800" data-i18n="thumb_list">
-                Thumbnail List
-              </button>
-            </div>
-          </div>
+    <div id="category-bar" class="flex items-center gap-0.5 overflow-x-auto pb-1"></div>
+
+    
+  </div>
+
+  <div id="menu-content" class="space-y-6 max-h-[65vh] overflow-y-auto pb-16"></div>
+</div>
 
 
-          <div id="category-bar" class="flex gap-1 overflow-x-auto pb-1"></div>
-        </div>
-        <div id="menu-content" class="space-y-6 max-h-[65vh] overflow-y-auto pb-16"></div>
-      </div>
+
 
 
 
@@ -429,7 +435,7 @@
 
 
       th: {
-        change_mode: 'บัญชี/รูปแบบ', signin_title: 'เข้าสู่ระบบ & รูปแบบการสั่งซื้อ',
+        change_mode: 'บัญชี', signin_title: 'เข้าสู่ระบบ & รูปแบบการสั่งซื้อ',
         name_label: 'ชื่อ (Name)*', tel_label: 'เบอร์โทรศัพท์ (Tel)*', order_mode_label: 'รูปแบบการสั่งซื้อ',
         mode_dine_in: 'ทานในร้าน', mode_pickup: 'รับกลับบ้าน', mode_delivery: 'ส่งถึงที่',
         table_no: 'หมายเลขโต๊ะ', delivery_addr: 'ที่อยู่จัดส่ง', change_addr: 'เปลี่ยนที่อยู่',
@@ -454,7 +460,7 @@
 
 
       en: {
-        change_mode: 'Mode/Account', signin_title: 'Sign In & Order Mode',
+        change_mode: 'Mode', signin_title: 'Sign In & Order Mode',
         name_label: 'Name*', tel_label: 'Telephone*', order_mode_label: 'Select Order Mode',
         mode_dine_in: 'Dine-in', mode_pickup: 'Pick-up', mode_delivery: 'Delivery',
         table_no: 'Table Number', delivery_addr: 'Delivery Address', change_addr: 'Change Address',
@@ -480,7 +486,7 @@
 
 
       ja: {
-        change_mode: 'モード/アカウント', signin_title: 'ログインと注文方法の選択',
+        change_mode: 'アカウント', signin_title: 'ログインと注文方法の選択',
         name_label: 'お名前*', tel_label: '電話番号*', order_mode_label: '注文方法を選択',
         mode_dine_in: '店内飲食', mode_pickup: 'テイクアウト', mode_delivery: 'デリバリー',
         table_no: 'テーブル番号', delivery_addr: 'お届け先住所', change_addr: '住所を変更',
@@ -506,7 +512,7 @@
 
 
       zh: {
-        change_mode: '模式/账号', signin_title: '登录并选择点餐方式',
+        change_mode: '账号', signin_title: '登录并选择点餐方式',
         name_label: '姓名*', tel_label: '电话*', order_mode_label: '选择点餐方式',
         mode_dine_in: '堂食', mode_pickup: '自取', mode_delivery: '外卖',
         table_no: '桌号', delivery_addr: '配送地址', change_addr: '更换地址',
@@ -532,7 +538,7 @@
 
 
       ko: {
-        change_mode: '모드/계정', signin_title: '로그인 및 주문 방식 선택',
+        change_mode: '계정', signin_title: '로그인 및 주문 방식 선택',
         name_label: '이름*', tel_label: '전화번호*', order_mode_label: '주문 방식 선택',
         mode_dine_in: '매장 식사', mode_pickup: '포장', mode_delivery: '배달',
         table_no: '테이블 번호', delivery_addr: '배달 주소', change_addr: '주소 변경',
@@ -774,11 +780,19 @@ function renderCategories() {
     })
     .map(item => item.c);
 
+  const btnClass = 'px-2 py-[1px] rounded-full bg-yellow-400 text-amber-950 font-bold text-[11px] whitespace-nowrap border border-yellow-500/40 shrink-0';
+
+  const modeSwitcherHtml =
+    '<button type="button" onclick="setMenuViewMode(\'full\')" id="vmode-full" class="' + (menuViewMode === 'full' ? 'hidden' : btnClass) + '">' + (dict.full_page_menu || 'Full Page Menu') + '</button>' +
+    '<button type="button" onclick="setMenuViewMode(\'thumb\')" id="vmode-thumb" class="' + (menuViewMode === 'thumb' ? 'hidden' : btnClass) + '">' + (dict.thumb_list || 'Thumbnail List') + '</button>';
+
   bar.innerHTML =
-    '<button type="button" onclick="selectCategory(\'ALL\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap ' +
+
+    modeSwitcherHtml +
+    '<button type="button" onclick="selectCategory(\'ALL\')" class="px-1 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 ' +
     (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
     sortedCategories.map(c =>
-      '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-3 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap flex items-center gap-1 ' +
+      '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-2 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 flex items-center gap-1 ' +
       (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
       (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
       '<span>' + getCatLabel(c) + '</span></button>'
@@ -1136,13 +1150,13 @@ function renderHistoryOrders() {
 //--------separater--------//
 
 
+function setMenuViewMode(mode) {
+  menuViewMode = mode;
+  renderCategories();
+  renderMenu();
+}
 
-    function setMenuViewMode(mode) {
-      menuViewMode = mode;
-      document.getElementById('vmode-full').className = mode === 'full' ? 'px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold' : 'px-2.5 py-1 rounded text-amber-800';
-      document.getElementById('vmode-thumb').className = mode === 'thumb' ? 'px-2.5 py-1 rounded bg-yellow-400 text-amber-950 font-bold' : 'px-2.5 py-1 rounded text-amber-800';
-      renderMenu();
-    }
+
 
 
 
