@@ -53,33 +53,50 @@
     </div>
   </div>
 
+
+
+
   <!-- Top Navigation -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+
+  <header class="bg-slate-900 text-white sticky top-0 z-20 shadow-md">
+
+    <div class="max-w-7xl mx-auto px-4 py-1 flex flex-wrap items-center justify-between gap-1">
+
+      <div class="flex items-center gap-1">
+
         <img id="k-header-logo" class="hidden w-10 h-10 rounded-lg object-cover border border-amber-400/50 bg-white" alt="Logo">
         <div>
-          <span class="font-bold text-lg tracking-wide text-amber-400" id="k-header-rest-name">น้องริวอพอลโล่</span>
-          <span class="text-xs bg-slate-700 px-2 py-0.5 rounded ml-1">KITCHEN &amp; POS</span>
-          <div id="k-staff-badge" class="text-[11px] text-slate-300 mt-0.5"></div>
+
+          <span class="font-bold text-[14px] tracking-wide text-amber-400" id="k-header-rest-name">น้องริวอพอลโล่</span>
+
+
+      <select id="k-top-lang" onchange="setKitchenLanguage(this.value)" class="bg-slate-800 text-white text-[10px] border border-slate-700 rounded-lg px-2 py-0.5">
+          <option value="th">ไทย</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+          <option value="ko">한국어</option>
+        </select>
+
+
+<div class="flex items-center gap-1">
+         <div id="k-staff-badge" class="text-[10px] text-slate-300 mt-0.5"></div>
+        <button onclick="openKitchenAccountModal()" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700" data-ki18n="k_switch_user">
+          สลับผู้ใช้
+        </button>
+</div>
+
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="k-top-lang" onchange="setKitchenLanguage(this.value)" class="bg-slate-800 text-white text-xs border border-slate-700 rounded-lg px-2 py-1.5">
-          <option value="th">ไทย (TH)</option>
-          <option value="en">English (EN)</option>
-          <option value="ja">日本語 (JA)</option>
-          <option value="zh">中文 (ZH)</option>
-          <option value="ko">한국어 (KO)</option>
-        </select>
-        <button onclick="openKitchenAccountModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700" data-ki18n="k_switch_user">
-          สลับผู้ใช้
-        </button>
-        <button id="audio-unlock-btn" onclick="unlockAudioAlerts()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1.5 rounded-lg" data-ki18n="k_unlock_audio">
+      <div class="flex flex-wrap items-center gap-1">
+
+
+        <button id="audio-unlock-btn" onclick="unlockAudioAlerts()" class="text-[10px] bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-0.5 rounded-lg" data-ki18n="k_unlock_audio">
           🔊 เปิดเสียงแจ้งเตือน
         </button>
-        <button onclick="openChatModal()" class="relative bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg" data-ki18n="k_chat_btn">
+
+        <button onclick="openChatModal()" class="relative bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold px-3 py-0.5 rounded-lg" data-ki18n="k_chat_btn">
           💬 แชทลูกค้า
           <span id="k-chat-badge" class="hidden absolute -top-2 -right-2 bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -88,7 +105,8 @@
 
     <!-- Main Tabs -->
     <nav class="bg-white text-slate-700 border-b overflow-x-auto">
-      <div class="max-w-7xl mx-auto px-4 flex gap-1 py-2 text-sm font-medium whitespace-nowrap">
+
+      <div class="max-w-7xl mx-auto px-4 flex gap-1 py-2 text-[10px] font-medium whitespace-nowrap">
         <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn tab-active px-3 py-1.5 rounded-lg" data-ki18n="tab_orders">🍳 รายการออร์เดอร์</button>
         <button onclick="switchTab('manual')" id="tab-manual" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_manual">🎙️ รับออร์เดอร์หน้าร้าน/โทร</button>
         <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn px-3 py-1.5 rounded-lg hover:bg-slate-100" data-ki18n="tab_menu">📋 จัดการเมนู</button>
