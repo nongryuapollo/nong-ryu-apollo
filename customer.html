@@ -802,7 +802,7 @@ function renderCategories() {
     })
     .map(item => item.c);
 
-  const btnClass = 'px-2 py-[1px] rounded-full bg-yellow-400 text-amber-950 font-bold text-[11px] whitespace-nowrap border border-yellow-500/40 shrink-0';
+  const btnClass = 'px-2 py-[1px] rounded-full bg-yellow-400 text-amber-950 font-bold text-[13px] whitespace-nowrap border border-yellow-500/40 shrink-0';
 
   const modeSwitcherHtml =
     '<button type="button" onclick="setMenuViewMode(\'full\')" id="vmode-full" class="' + (menuViewMode === 'full' ? 'hidden' : btnClass) + '">' + (dict.full_page_menu || 'Full Page Menu') + '</button>' +
@@ -815,11 +815,11 @@ const recommendedBtnHtml =
 
   bar.innerHTML =
     modeSwitcherHtml +
-    '<button type="button" onclick="selectCategory(\'ALL\')" class="px-1 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 ' +
+    '<button type="button" onclick="selectCategory(\'ALL\')" class="px-1 py-[1px] rounded-full text-[13px] font-normal whitespace-nowrap shrink-0 ' +
     (selectedCategory === 'ALL' ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' + dict.all_cats + '</button>' +
     recommendedBtnHtml +
     sortedCategories.map(c =>
-      '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-2 py-[1px] rounded-full text-[11px] font-normal whitespace-nowrap shrink-0 flex items-center gap-1 ' +
+      '<button type="button" onclick="selectCategory(\'' + c.id + '\')" class="px-2 py-[1px] rounded-full text-[13px] font-normal whitespace-nowrap shrink-0 flex items-center gap-1 ' +
       (selectedCategory === c.id ? 'bg-yellow-400 text-amber-950 border border-yellow-500/40' : 'bg-white border border-yellow-200 text-amber-900') + '">' +
       (c.image_url ? '<img src="' + c.image_url + '" class="w-5 h-5 rounded-full object-cover">' : '') +
       '<span>' + getCatLabel(c) + '</span></button>'
