@@ -1677,6 +1677,7 @@ function formatOrderModeDetail(o = {}, dict = {}) {
   <!-- Firebase Firestore Realtime Layer -->
   <script type="module">
 
+
 const C_FONT_STORAGE_KEY = 'c_app_font_step';
 const C_FONT_MULTIPLIERS = {
   0: 1,     // current (small)
@@ -1687,28 +1688,82 @@ const C_FONT_MULTIPLIERS = {
 let currentFontStep = Number(localStorage.getItem(C_FONT_STORAGE_KEY) || 0);
 if (![0, 1, 2].includes(currentFontStep)) currentFontStep = 0;
 
+function scaleAllTextInElement(root, mult) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      const tag = parent.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || parent.closest('svg')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const targets = new Set();
+  let textNode;
+  while ((textNode = walker.nextNode())) {
+    targets.add(textNode.parentElement);
+  }
+
+  targets.forEach((el) => {
+    if (mult === 1) {
+      if (el.dataset.baseFontPx) {
+        el.style.fontSize = '';
+        delete el.dataset.baseFontPx;
+      }
+      return;
+    }
+
+    if (!el.dataset.baseFontPx) {
+      el.dataset.baseFontPx = String(parseFloat(getComputedStyle(el).fontSize));
+    }
+    const basePx = parseFloat(el.dataset.baseFontPx);
+    if (!Number.isNaN(basePx)) {
+      el.style.fontSize = `${(basePx * mult).toFixed(2)}px`;
+    }
+  });
+
+  // Also cover form inputs, textareas, and selects (which don't expose text nodes)
+  root.querySelectorAll('input, textarea, select').forEach((el) => {
+    if (mult === 1) {
+      if (el.dataset.baseFontPx) {
+        el.style.fontSize = '';
+        delete el.dataset.baseFontPx;
+      }
+      return;
+    }
+
+    if (!el.dataset.baseFontPx) {
+      el.dataset.baseFontPx = String(parseFloat(getComputedStyle(el).fontSize));
+    }
+    const basePx = parseFloat(el.dataset.baseFontPx);
+    if (!Number.isNaN(basePx)) {
+      el.style.fontSize = `${(basePx * mult).toFixed(2)}px`;
+    }
+  });
+}
+
+let cFontObserver = null;
+
 function applyCFontStep(step) {
   currentFontStep = [0, 1, 2].includes(Number(step)) ? Number(step) : 0;
   const mult = C_FONT_MULTIPLIERS[currentFontStep];
   localStorage.setItem(C_FONT_STORAGE_KEY, String(currentFontStep));
 
-  let styleEl = document.getElementById('c-app-font-scale');
-  if (!styleEl) {
-    styleEl = document.createElement('style');
-    styleEl.id = 'c-app-font-scale';
-    document.head.appendChild(styleEl);
-  }
+  scaleAllTextInElement(document.body, mult);
 
-  if (mult === 1) {
-    styleEl.textContent = '';
-  } else {
-    // Keep root rem untouched so gaps, padding, margins, and icons stay their original size;
-    // scale font-size only on text-bearing elements.
-    styleEl.textContent = `
-      body :is(p, span, div, h1, h2, h3, h4, h5, h6, label, a, button, select, option, li, td, th):not(:has(> :is(p, span, div, h1, h2, h3, h4, h5, h6, label, a, button, select, li, td, th))) {
-        font-size: calc(1em * ${mult});
+  // Re-apply automatically when menu items, cart, orders, or modals re-render
+  if (!cFontObserver) {
+    cFontObserver = new MutationObserver(() => {
+      const activeMult = C_FONT_MULTIPLIERS[currentFontStep];
+      if (activeMult !== 1) {
+        scaleAllTextInElement(document.body, activeMult);
       }
-    `;
+    });
+    cFontObserver.observe(document.body, { childList: true, subtree: true });
   }
 
   const labelEl = document.getElementById('c-font-step-label');
@@ -1723,9 +1778,6 @@ window.cycleCFontSize = () => {
 };
 
 applyCFontStep(currentFontStep);
-
-applyCFontStep(currentFontStep);
-
 
 
 
