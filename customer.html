@@ -4,6 +4,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      const ua = navigator.userAgent || '';
+      const isIOS =
+        /iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) document.documentElement.dataset.ios = '1';
+    })();
+  </script>
+  <title>C-App | น้องริวอพอลโล่</title>
+
   <title>C-App | น้องริวอพอลโล่</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -26,6 +37,28 @@
         color: #451a03;
       }
     }
+
+
+:root {
+  --text-scale: 1;
+}
+
+/* Normal devices: A = 1, A+ = 1.125, A++ = 1.25 */
+html[data-font-step="0"] { --text-scale: 1; }
+html[data-font-step="1"] { --text-scale: 1.125; }
+html[data-font-step="2"] { --text-scale: 1.25; }
+
+/* iOS: shifted up by one step */
+html[data-ios="1"][data-font-step="0"] { --text-scale: 1.125; }
+html[data-ios="1"][data-font-step="1"] { --text-scale: 1.25; }
+html[data-ios="1"][data-font-step="2"] { --text-scale: 1.375; }
+
+.c-text-scale {
+  font-size: calc(var(--base-font-size, 1rem) * var(--text-scale));
+}
+
+
+
   </style>
 
 
@@ -1672,23 +1705,68 @@ function formatOrderModeDetail(o = {}, dict = {}) {
     selectOrderMode(selectedMode);
     applyLanguage();
     renderCart();
+
+
   </script>
+
+
+
 
   <!-- Firebase Firestore Realtime Layer -->
   <script type="module">
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, updateDoc,
+  onSnapshot, query, where, getDocs, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1g-cb3CzIRvXEtn6r2MvSfrgc28V1AAM",
+  authDomain: "nong-ryu-apollo.firebaseapp.com",
+  projectId: "nong-ryu-apollo",
+  storageBucket: "nong-ryu-apollo.firebasestorage.app",
+  messagingSenderId: "967677067772",
+  appId: "1:967677067772:web:d588883f04f1775589b279",
+  measurementId: "G-W8JTXQ1R4X"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let knownChatIds = new Set();
+let chatInitialized = false;
+let unsubOrders = null;
+let unsubChat = null;
+
+const getTodayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+const getBangkokDayStartMs = () => new Date(getTodayStr() + 'T00:00:00+07:00').getTime();
+
 
 const C_FONT_STORAGE_KEY = 'c_app_font_step';
 const C_FONT_MULTIPLIERS = {
-  0: 1,     // current (small)
-  1: 1.125, // +1 step (A+)
-  2: 1.25   // +2 steps (A++)
+  0: 1,      // A (base)
+  1: 1.125,  // A+ (+1 step)
+  2: 1.25,   // A++ (+2 steps)
+  3: 1.375   // iOS A++ (+3 steps total)
 };
+
+const IS_IOS_FONT_BOOST =
+  document.documentElement.dataset.ios === '1' ||
+  /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let currentFontStep = Number(localStorage.getItem(C_FONT_STORAGE_KEY) || 0);
 if (![0, 1, 2].includes(currentFontStep)) currentFontStep = 0;
 
+function getEffectiveFontMultiplier(step = currentFontStep) {
+  const effectiveStep = Math.min(3, step + (IS_IOS_FONT_BOOST ? 1 : 0));
+  return C_FONT_MULTIPLIERS[effectiveStep] ?? 1;
+}
+
 function scaleAllTextInElement(root, mult) {
+  if (!root) return;
+
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -1708,26 +1786,9 @@ function scaleAllTextInElement(root, mult) {
     targets.add(textNode.parentElement);
   }
 
+  root.querySelectorAll('input, textarea, select').forEach((el) => targets.add(el));
+
   targets.forEach((el) => {
-    if (mult === 1) {
-      if (el.dataset.baseFontPx) {
-        el.style.fontSize = '';
-        delete el.dataset.baseFontPx;
-      }
-      return;
-    }
-
-    if (!el.dataset.baseFontPx) {
-      el.dataset.baseFontPx = String(parseFloat(getComputedStyle(el).fontSize));
-    }
-    const basePx = parseFloat(el.dataset.baseFontPx);
-    if (!Number.isNaN(basePx)) {
-      el.style.fontSize = `${(basePx * mult).toFixed(2)}px`;
-    }
-  });
-
-  // Also cover form inputs, textareas, and selects (which don't expose text nodes)
-  root.querySelectorAll('input, textarea, select').forEach((el) => {
     if (mult === 1) {
       if (el.dataset.baseFontPx) {
         el.style.fontSize = '';
@@ -1750,15 +1811,16 @@ let cFontObserver = null;
 
 function applyCFontStep(step) {
   currentFontStep = [0, 1, 2].includes(Number(step)) ? Number(step) : 0;
-  const mult = C_FONT_MULTIPLIERS[currentFontStep];
+  const mult = getEffectiveFontMultiplier(currentFontStep);
+
   localStorage.setItem(C_FONT_STORAGE_KEY, String(currentFontStep));
+  document.documentElement.dataset.fontStep = String(currentFontStep);
 
   scaleAllTextInElement(document.body, mult);
 
-  // Re-apply automatically when menu items, cart, orders, or modals re-render
-  if (!cFontObserver) {
+  if (!cFontObserver && document.body) {
     cFontObserver = new MutationObserver(() => {
-      const activeMult = C_FONT_MULTIPLIERS[currentFontStep];
+      const activeMult = getEffectiveFontMultiplier(currentFontStep);
       if (activeMult !== 1) {
         scaleAllTextInElement(document.body, activeMult);
       }
@@ -1778,34 +1840,6 @@ window.cycleCFontSize = () => {
 };
 
 applyCFontStep(currentFontStep);
-
-
-
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, where, getDocs, runTransaction
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD1g-cb3CzIRvXEtn6r2MvSfrgc28V1AAM",
-      authDomain: "nong-ryu-apollo.firebaseapp.com",
-      projectId: "nong-ryu-apollo",
-      storageBucket: "nong-ryu-apollo.firebasestorage.app",
-      messagingSenderId: "967677067772",
-      appId: "1:967677067772:web:d588883f04f1775589b279",
-      measurementId: "G-W8JTXQ1R4X"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let knownChatIds = new Set();
-    let chatInitialized = false;
-    let unsubOrders = null;
-    let unsubChat = null;
-
-    const getTodayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
-    const getBangkokDayStartMs = () => new Date(getTodayStr() + 'T00:00:00+07:00').getTime();
 
 
 
@@ -2340,16 +2374,21 @@ renderActiveOrdersFn = () => {
       if (!snap.exists()) return;
       appSettings = { ...appSettings, ...snap.data() };
       document.getElementById('header-rest-name').textContent = appSettings.rest_name || 'น้องริวอพอลโล่';
+
       const logoEl = document.getElementById('c-header-logo');
-      if (appSettings.logo_url) {
-        logoEl.src = appSettings.logo_url;
-        logoEl.classList.remove('hidden');
-      } else {
-        logoEl.classList.add('hidden');
-      }
-      document.getElementById('btn-mode-dine_in').classList.toggle('hidden', appSettings.dine_in === false);
-      document.getElementById('btn-mode-pickup').classList.toggle('hidden', appSettings.pickup === false);
-      document.getElementById('btn-mode-delivery').classList.toggle('hidden', appSettings.delivery === false);
+if (logoEl) {
+  if (appSettings.logo_url) {
+    logoEl.src = appSettings.logo_url;
+    logoEl.classList.remove('hidden');
+  } else {
+    logoEl.classList.add('hidden');
+  }
+}
+document.getElementById('btn-mode-dine_in')?.classList.toggle('hidden', appSettings.dine_in === false);
+document.getElementById('btn-mode-pickup')?.classList.toggle('hidden', appSettings.pickup === false);
+document.getElementById('btn-mode-delivery')?.classList.toggle('hidden', appSettings.delivery === false);
+
+
       renderHistoryOrders();
     });
 
