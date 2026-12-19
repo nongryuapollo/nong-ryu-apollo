@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>K-App | น้องริวอพอลโล่</title>
   <script src="https://cdn.tailwindcss.com"></script>
+
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
   
@@ -193,7 +194,7 @@
             </div>
             <div class="flex flex-wrap gap-1 sm:gap-1">
               <button type="button" onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">เริ่มพูด</button>
-              <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-[11px] px-1.5 sm:px-1,5 py-0.5 rounded-lg whitespace-nowrap">หยุด</button>
+              <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">หยุด</button>
 
               <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-[11px] px-1.5 sm:px-1,5 py-0.5 rounded-lg whitespace-nowrap">+ เพิ่มแถว</button>
 
@@ -816,6 +817,8 @@
 
   <!-- Firebase SDK -->
   <script type="module">
+
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
@@ -1008,23 +1011,43 @@
     document.getElementById('sales-month-picker').value = getTodayStr().slice(0, 7);
 
     // ==================== STAFF SIGN-IN & MULTI-LANGUAGE ====================
-    function refreshStaffUI() {
-      document.documentElement.lang = kitchenLang;
-      document.getElementById('k-top-lang').value = kitchenLang;
-      document.getElementById('k-signin-lang').value = kitchenLang;
-      document.getElementById('set-staff-lang').value = kitchenLang;
-      if (staffUser && staffUser.name) {
-        document.getElementById('set-staff-name').value = staffUser.name;
-        document.getElementById('k-staff-badge').textContent = `${staffUser.name} • ${kitchenLang.toUpperCase()}`;
-      } else {
-        document.getElementById('k-staff-badge').textContent = `Guest • ${kitchenLang.toUpperCase()}`;
-      }
-      const dict = K_UI_TEXT[kitchenLang] || K_UI_TEXT.th;
-      document.querySelectorAll('[data-ki18n]').forEach(el => {
-        const key = el.getAttribute('data-ki18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-    }
+
+
+
+function refreshStaffUI() {
+  document.documentElement.lang = kitchenLang;
+
+  const setIfExists = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setIfExists('k-top-lang', kitchenLang);
+  setIfExists('k-signin-lang', kitchenLang);
+  setIfExists('set-staff-lang', kitchenLang);
+
+  const badgeEl = document.getElementById('k-staff-badge');
+  if (staffUser && staffUser.name) {
+    setIfExists('set-staff-name', staffUser.name);
+    if (badgeEl) badgeEl.textContent = `${staffUser.name} • ${kitchenLang.toUpperCase()}`;
+  } else if (badgeEl) {
+    badgeEl.textContent = `Guest • ${kitchenLang.toUpperCase()}`;
+  }
+
+  const dict = K_UI_TEXT[kitchenLang] || K_UI_TEXT.th;
+  document.querySelectorAll('[data-ki18n]').forEach(el => {
+    if (!el || !el.classList) return;
+    const key = el.getAttribute('data-ki18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+}
+
+
+
+
+<--separater-->
+
+
+
 
     window.setKitchenLanguage = (lang) => {
       kitchenLang = SUPPORTED_LANGS.includes(lang) ? lang : 'th';
@@ -1290,15 +1313,23 @@ onSnapshot(todayQ, (snap) => {
       const messages = [];
       snap.forEach((d) => {
         const data = { id: d.id, ...d.data() };
-        if (data.type === 'bell' && !data.is_read) {
-          document.getElementById('bell-alert-text').textContent = `🔔 โต๊ะ ${data.table_no} เรียกครับ`;
-          document.getElementById('bell-alert-bar').classList.remove('hidden');
-          if (!knownBellIds.has(d.id)) {
-            playBeep();
-            speakThai(`โต๊ะ ${data.table_no} เรียกครับ`);
-          }
-          knownBellIds.add(d.id);
-        }
+
+
+
+const bellText = document.getElementById('bell-alert-text');
+const bellBar = document.getElementById('bell-alert-bar');
+if (data.type === 'bell' && !data.is_read) {
+  if (bellText) bellText.textContent = `🔔 โต๊ะ ${data.table_no} เรียกครับ`;
+  bellBar?.classList.remove('hidden');
+  if (!knownBellIds.has(d.id)) {
+    playBeep();
+    speakThai(`โต๊ะ ${data.table_no} เรียกครับ`);
+  }
+  knownBellIds.add(d.id);
+}
+
+
+
         if (data.type === 'chat') {
           messages.push(data);
           if (data.sender === 'C' && !data.is_read) {
@@ -1312,21 +1343,28 @@ onSnapshot(todayQ, (snap) => {
         }
       });
 
-      const badge = document.getElementById('k-chat-badge');
-      if (unreadChatCount > 0) {
-        badge.textContent = unreadChatCount;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+
+
+   const badge = document.getElementById('k-chat-badge');
+if (badge) {
+  if (unreadChatCount > 0) {
+    badge.textContent = unreadChatCount;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+
+
       renderKitchenChat(messages);
     });
 
-    window.dismissBellAlert = async () => {
-      document.getElementById('bell-alert-bar').classList.add('hidden');
-      const unreadBells = await getDocs(query(collection(db, 'messages_bells'), where('type', '==', 'bell'), where('is_read', '==', false)));
-      unreadBells.forEach(d => updateDoc(doc(db, 'messages_bells', d.id), { is_read: true }));
-    };
+window.dismissBellAlert = async () => {
+  document.getElementById('bell-alert-bar')?.classList.add('hidden');
+  const unreadBells = await getDocs(query(collection(db, 'messages_bells'), where('type', '==', 'bell'), where('is_read', '==', false)));
+  unreadBells.forEach(d => updateDoc(doc(db, 'messages_bells', d.id), { is_read: true }));
+};
 
 
 
@@ -1335,11 +1373,12 @@ onSnapshot(todayQ, (snap) => {
 
     const editingOrderItems = new Set();
 
-    function getKitchenMenuCatalog() {
-      if (typeof menuItems !== 'undefined' && Array.isArray(menuItems)) return menuItems;
-      if (typeof storeMenuItems !== 'undefined' && Array.isArray(storeMenuItems)) return storeMenuItems;
-      return [];
-    }
+function getKitchenMenuCatalog() {
+  if (Array.isArray(window.menuItems)) return window.menuItems;
+  if (typeof menuItems !== 'undefined' && Array.isArray(menuItems)) return menuItems;
+  if (typeof storeMenuItems !== 'undefined' && Array.isArray(storeMenuItems)) return storeMenuItems;
+  return [];
+}
 
 
 
@@ -1663,12 +1702,30 @@ onSnapshot(todayQ, (snap) => {
                   ${o.delivery_address ? `<div class="text-xs text-blue-700 mt-0.5">📍 ${escapeHtmlK(o.delivery_address)}</div>` : ''}
                   ${o.kitchen_note ? `<div class="text-xs bg-amber-100 text-amber-950 font-semibold px-2 py-1 rounded mt-1">📝 หมายเหตุ: ${escapeHtmlK(o.kitchen_note)}</div>` : ''}
                 </div>
-                <div class="text-right">
-                  ${isBilling ? '<span class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full blink-urgent">Billing</span>' : ''}
-                  ${isPaid ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">Paid</span>' : ''}
-                  ${isCancelled ? '<span class="bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">Cancelled</span>' : ''}
-                  <div class="text-[11px] text-slate-400 mt-1">${new Date(o.created_at || Date.now()).toLocaleTimeString('th-TH')}</div>
-                </div>
+
+
+
+
+<div class="text-right flex flex-col items-end gap-1 shrink-0">
+  <div class="flex items-center gap-1.5">
+    ${!isCancelled && !isPaid ? `
+      <button type="button" onclick="openAddItemToOrderModal('${o.id}')"
+        class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+        + Add
+      </button>
+    ` : ''}
+    ${isBilling ? '<span class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full blink-urgent">Billing</span>' : ''}
+    ${isPaid ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">Paid</span>' : ''}
+    ${isCancelled ? '<span class="bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">Cancelled</span>' : ''}
+  </div>
+  <div class="text-[11px] text-slate-400">${new Date(o.created_at || Date.now()).toLocaleTimeString('th-TH')}</div>
+</div>
+
+
+
+
+
+
               </div>
               <div class="divide-y mt-1">${itemsHTML}</div>
             </div>
@@ -4112,6 +4169,272 @@ window.resetMenuListFilters = () => {
       cards.push(makeCard('Delivery', `${base}?mode=delivery`));
       grid.innerHTML = cards.join('');
     };
+
+
+let addTargetOrderId = null;
+let selectedMenuForOrder = null;
+
+function getKitchenMenuLabel(m) {
+  if (!m) return 'เมนู';
+  if (m.names && typeof m.names === 'object') {
+    const picked = pickLangText(m.names, kitchenLang, '');
+    if (picked) return picked;
+  }
+  return m.name_th || m.name || m.menu_code || m.id || 'เมนู';
+}
+
+window.openAddItemToOrderModal = (orderId) => {
+  const order = todaysOrders.find(o => o.id === orderId);
+  if (!order || order.status === 'paid' || order.status === 'cancelled') return;
+
+  addTargetOrderId = orderId;
+  selectedMenuForOrder = null;
+
+  document.getElementById('add-item-modal-subtitle').textContent =
+    `${order.order_no || order.id} • ${order.customer_name || 'ลูกค้า'}`;
+
+  const searchInput = document.getElementById('add-item-search');
+  searchInput.value = '';
+  document.getElementById('add-item-option-step').classList.add('hidden');
+  document.getElementById('add-item-menu-step').classList.remove('hidden');
+  document.getElementById('add-order-item-modal').classList.remove('hidden');
+
+  filterAddItemMenu('');
+  setTimeout(() => searchInput.focus(), 50);
+};
+
+window.closeAddItemToOrderModal = () => {
+  addTargetOrderId = null;
+  selectedMenuForOrder = null;
+  document.getElementById('add-order-item-modal').classList.add('hidden');
+};
+
+window.filterAddItemMenu = (keyword = '') => {
+  const q = keyword.trim().toLowerCase();
+  const listEl = document.getElementById('add-item-menu-list');
+  const catalog = getKitchenMenuCatalog().filter(m => m.is_active !== false);
+
+  const matches = catalog.filter((m) => {
+    const label = String(getKitchenMenuLabel(m)).toLowerCase();
+    const namesBlob = (m.names && typeof m.names === 'object')
+      ? Object.values(m.names).join(' ').toLowerCase()
+      : '';
+    const code = String(m.menu_code || m.code || m.id || '').toLowerCase();
+    return !q || label.includes(q) || namesBlob.includes(q) || code.includes(q);
+  });
+
+  if (!matches.length) {
+    listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">ไม่พบเมนูที่ค้นหา</div>`;
+    return;
+  }
+
+  window._filteredAddMenus = matches;
+  listEl.innerHTML = matches.map((m, idx) => {
+    const price = Number(m.price || 0);
+    const label = getKitchenMenuLabel(m);
+    const cat = categories.find(c => c.id === m.cat_id);
+    const catLabel = cat ? pickLangText({ th: cat.name_th, en: cat.name_en, ja: cat.name_ja, zh: cat.name_zh, ko: cat.name_ko }, kitchenLang, cat.name_th || '') : '';
+    const code = m.menu_code || m.code || '';
+    return `
+      <button type="button" onclick="selectMenuForOrderAdd(${idx})"
+        class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-sm font-semibold text-slate-900">
+            ${code ? `<span class="text-xs text-slate-400 mr-1">${escapeHtmlK(code)}</span>` : ''}${escapeHtmlK(label)}
+          </div>
+          ${catLabel ? `<div class="text-[11px] text-slate-400">${escapeHtmlK(catLabel)}</div>` : ''}
+        </div>
+        <div class="text-xs font-bold text-amber-800 whitespace-nowrap">${price.toFixed(2)} ฿</div>
+      </button>
+    `;
+  }).join('');
+};
+
+window.selectMenuForOrderAdd = (index) => {
+  const menu = (window._filteredAddMenus || [])[index];
+  if (!menu) return;
+  selectedMenuForOrder = menu;
+
+  const basePrice = Number(menu.price || 0);
+  const label = getKitchenMenuLabel(menu);
+
+  document.getElementById('selected-menu-name').textContent = label;
+  document.getElementById('selected-menu-base-price').textContent = `ราคาเริ่มต้น ${basePrice.toFixed(2)} ฿`;
+  document.getElementById('add-item-qty').value = 1;
+  document.getElementById('add-item-price').value = basePrice.toFixed(2);
+  document.getElementById('add-item-custom-option').value = '';
+
+  const optionsContainer = document.getElementById('add-item-options-container');
+  const groups = Array.isArray(menu.option_groups) ? menu.option_groups : [];
+
+  const flatChoices = [];
+  groups.forEach((grp, gIdx) => {
+    const grpTitle = pickLangText(grp.titles || grp.labels, kitchenLang, grp.name || grp.title || '');
+    (grp.choices || []).forEach((ch, cIdx) => {
+      flatChoices.push({
+        gIdx,
+        cIdx,
+        grpTitle,
+        label: pickLangText(ch.labels, kitchenLang, ch.label || ch.option_code || ''),
+        price: grp.has_price === false ? 0 : Number(ch.price || 0),
+        code: ch.option_code || ''
+      });
+    });
+  });
+
+  if (flatChoices.length) {
+    optionsContainer.innerHTML = flatChoices.map((ch) => `
+      <label class="flex items-center justify-between border rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50">
+        <span class="flex items-center gap-2">
+          <input type="checkbox" class="add-opt-checkbox accent-amber-600"
+            data-gidx="${ch.gIdx}" data-cidx="${ch.cIdx}" data-code="${escapeAttrK(ch.code)}"
+            data-label="${escapeAttrK(ch.label)}" data-price="${ch.price}" onchange="recalcAddItemPrice()">
+          <span>${ch.grpTitle ? `<span class="text-slate-400 mr-1">[${escapeHtmlK(ch.grpTitle)}]</span>` : ''}${escapeHtmlK(ch.label)}</span>
+        </span>
+        <span class="text-slate-600 font-semibold">${ch.price >= 0 ? '+' : ''}${ch.price.toFixed(2)} ฿</span>
+      </label>
+    `).join('');
+  } else {
+    optionsContainer.innerHTML = `<div class="text-slate-400">ไม่มีตัวเลือกเพิ่มเติมสำหรับเมนูนี้</div>`;
+  }
+
+  document.getElementById('add-item-menu-step').classList.add('hidden');
+  document.getElementById('add-item-option-step').classList.remove('hidden');
+};
+
+window.recalcAddItemPrice = () => {
+  if (!selectedMenuForOrder) return;
+  let price = Number(selectedMenuForOrder.price || 0);
+  document.querySelectorAll('#add-item-options-container .add-opt-checkbox:checked').forEach((cb) => {
+    price += Number(cb.dataset.price || 0);
+  });
+  document.getElementById('add-item-price').value = price.toFixed(2);
+};
+
+window.backToAddItemMenuList = () => {
+  selectedMenuForOrder = null;
+  document.getElementById('add-item-option-step').classList.add('hidden');
+  document.getElementById('add-item-menu-step').classList.remove('hidden');
+};
+
+window.confirmAddItemToOrder = async () => {
+  if (!addTargetOrderId || !selectedMenuForOrder) return;
+  const order = todaysOrders.find(o => o.id === addTargetOrderId);
+  if (!order || order.status === 'paid' || order.status === 'cancelled') return;
+
+  const stepCount = Number(storeSettings.prep_steps || 3);
+  const checkedBoxes = Array.from(document.querySelectorAll('#add-item-options-container .add-opt-checkbox:checked'));
+  const selectedOpts = checkedBoxes.map(cb => cb.dataset.label).filter(Boolean);
+  const selections = checkedBoxes.map(cb => ({
+    group_idx: Number(cb.dataset.gidx),
+    choice_idx: Number(cb.dataset.cidx),
+    option_code: cb.dataset.code || '',
+    qty: 1,
+    label_snapshot: cb.dataset.label || ''
+  }));
+
+  const customOption = document.getElementById('add-item-custom-option').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('add-item-qty').value, 10) || 1);
+  const unitPrice = Math.max(0, parseFloat(document.getElementById('add-item-price').value) || 0);
+
+  const label = getKitchenMenuLabel(selectedMenuForOrder);
+  const existingItems = structuredClone(order.items || []);
+  const nextItemNo = existingItems.reduce((max, it) => Math.max(max, Number(it.item_no || 0)), 0) + 1;
+
+  existingItems.push({
+    item_id: selectedMenuForOrder.id || null,
+    menu_code: selectedMenuForOrder.menu_code || selectedMenuForOrder.code || '',
+    name_snapshot: label,
+    custom_name: label,
+    selections,
+    option_snapshot: selectedOpts.join(', '),
+    custom_option: customOption,
+    qty,
+    price: unitPrice,
+    item_no: nextItemNo,
+    steps: Array(stepCount).fill(false)
+  });
+
+  const totals = calculateOrderTotals(existingItems);
+  await updateDoc(doc(db, 'orders', addTargetOrderId), {
+    items: existingItems,
+    ...totals
+  });
+
+  closeAddItemToOrderModal();
+};
+
   </script>
+
+
+
+<!-- MODAL: ADD ITEM TO ORDER -->
+<div id="add-order-item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between border-b pb-2">
+      <div>
+        <h3 id="add-item-modal-title" class="font-bold text-base text-slate-900">เพิ่มรายการในออร์เดอร์</h3>
+        <div id="add-item-modal-subtitle" class="text-xs text-slate-500"></div>
+      </div>
+      <button type="button" onclick="closeAddItemToOrderModal()" class="text-slate-500 hover:text-slate-800 text-xl leading-none">&times;</button>
+    </div>
+
+    <!-- Step 1: Search & Pick Menu -->
+    <div id="add-item-menu-step" class="flex flex-col gap-3 overflow-hidden">
+      <input
+        id="add-item-search"
+        type="text"
+        oninput="filterAddItemMenu(this.value)"
+        placeholder="ค้นหาชื่อเมนู / รหัส..."
+        class="w-full border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+      >
+      <div id="add-item-menu-list" class="overflow-y-auto divide-y border rounded-xl max-h-80"></div>
+    </div>
+
+    <!-- Step 2: Options & Quantity -->
+    <div id="add-item-option-step" class="hidden space-y-3 overflow-y-auto">
+      <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl p-3">
+        <div>
+          <div id="selected-menu-name" class="font-bold text-sm text-slate-900"></div>
+          <div id="selected-menu-base-price" class="text-xs text-amber-800"></div>
+        </div>
+        <button type="button" onclick="backToAddItemMenuList()" class="text-xs text-blue-600 hover:underline font-semibold">
+          ← เปลี่ยนเมนู
+        </button>
+      </div>
+
+      <div id="add-item-options-container" class="space-y-2 text-xs"></div>
+
+      <div>
+        <label class="block text-xs text-slate-600 mb-1">ตัวเลือกเพิ่มเติม (Custom option)</label>
+        <input id="add-item-custom-option" type="text" placeholder="เช่น ไม่เผ็ด, แยกน้ำ"
+          class="w-full border rounded-lg px-3 py-1.5 text-sm">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">จำนวน</label>
+          <input id="add-item-qty" type="number" min="1" step="1" value="1"
+            class="w-full border rounded-lg px-3 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">ราคาต่อหน่วย (฿)</label>
+          <input id="add-item-price" type="number" min="0" step="0.01"
+            class="w-full border rounded-lg px-3 py-1.5 text-sm bg-slate-50">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeAddItemToOrderModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold">
+          ยกเลิก
+        </button>
+        <button type="button" onclick="confirmAddItemToOrder()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          ยืนยันเพิ่มรายการ
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
