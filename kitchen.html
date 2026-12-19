@@ -196,7 +196,7 @@
               <button type="button" onclick="startVoiceOrder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">เริ่มพูด</button>
               <button type="button" onclick="stopVoiceOrder()" class="bg-slate-700 text-white text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">หยุด</button>
 
-              <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-[11px] px-1.5 sm:px-1,5 py-0.5 rounded-lg whitespace-nowrap">+ เพิ่มแถว</button>
+              <button type="button" onclick="addVoiceRow('', 1, '', true)" class="bg-white border border-amber-300 text-amber-950 font-semibold text-[11px] px-1.5 sm:px-1.5 py-0.5 rounded-lg whitespace-nowrap">+ เพิ่มแถว</button>
 
             </div>
           </div>
@@ -236,12 +236,41 @@
           </button>
         </div>
 
-        <!-- Placed at the END as requested -->
+
+
+<!-- Placed at the END as requested -->
         <div class="border rounded-xl p-2.5 sm:p-3 space-y-2 max-h-96 overflow-y-auto min-w-0">
-          <div class="font-bold text-sm">เลือกจากเมนู</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-sm">เลือกจากเมนู</div>
+            <div class="flex items-center gap-1.5 flex-1 sm:flex-initial sm:w-72">
+              <input
+                id="man-menu-search"
+                type="search"
+                placeholder="ค้นหาชื่อ / รหัส / หมวด..."
+                oninput="renderManualMenuPicker()"
+                class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white focus:outline-none focus:border-amber-500"
+              >
+              <button
+                type="button"
+                onclick="clearManualMenuSearch()"
+                class="px-2 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0"
+              >
+                ล้าง
+              </button>
+            </div>
+          </div>
           <div id="man-menu-picker" class="divide-y text-sm"></div>
         </div>
-      </div>
+
+
+
+
+
+
+
+
+
+
     </section>
 
 
@@ -450,9 +479,23 @@
                 ตั้งค่า 4 พารามิเตอร์ต่อกลุ่ม: <b>เลือกได้หลายอย่าง</b>, <b>Top-up</b> (ติ๊ก = บวกเพิ่มจากราคาหลัก / ไม่ติ๊ก = แทนที่ราคาหลัก), <b>ระบุจำนวนตัวเลือก</b>, <b>มีราคา</b>
               </p>
             </div>
-            <button type="button" onclick="addOptionGroupBuilder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">
-              + เพิ่มกลุ่มตัวเลือก
-            </button>
+
+
+            <div class="flex flex-wrap gap-2">
+  <button type="button" onclick="openCopyOptionGroupsModal()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs px-3 py-1.5 rounded-lg">
+    📋 ดึงตัวเลือกจากเมนูที่มี
+  </button>
+  <button type="button" onclick="addOptionGroupBuilder()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">
+    + เพิ่มกลุ่มตัวเลือก
+  </button>
+</div>
+
+
+
+
+
+
+
           </div>
           <div id="option-groups-builder" class="space-y-3"></div>
         </div>
@@ -769,6 +812,63 @@
       </button>
     </div>
   </div>
+
+
+
+<!-- ==================== MODAL: COPY OPTION GROUPS FROM EXISTING MENU ==================== -->
+<div id="copy-opt-groups-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between border-b pb-2">
+      <div>
+        <h3 class="font-bold text-base text-slate-900">ดึงกลุ่มตัวเลือกจากเมนูที่มี</h3>
+        <p class="text-xs text-slate-500">เลือกเมนูต้นทาง แล้วติ๊กกลุ่มตัวเลือกที่ต้องการคัดลอกลงฟอร์มปัจจุบัน</p>
+      </div>
+      <button type="button" onclick="closeCopyOptionGroupsModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+    </div>
+
+    <input
+      id="copy-opt-menu-search"
+      type="search"
+      oninput="renderCopyOptionSourceList()"
+      placeholder="ค้นหาเมนูต้นทาง (รหัส M001, ชื่อ TH/EN/JA/ZH/KO, ชื่อกลุ่ม)..."
+      class="w-full border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+    >
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 overflow-hidden min-h-[260px]">
+      <div id="copy-opt-source-list" class="border rounded-xl divide-y overflow-y-auto text-xs"></div>
+
+      <div class="border rounded-xl p-3 flex flex-col overflow-hidden bg-slate-50">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b">
+          <span class="font-bold text-xs text-slate-800">กลุ่มตัวเลือกในเมนูที่เลือก</span>
+          <button type="button" onclick="toggleAllCopyOptionGroups()" class="text-[11px] text-blue-600 hover:underline font-semibold">
+            เลือก/ไม่เลือกทั้งหมด
+          </button>
+        </div>
+        <div id="copy-opt-group-checklist" class="flex-1 overflow-y-auto space-y-2 pt-2 text-xs">
+          <div class="text-slate-400 text-center py-8">เลือกเมนูทางซ้ายก่อน</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t pt-3 gap-2">
+      <span id="copy-opt-selected-count" class="text-xs text-slate-600">เลือกแล้ว 0 กลุ่ม</span>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeCopyOptionGroupsModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold">
+          ยกเลิก
+        </button>
+        <button type="button" onclick="applyCopiedOptionGroups()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">
+          นำกลุ่มที่เลือกมาใช้
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
 
   <!-- ==================== MODAL: CHAT WITH CUSTOMERS ==================== -->
   <div id="chat-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -1993,23 +2093,88 @@ function getKitchenMenuCatalog() {
 
 
 
+window.clearManualMenuSearch = () => {
+      const input = document.getElementById('man-menu-search');
+      if (input) input.value = '';
+      renderManualMenuPicker();
+    };
+
+
+
+
+//--------separater--------//
+
+
+
+
+    function matchesManualMenuSearch(item, rawQuery) {
+      const q = String(rawQuery || '').toLowerCase().trim();
+      if (!q) return true;
+
+      const cat = categories.find(c => c.id === item.cat_id);
+      const catText = cat
+        ? [cat.name_th, cat.name_en, cat.name_ja, cat.name_zh, cat.name_ko].filter(Boolean).join(' ')
+        : '';
+      const namesText = item.names ? Object.values(item.names).join(' ') : '';
+      const descText = item.descriptions ? Object.values(item.descriptions).join(' ') : '';
+
+      const haystack = [
+        item.menu_code,
+        item.code,
+        item.remark,
+        catText,
+        namesText,
+        descText
+      ]
+        .map(v => String(v || '').toLowerCase().trim())
+        .join(' ');
+
+      return q.split(/\s+/).every(token => haystack.includes(token));
+    }
+
+
+
+
     function renderManualMenuPicker() {
       const box = document.getElementById('man-menu-picker');
-      box.innerHTML = menuItems.filter(m => m.is_active !== false).map(m => {
+      if (!box) return;
+
+      const queryText = document.getElementById('man-menu-search')?.value || '';
+      const filtered = menuItems.filter(m =>
+        m.is_active !== false && matchesManualMenuSearch(m, queryText)
+      );
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">ไม่พบเมนูที่ค้นหา</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(m => {
         const grpCount = (m.option_groups || []).length;
+        const label = m.names?.[kitchenLang] || m.names?.th || m.names?.en || '';
+        const cat = categories.find(c => c.id === m.cat_id);
+        const catLabel = cat ? (cat[`name_${kitchenLang}`] || cat.name_th || cat.name_en || '') : '';
+
         return `
-          <div class="py-2 flex justify-between items-center">
-            <div>
-              <div class="font-semibold">${m.menu_code ? `<span class="text-xs text-slate-400 mr-1">${m.menu_code}</span>` : ''}${m.names?.th || m.names?.en || ''}</div>
-              <div class="text-xs text-slate-500">${m.price} ฿ ${grpCount > 0 ? `• ${grpCount} กลุ่มตัวเลือก` : ''}</div>
+          <div class="py-2 flex justify-between items-center gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">
+                ${m.menu_code ? `<span class="text-xs text-slate-400 mr-1">${escapeHtmlK(m.menu_code)}</span>` : ''}
+                ${escapeHtmlK(label)}
+              </div>
+              <div class="text-xs text-slate-500">
+                ${Number(m.price || 0)} ฿
+                ${catLabel ? ` • ${escapeHtmlK(catLabel)}` : ''}
+                ${grpCount > 0 ? ` • ${grpCount} กลุ่มตัวเลือก` : ''}
+              </div>
             </div>
-            <button type="button" onclick="openManualItemModal('${m.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-lg">+ เพิ่ม</button>
+            <button type="button" onclick="openManualItemModal('${m.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-lg shrink-0">+ เพิ่ม</button>
           </div>
         `;
       }).join('');
     }
 
-
+window.renderManualMenuPicker = renderManualMenuPicker;
 
 //--------separater--------//
 
@@ -3001,8 +3166,8 @@ if (!groups.length) {
       bulkRows.push({
         menu_code: `M${String(menuItems.length + bulkRows.length + 1).padStart(3, '0')}`,
 
-        sort_order: r.sort_order !== '' && r.sort_order !== null && r.sort_order !== undefined ? Number(r.sort_order) : null,
-        remark: (r.remark || '').trim(),
+        sort_order: null,
+        remark: '',
 
         category_th: categories[0]?.name_th || '',
         price: 0,
@@ -3301,6 +3466,170 @@ function renderCategories() {
     window.deleteCategory = async (id) => {
       if (confirm('ลบหมวดหมู่นี้?')) await deleteDoc(doc(db, 'menu_categories', id));
     };
+
+
+
+
+let copyOptSourceMenuId = null;
+
+function cloneOptionGroupForBuilder(grp) {
+  const copy = typeof structuredClone === 'function'
+    ? structuredClone(grp)
+    : JSON.parse(JSON.stringify(grp));
+  copy.choices = Array.isArray(copy.choices) ? copy.choices : [];
+  return copy;
+}
+
+window.openCopyOptionGroupsModal = () => {
+  const editingId = document.getElementById('edit-item-id')?.value || '';
+  const sources = (menuItems || []).filter(
+    m => m.id !== editingId && Array.isArray(m.option_groups) && m.option_groups.length > 0
+  );
+
+  copyOptSourceMenuId = sources[0]?.id || null;
+  const searchEl = document.getElementById('copy-opt-menu-search');
+  if (searchEl) searchEl.value = '';
+
+  document.getElementById('copy-opt-groups-modal')?.classList.remove('hidden');
+  renderCopyOptionSourceList();
+  renderCopyOptionGroupChecklist();
+};
+
+window.closeCopyOptionGroupsModal = () => {
+  copyOptSourceMenuId = null;
+  document.getElementById('copy-opt-groups-modal')?.classList.add('hidden');
+};
+
+window.renderCopyOptionSourceList = () => {
+  const box = document.getElementById('copy-opt-source-list');
+  if (!box) return;
+
+  const editingId = document.getElementById('edit-item-id')?.value || '';
+  const q = String(document.getElementById('copy-opt-menu-search')?.value || '').toLowerCase().trim();
+
+  const sources = (menuItems || []).filter(m => {
+    if (m.id === editingId) return false;
+    const groups = Array.isArray(m.option_groups) ? m.option_groups : [];
+    if (!groups.length) return false;
+    if (!q) return true;
+
+    const names = m.names ? Object.values(m.names).join(' ') : '';
+    const grpTitles = groups.map(g => pickLangText(g.titles, kitchenLang, g.title || '')).join(' ');
+    const hay = [m.menu_code, m.code, names, grpTitles].join(' ').toLowerCase();
+    return q.split(/\s+/).every(tok => hay.includes(tok));
+  });
+
+  if (copyOptSourceMenuId && !sources.some(m => m.id === copyOptSourceMenuId)) {
+    copyOptSourceMenuId = sources[0]?.id || null;
+  }
+
+  if (!sources.length) {
+    box.innerHTML = '<div class="p-4 text-center text-slate-400">ไม่พบเมนูที่มีกลุ่มตัวเลือก</div>';
+    renderCopyOptionGroupChecklist();
+    return;
+  }
+
+  box.innerHTML = sources.map(m => {
+    const active = m.id === copyOptSourceMenuId;
+    const title = pickLangText(m.names, kitchenLang, m.names?.th || m.names?.en || m.id);
+    const grpCount = (m.option_groups || []).length;
+    return `
+      <button type="button" onclick="selectCopyOptionSource('${escapeAttr(m.id)}')"
+        class="w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 ${active ? 'bg-amber-50 border-l-4 border-l-amber-500 font-semibold' : 'hover:bg-slate-50'}">
+        <div class="min-w-0">
+          <div class="truncate text-slate-900">
+            ${m.menu_code ? `<span class="font-mono text-slate-400 mr-1">${escapeHtmlK(m.menu_code)}</span>` : ''}
+            ${escapeHtmlK(title)}
+          </div>
+          <div class="text-[11px] text-slate-500">${grpCount} กลุ่มตัวเลือก</div>
+        </div>
+        <span class="text-amber-700 text-xs shrink-0">›</span>
+      </button>
+    `;
+  }).join('');
+};
+
+window.selectCopyOptionSource = (menuId) => {
+  copyOptSourceMenuId = menuId;
+  renderCopyOptionSourceList();
+  renderCopyOptionGroupChecklist();
+};
+
+function renderCopyOptionGroupChecklist() {
+  const box = document.getElementById('copy-opt-group-checklist');
+  if (!box) return;
+
+  const source = (menuItems || []).find(m => m.id === copyOptSourceMenuId);
+  const groups = Array.isArray(source?.option_groups) ? source.option_groups : [];
+
+  if (!source || !groups.length) {
+    box.innerHTML = '<div class="text-slate-400 text-center py-8">เลือกเมนูทางซ้ายก่อน</div>';
+    updateCopyOptionCount();
+    return;
+  }
+
+  box.innerHTML = groups.map((grp, idx) => {
+    const title = pickLangText(grp.titles, kitchenLang, grp.title || `กลุ่ม ${idx + 1}`);
+    const choices = Array.isArray(grp.choices) ? grp.choices : [];
+    const flags = [
+      grp.multiple ? 'หลายอย่าง' : '1 อย่าง',
+      grp.top_up !== false ? 'Top-up' : 'แทนที่ราคา',
+      grp.has_qty ? 'ระบุจำนวน' : null,
+      grp.has_price !== false ? 'มีราคา' : 'ไม่มีราคา'
+    ].filter(Boolean).join(' • ');
+
+    return `
+      <label class="flex items-start gap-2 p-2.5 rounded-lg border bg-white cursor-pointer hover:border-amber-400">
+        <input type="checkbox" class="copy-opt-grp-cb mt-0.5 accent-amber-500 w-4 h-4"
+          data-grp-idx="${idx}" checked onchange="updateCopyOptionCount()">
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-slate-800">${escapeHtmlK(title)}</div>
+          <div class="text-[11px] text-slate-500">${flags} • ${choices.length} ตัวเลือก</div>
+        </div>
+      </label>
+    `;
+  }).join('');
+
+  updateCopyOptionCount();
+}
+
+window.updateCopyOptionCount = () => {
+  const count = document.querySelectorAll('#copy-opt-group-checklist .copy-opt-grp-cb:checked').length;
+  const el = document.getElementById('copy-opt-selected-count');
+  if (el) el.textContent = `เลือกแล้ว ${count} กลุ่ม`;
+};
+
+window.toggleAllCopyOptionGroups = () => {
+  const boxes = [...document.querySelectorAll('#copy-opt-group-checklist .copy-opt-grp-cb')];
+  if (!boxes.length) return;
+  const shouldCheck = boxes.some(cb => !cb.checked);
+  boxes.forEach(cb => { cb.checked = shouldCheck; });
+  updateCopyOptionCount();
+};
+
+window.applyCopiedOptionGroups = () => {
+  const source = (menuItems || []).find(m => m.id === copyOptSourceMenuId);
+  if (!source || !Array.isArray(source.option_groups)) return;
+
+  const selectedIndices = [...document.querySelectorAll('#copy-opt-group-checklist .copy-opt-grp-cb:checked')]
+    .map(cb => Number(cb.dataset.grpIdx));
+
+  if (!selectedIndices.length) {
+    return alert('กรุณาเลือกอย่างน้อย 1 กลุ่มตัวเลือก');
+  }
+
+  selectedIndices.forEach(idx => {
+    const grp = source.option_groups[idx];
+    if (grp) {
+      window.addOptionGroupBuilder(cloneOptionGroupForBuilder(grp));
+    }
+  });
+
+  closeCopyOptionGroupsModal();
+};
+
+
+
 
 
 
@@ -3763,18 +4092,6 @@ return `
   }).join('');
 }
 window.renderMenuItemsTable = renderMenuItemsTable;
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
