@@ -5,6 +5,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="K Kitchen">
+
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/K_icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/K_icon.png">
+<link rel="manifest" href="/manifest-k.webmanifest">
+
+
+
+
+
+
+
   <title>K-App | น้องริวอพอลโล่</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -1342,31 +1360,49 @@ function refreshStaffUI() {
       return entry.name_snapshot || entry.name || '';
     }
 
-    function resolveOrderItemOptionInKitchen(entry) {
-      const catItem = menuItems.find(m =>
-        (entry.item_id && m.id === entry.item_id) ||
-        (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
-      );
-      if (catItem && Array.isArray(catItem.option_groups) && Array.isArray(entry.selections) && entry.selections.length > 0) {
-        const parts = [];
-        for (const sel of entry.selections) {
-          const grp = catItem.option_groups[sel.group_idx];
-          const ch = grp && Array.isArray(grp.choices)
-            ? (grp.choices[sel.choice_idx] || (sel.option_code ? grp.choices.find(x => x.option_code === sel.option_code) : null))
-            : null;
-          if (ch) {
-            const lbl = pickLangText(ch.labels, kitchenLang, ch.label || sel.label_snapshot || '');
-            const q = Number(sel.qty || 1);
-            parts.push(`${lbl}${q > 1 ? ` x${q}` : ''}`);
-          } else if (sel.label_snapshot) {
-            const q = Number(sel.qty || 1);
-            parts.push(`${sel.label_snapshot}${q > 1 ? ` x${q}` : ''}`);
-          }
+
+function resolveOrderItemOptionInKitchen(entry) {
+  const catItem = menuItems.find(m =>
+    (entry.item_id && m.id === entry.item_id) ||
+    (entry.menu_code && m.menu_code && String(m.menu_code) === String(entry.menu_code))
+  );
+  if (catItem && Array.isArray(catItem.option_groups) && Array.isArray(entry.selections) && entry.selections.length > 0) {
+    const parts = [];
+    for (const sel of entry.selections) {
+      const grp = catItem.option_groups[sel.group_idx];
+      let ch = grp && Array.isArray(grp.choices)
+        ? (grp.choices[sel.choice_idx] || (sel.option_code ? grp.choices.find(x => x.option_code === sel.option_code) : null))
+        : null;
+
+      if (!ch && sel.label_snapshot) {
+        const needle = String(sel.label_snapshot).trim();
+        for (const g of catItem.option_groups) {
+          const found = (g.choices || []).find(c =>
+            c.label === needle ||
+            (c.labels && Object.values(c.labels).some(v => String(v).trim() === needle))
+          );
+          if (found) { ch = found; break; }
         }
-        if (parts.length) return parts.join(', ');
       }
-      return entry.option_snapshot || entry.option || '';
+
+      if (ch) {
+        const lbl = pickLangText(ch.labels, kitchenLang, ch.label || sel.label_snapshot || '');
+        const q = Number(sel.qty || 1);
+        parts.push(`${lbl}${q > 1 ? ` x${q}` : ''}`);
+      } else if (sel.label_snapshot) {
+        const q = Number(sel.qty || 1);
+        parts.push(`${sel.label_snapshot}${q > 1 ? ` x${q}` : ''}`);
+      }
     }
+    if (parts.length) return parts.join(', ');
+  }
+  return entry.option_snapshot || entry.option || '';
+}
+
+
+
+
+
 
     // Helper for the 4 option group parameters
     function getGroupConfig(grp) {
@@ -1856,9 +1892,12 @@ function getKitchenMenuCatalog() {
           const allChecked = stepCount > 0 && steps.slice(0, stepCount).every(Boolean);
           const displayName = item.custom_name || resolveOrderItemNameInKitchen(item);
 
-          const displayOption = item.custom_option
-  ? (resolveOrderItemOptionInKitchen(item) ? `${resolveOrderItemOptionInKitchen(item)}, ${item.custom_option}` : item.custom_option)
-  : (item.option_snapshot || resolveOrderItemOptionInKitchen(item));
+
+const resolvedOption = resolveOrderItemOptionInKitchen(item) || item.option_snapshot || item.option || '';
+const displayOption = item.custom_option
+  ? (resolvedOption ? `${resolvedOption}, ${item.custom_option}` : item.custom_option)
+  : resolvedOption;
+
 
           const itemNo = item.item_no ?? (idx + 1);
           const unitPrice = Number(item.price || 0);
@@ -4900,6 +4939,8 @@ function getSampleKitchenTicketHtml() {
   return buildKitchenTicketHtml(sampleOrder, items);
 }
 
+
+
 function buildKitchenTicketHtml(order, items) {
   const modeLabel = order.mode === 'dine_in'
     ? `โต๊ะ ${order.table_no || '-'}`
@@ -4911,12 +4952,12 @@ function buildKitchenTicketHtml(order, items) {
       || (typeof resolveOrderItemNameInKitchen === 'function' ? resolveOrderItemNameInKitchen(it) : '')
       || it.name
       || 'เมนู';
-    const baseOpt = typeof resolveOrderItemOptionInKitchen === 'function'
+    const resolvedOpt = (typeof resolveOrderItemOptionInKitchen === 'function'
       ? resolveOrderItemOptionInKitchen(it)
-      : '';
+      : '') || it.option_snapshot || it.option || '';
     const opt = it.custom_option
-      ? (baseOpt ? `${baseOpt}, ${it.custom_option}` : it.custom_option)
-      : (it.option_snapshot || baseOpt || '');
+      ? (resolvedOpt ? `${resolvedOpt}, ${it.custom_option}` : it.custom_option)
+      : resolvedOpt;
     const itemNo = it.item_no ?? (idx + 1);
     const qty = Number(it.qty || 1);
 
@@ -4940,6 +4981,8 @@ function buildKitchenTicketHtml(order, items) {
     </div>
   `;
 }
+
+
 
 function flushAutoPrintQueue() {
   if (!storeSettings.auto_print_enabled) {
