@@ -2280,12 +2280,22 @@ renderActiveOrdersFn = () => {
           return '<div class="border border-yellow-200 rounded-xl p-3 bg-yellow-50/40">' +
             '<div class="flex justify-between text-[11px] text-amber-800 mb-1">' +
             '<span>' + (o.order_no ? '<strong class="text-amber-950 mr-1">' + o.order_no + '</strong>' : '') + (o.customer_name || '') + (o.table_no ? ' • Table ' + o.table_no : '') + '</span>' +
-            '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +
-            (o.items || []).map(it => {
-              const itName = resolveOrderItemName(it, currentLang);
-              const itOpt = resolveOrderItemOption(it, currentLang);
-              return '<div class="flex justify-between py-0.5"><span>' + itName + ' x' + it.qty + (itOpt ? ' (' + itOpt + ')' : '') + '</span><span>฿' + (Number(it.price || 0) * Number(it.qty || 1)).toFixed(2) + '</span></div>';
-            }).join('') +
+            '<span>' + new Date(o.created_at || Date.now()).toLocaleTimeString() + '</span></div>' +          
+
+ (o.items || []).map(it => {
+  const itName = resolveOrderItemName(it, currentLang);
+  const itOpt = resolveOrderItemOption(it, currentLang);
+  const lineTotal = (Number(it.price || 0) * Number(it.qty || 1)).toFixed(2);
+  return (
+    '<div class="flex justify-between items-start gap-2 py-0.5">' +
+      '<div>' +
+        '<div>' + itName + ' x' + it.qty + '</div>' +
+        (itOpt ? '<div class="text-[10px] text-amber-800/80">+ ' + itOpt + '</div>' : '') +
+      '</div>' +
+      '<span class="whitespace-nowrap">฿' + lineTotal + '</span>' +
+    '</div>'
+  );
+}).join('')+
             (o.kitchen_note ? '<div class="text-xs text-amber-900 mt-1">📝 ' + o.kitchen_note + '</div>' : '') +
             '<div class="border-t border-yellow-200 mt-1.5 pt-1.5 space-y-0.5 text-[11px]">' +
             (hasCharges
@@ -2307,9 +2317,6 @@ renderActiveOrdersFn = () => {
         ? '<span>Grand Total</span><span>฿' + grandTotal.toFixed(2) + '</span>'
         : '';
     };
-
-
-
 
 
     onCustomerEnterShop = (userId, tableNo) => {
