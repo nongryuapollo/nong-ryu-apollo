@@ -1515,33 +1515,40 @@ function announceNewItemNos(newNums) {
 }
 
 
+
 const todayQ = query(collection(db, 'orders'), where('order_date', '==', getTodayStr()));
 
 onSnapshot(todayQ, (snap) => {
-      const newlyArrivedItemNos = [];
+  const newlyArrivedItemNos = [];
 
-      snap.docs.forEach((d) => {
-        const data = d.data();
-        (data.items || []).forEach((it) => {
-          if (it.item_no != null && !knownItemNos.has(it.item_no)) {
-            if (initialLoadDone) {
-              newlyArrivedItemNos.push(it.item_no);
-            }
-            knownItemNos.add(it.item_no);
-          }
-        });
-      });
-
-      if (newlyArrivedItemNos.length > 0) {
-        newlyArrivedItemNos.sort((a, b) => a - b);
-        announceNewItemNos(newlyArrivedItemNos);
+  snap.docs.forEach((d) => {
+    const data = d.data();
+    (data.items || []).forEach((it) => {
+      if (it.item_no != null && !knownItemNos.has(it.item_no)) {
+        if (initialLoadDone) {
+          newlyArrivedItemNos.push(it.item_no);
+        }
+        knownItemNos.add(it.item_no);
       }
-
-      todaysOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
-      initialLoadDone = true;
-      renderOrdersGrid();
     });
+  });
+
+  if (newlyArrivedItemNos.length > 0) {
+    newlyArrivedItemNos.sort((a, b) => a - b);
+    announceNewItemNos(newlyArrivedItemNos);
+  }
+
+  todaysOrders = snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+
+  handleOrdersSnapshotForAutoPrint(snap);
+
+  initialLoadDone = true;
+  renderOrdersGrid();
+});
+
+
 
 
     const msgQ = query(collection(db, 'messages_bells'), where('timestamp', '>=', getBangkokDayStartMs()));
@@ -4836,6 +4843,39 @@ let autoPrintDebounceTimer = null;
 let isPrintDialogOpen = false;
 let lastPrintFinishedAt = 0;
 
+function getAutoPrintStorageKey(dateStr = getTodayStr()) {
+  return `nra_k_auto_printed_v1_${dateStr}`;
+}
+
+function loadAutoPrintedKeysForToday() {
+  try {
+    const raw = localStorage.getItem(getAutoPrintStorageKey());
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr)) {
+      arr.forEach((k) => autoPrintedItemKeys.add(k));
+    }
+  } catch (e) {}
+}
+
+function persistAutoPrintedKeysForToday() {
+  try {
+    const arr = Array.from(autoPrintedItemKeys).slice(-4000);
+    autoPrintedItemKeys.clear();
+    arr.forEach((k) => autoPrintedItemKeys.add(k));
+    localStorage.setItem(getAutoPrintStorageKey(), JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function buildAutoPrintItemKey(orderId, it, idx) {
+  const itemNoPart = it?.item_no != null ? `no:${it.item_no}` : `idx:${idx}`;
+  const itemIdPart = it?.item_id || it?.menu_code || it?.name_snapshot || it?.name || '';
+  const optPart = it?.option_snapshot || it?.option || '';
+  const qtyPart = Number(it?.qty || 1);
+  return `${orderId}__${itemNoPart}__${itemIdPart}__${optPart}__${qtyPart}`;
+}
+
+loadAutoPrintedKeysForToday();
+
 function getSampleKitchenTicketHtml() {
   const sampleOrder = (typeof todaysOrders !== 'undefined' && todaysOrders.length)
     ? todaysOrders[0]
@@ -4901,15 +4941,13 @@ function buildKitchenTicketHtml(order, items) {
   `;
 }
 
-
-
 function flushAutoPrintQueue() {
   if (!storeSettings.auto_print_enabled) {
     autoPrintQueue.length = 0;
     return;
   }
   if (isPrintDialogOpen) return;
-  if (Date.now() - lastPrintFinishedAt < 1500) return; // cooldown prevents loops
+  if (Date.now() - lastPrintFinishedAt < 1500) return;
   if (!autoPrintQueue.length) return;
 
   const printRoot = document.getElementById('kitchen-print-root');
@@ -4934,7 +4972,6 @@ function flushAutoPrintQueue() {
     printRoot.innerHTML = '';
     isPrintDialogOpen = false;
     lastPrintFinishedAt = Date.now();
-    // If more tickets arrived while dialog was open, print next batch after cooldown
     if (autoPrintQueue.length && storeSettings.auto_print_enabled) {
       clearTimeout(autoPrintDebounceTimer);
       autoPrintDebounceTimer = setTimeout(flushAutoPrintQueue, 1200);
@@ -4951,11 +4988,6 @@ function flushAutoPrintQueue() {
   }
 }
 
-
-
-
-
-
 function queueAutoPrintOrderItems(order, newItems) {
   if (!storeSettings.auto_print_enabled) return;
   if (!Array.isArray(newItems) || !newItems.length) return;
@@ -4965,21 +4997,22 @@ function queueAutoPrintOrderItems(order, newItems) {
   autoPrintDebounceTimer = setTimeout(flushAutoPrintQueue, 500);
 }
 
-// Call this inside your existing onSnapshot(todayQ, (snap) => { ... })
 function handleOrdersSnapshotForAutoPrint(snap) {
-  // First snapshot seeds known keys so old orders never trigger a print burst
   if (!autoPrintSeeded) {
     snap.docs.forEach((docSnap) => {
       const order = docSnap.data() || {};
       (order.items || []).forEach((it, idx) => {
-        autoPrintedItemKeys.add(`${docSnap.id}__${it.item_no ?? idx}`);
+        autoPrintedItemKeys.add(buildAutoPrintItemKey(docSnap.id, it, idx));
       });
     });
+    persistAutoPrintedKeysForToday();
     autoPrintSeeded = true;
     return;
   }
 
   if (!storeSettings.auto_print_enabled) return;
+
+  let changedKeys = false;
 
   snap.docChanges().forEach((change) => {
     if (change.type !== 'added' && change.type !== 'modified') return;
@@ -4987,9 +5020,10 @@ function handleOrdersSnapshotForAutoPrint(snap) {
     if (order.status === 'cancelled') return;
 
     const freshItems = (order.items || []).filter((it, idx) => {
-      const key = `${order.id}__${it.item_no ?? idx}`;
+      const key = buildAutoPrintItemKey(order.id, it, idx);
       if (autoPrintedItemKeys.has(key)) return false;
       autoPrintedItemKeys.add(key);
+      changedKeys = true;
       return true;
     });
 
@@ -4997,7 +5031,12 @@ function handleOrdersSnapshotForAutoPrint(snap) {
       queueAutoPrintOrderItems(order, freshItems);
     }
   });
+
+  if (changedKeys) persistAutoPrintedKeysForToday();
 }
+
+
+
 
 // Settings tab Print Preview helpers
 window.openKitchenPrintPreview = () => {
@@ -5208,11 +5247,6 @@ document.getElementById('set-print-font-size')?.addEventListener('change', apply
     </div>
   </div>
 </div>
-
-
-
-
-
 
 </body>
 </html>
